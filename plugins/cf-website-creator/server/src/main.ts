@@ -8,6 +8,6 @@ function closeOnTerminationSignals(close: () => Promise<void>): void {
   }
 }
 
-const handle = serveStdio(createServer);
+const handle = serveStdio(() => createServer());
 closeOnTerminationSignals(() => handle.close());
 console.error(`${SERVER_NAME} ${SERVER_VERSION} is listening on stdio`);

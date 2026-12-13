@@ -73,7 +73,7 @@ Packaging notes:
 | # | Milestone | Done when |
 |---|-----------|-----------|
 | M0 ✅ 2026-12-13 (GitHub repo + first CI run pending) | Repo + tooling | Marketplace skeleton (`marketplace.json`, plugin folder, `plugin.json`), private GitHub repo, TypeScript, lint, vitest, esbuild bundle to `dist/`, CI on macOS + Windows runners. `claude plugin validate` passes and the plugin installs from a local path |
-| M1 | Config & site detection | Registry, per-site `.env`, `detect_site` for all four folder states (09 §2), `git init` for new folders, `site-summary.md` generator. Unit tests for every state |
+| M1 ✅ 2026-12-13 (v0.2.0; manual check in Claude Code pending) | Config & site detection | Registry, per-site `.env`, `detect_site` for all four folder states (09 §2), `git init` for new folders, `site-summary.md` generator. Unit tests for every state |
 | M2 | Setup doctor + setup skill | `website-setup` skill with bootstrap + per-OS guides (13); `check_setup` returns a guide id per failing check; `get_setup_guide`. `setup_wizard` for direct mode: git + Node detection with per-OS install guidance, opens `.env` in the OS editor, verifies the Cloudflare token/account/subdomain and the GitHub token/repo/push. Never echoes secrets |
 | M3 | Starter template + `create_site` | `astro-starter` with data-driven nav (depth 2), Markdown pages, block components, 2–3 themes, draft-only theme switcher, `_redirects`. Interview prompt + `create_site` produce a buildable site |
 | M4 | Editing tools + history | Sandboxed file tools, nav/page tools (08), `add_image` (12), git snapshots + push to GitHub, `list_versions` / `restore_version`, CHANGELOG |

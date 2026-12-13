@@ -6,7 +6,7 @@ A Claude plugin marketplace: `.claude-plugin/marketplace.json` lists every plugi
 
 | Plugin | Status | Start here |
 |--------|--------|------------|
-| `cf-website-creator` (Raf's Cloudflare Website Creator) | M0 (scaffold) done; M1 next | `plugins/cf-website-creator/CLAUDE.md` |
+| `cf-website-creator` (Raf's Cloudflare Website Creator) | M0 (scaffold) and M1 (config & site detection) done; M2 next | `plugins/cf-website-creator/CLAUDE.md` |
 
 ## Conventions for every plugin
 
@@ -18,6 +18,12 @@ A Claude plugin marketplace: `.claude-plugin/marketplace.json` lists every plugi
 - Before committing: `claude plugin validate .` (marketplace) and `claude plugin validate ./plugins/<name>` (each changed plugin). Test the install from a local path: `/plugin marketplace add ./`.
 - No secrets in this repo. Plugins read credentials from the user's machine (per-plugin config folders or `userConfig` with `sensitive: true`).
 - Follow the developer's global coding rules (short, specifically named functions, granular error types, no unused imports).
+
+## Committing
+
+- Claude commits directly when work is done and `npm run check` plus `claude plugin validate` pass. Don't hand the user a commit command or ask first.
+- No `Co-Authored-By` trailer in commit messages or PR descriptions.
+- Pushing still needs the user's go-ahead.
 
 ## Adding a plugin
 

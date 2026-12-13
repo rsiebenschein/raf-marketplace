@@ -21,6 +21,8 @@ All commands run in `server/` (Node ≥ 22):
 
 - MCP SDK v2 (`@modelcontextprotocol/server`, `serveStdio`). `src/server.ts` only registers tools/prompts/resources; `src/main.ts` is the stdio entry point.
 - The server version comes from `.claude-plugin/plugin.json` (esbuild/vitest `define`). Bump it there only.
+- Everything that touches the machine (config home, home folder, git binary, clock) comes in through `ServerDependencies` (`src/serverDependencies.ts`). Tests pass temp folders via `test/helpers/` and never touch `~/.cf-website-creator`.
+- Errors: extend `SiteError` (`src/errors/siteError.ts`) with a plain-language `ownerMessage` and a `technicalDetail` for logs. Tool adapters in `src/tools/` wrap bodies in `runToolBody`, which turns `SiteError`s into error results and lets anything else propagate. Secrets from `.env` are `Secret` objects that print as `[hidden]`.
 - Lint enforces the rules it can: functions at most 20 lines (`src/`), no `console.log` (stdout is the MCP channel; log with `console.error`), no `exec`/`execSync`.
 - CI: `.github/workflows/ci.yml` at the repo root, macOS + Windows × Node 22/24, plus `claude plugin validate`.
 

@@ -123,5 +123,5 @@ Asking *"create a sample website for my yoga studio"* triggers the MCP prompt `n
 | Prompts | `new-site`, `setup`, `publish-checklist`: these show up as slash-style entries in clients that support prompts |
 | Resources | `site://current/brief`, `site://current/navigation`, `site://current/changelog`, readable context for Claude |
 | Server instructions | Core workflow rules, so it works even without the Skill |
-| Roots | Detect the site from the Claude Code workspace (verify client support during M1) |
+| Roots | Not used. MCP 2026-07-28 deprecates server-initiated `roots/list`, and SDK v2 recommends tool parameters, so `detect_site` takes the session's working folder as its `folder` argument (no folder → registry lookup). Decided in M1 (D35) |
 | Elicitation | Optional structured forms for the interview where the client supports it. Fall back to conversation |

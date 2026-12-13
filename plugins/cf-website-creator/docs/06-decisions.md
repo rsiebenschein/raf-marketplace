@@ -34,6 +34,8 @@ Site-specific decisions for the first pilot site live in that site's own repo.
 | D28 | 2026-12-13 | The plugin is generic (any website). Display name **"Raf's Cloudflare Website Creator"**, slug `cf-website-creator`. Config folder: `~/.cf-website-creator/` (renamed from `~/.author-site/` on 2026-12-13) | Agreed |
 | D31 | 2026-12-13 | This repo becomes a **Claude plugin marketplace** (`.claude-plugin/marketplace.json` + `plugins/<name>/`), so more plugins can be added later. Folder may be renamed | Agreed |
 | D32 | 2026-12-13 | Surfaces: Claude Code (CLI + Desktop Code tab) and Desktop **Cowork** run the MCP. Plain chat runs skills only. The owner uses Cowork | Agreed |
+| D35 | 2026-12-13 | `detect_site` receives the working folder as a tool argument instead of MCP roots (deprecated in the 2026-07-28 spec). Without a folder it uses `sites.json`. Home folders and drive roots are never treated as site folders, and `git init` refuses them | Agreed |
+| D36 | 2026-12-13 | `spec/site-summary.md` reads purpose/audience/tone from `## Purpose`, `## Audience`, `## Tone` headings in `spec/brief.md`, the menu from `src/data/navigation.json` (`items[]` of title/type/path/url/children, provisional until M3) and the newest `- ` bullets of `CHANGELOG.md` (newest first). M3 writes these files in that shape | Proposed |
 | D33 | 2026-12-13 | Session start = `detect_site`: managed site → "Found …, what next?"; existing unmanaged site → offer to adopt; empty folder → `git init` + interview. MCP keeps `spec/site-summary.md` current for any AI | Agreed |
 
 ## Open questions
