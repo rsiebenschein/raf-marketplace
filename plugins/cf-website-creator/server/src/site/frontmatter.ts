@@ -11,7 +11,7 @@ export function renderMarkdownPage(data: Record<string, FrontmatterValue | undef
 
 function yamlMapping(mapping: Record<string, FrontmatterValue | undefined>, indent: string): string[] {
   return Object.entries(mapping)
-    .filter((entry): entry is [string, FrontmatterValue] => entry[1] !== undefined)
+    .filter((entry): entry is [string, FrontmatterValue] => entry[1] !== undefined && (entry[1] as unknown) !== null)
     .flatMap(([key, value]) => yamlEntry(`${indent}${key}:`, value, indent));
 }
 

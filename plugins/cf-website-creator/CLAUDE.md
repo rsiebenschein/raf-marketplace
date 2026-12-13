@@ -29,6 +29,7 @@ All commands run in `server/` (Node ≥ 22):
 - Skills: `skills/website-creator/SKILL.md` (main, small) and `skills/website-setup/` (router + `guides/*.md`, also served by `get_setup_guide`). Guides end with `## Verify` and a re-run of `check_setup`, and carry a date stamp; a test enforces both.
 - Lint enforces the rules it can: functions at most 20 lines (`src/`), no `console.log` (stdout is the MCP channel; log with `console.error`), no `exec`/`execSync`.
 - CI: `.github/workflows/ci.yml` at the repo root, macOS + Windows × Node 22/24, a real starter-template build on macOS + Windows, plus `claude plugin validate`.
+- Editing (M4): `src/sandbox/` (path checks, text/binary file IO), `src/history/siteChange.ts` (every change: snapshot → GitHub sync → apply/undo → CHANGELOG → summary → commit → push, D54), `src/history/versions.ts`, `src/site/` page/menu/theme operations, `src/media/` (add_image, sharp from the site's node_modules, D53). Tests: `test/helpers/editingSite.ts` (created site + local bare "GitHub").
 
 ## Non-negotiables
 

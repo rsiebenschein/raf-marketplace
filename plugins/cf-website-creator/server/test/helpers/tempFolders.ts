@@ -2,8 +2,10 @@ import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import sharp from 'sharp';
 import type { ConfigLocations } from '../../src/config/locations.js';
 import type { SiteManifest } from '../../src/config/siteManifest.js';
+import { EditingSessions } from '../../src/history/editingSessions.js';
 import { runGit } from '../../src/history/git.js';
 import { DEFAULT_SERVICE_ENDPOINTS, type ServerDependencies } from '../../src/serverDependencies.js';
 import type { LaunchCommand } from '../../src/setup/editor.js';
@@ -43,7 +45,8 @@ export interface RecordingDependencies extends ServerDependencies {
 
 /**
  * Safe defaults: temp config folders, macOS, Node 24, a fetch that fails on any request
- * (tests that need the network pass their own fake), and launches that are only recorded.
+ * (tests that need the network pass their own fake), launches that are only recorded, and the
+ * test run's own sharp for pictures.
  */
 export function testDependencies(configHome: string, homeDir: string, overrides: Partial<ServerDependencies> = {}): RecordingDependencies {
   const launched: LaunchCommand[] = [];
@@ -51,6 +54,7 @@ export function testDependencies(configHome: string, homeDir: string, overrides:
     locations: { configHome }, homeDir, gitExecutable: 'git', sshExecutable: 'ssh', now: () => FIXED_NOW,
     pluginRoot: PLUGIN_ROOT, platform: 'darwin', nodeVersion: '24.21.0', fetch: fakeFetch([]),
     endpoints: DEFAULT_SERVICE_ENDPOINTS, npm: { executable: process.execPath, prefixArgs: [FAKE_NPM_SCRIPT] },
+    loadImageLibrary: () => Promise.resolve(sharp), sessions: new EditingSessions(),
     launchProcess: (command) => {
       launched.push(command);
       return Promise.resolve();

@@ -10,7 +10,11 @@ import { sampleCreateRequest } from './helpers/createSiteFixtures.js';
 import { expectNoSecretIn, fakeEnvText } from './helpers/fakeEnv.js';
 import { TempFolders, testDependencies, writeFiles, writeManagedSite, type RecordingDependencies } from './helpers/tempFolders.js';
 
-const TOOLS = ['check_setup', 'create_site', 'detect_site', 'get_setup_guide', 'init_site_git', 'list_sites', 'setup_wizard', 'start_site_interview', 'write_site_summary'];
+const TOOLS = [
+  'add_external_link', 'add_image', 'add_menu_section', 'add_page', 'check_setup', 'create_site', 'delete_file', 'detect_site', 'edit_file', 'edit_page_content',
+  'get_setup_guide', 'init_site_git', 'list_sites', 'list_themes', 'list_versions', 'move_page', 'read_file', 'remove_menu_item', 'remove_page', 'rename_page',
+  'reorder_menu', 'restore_version', 'set_theme', 'setup_wizard', 'start_site_interview', 'write_file', 'write_site_summary',
+];
 
 interface ToolResult {
   isError?: boolean;
@@ -53,7 +57,7 @@ describe('MCP server (in memory)', () => {
     expect(client.getInstructions()).toMatch(/check_setup/);
   });
 
-  it('lists the M1–M3 tools with object input schemas', async () => {
+  it('lists the M1–M4 tools with object input schemas', async () => {
     const { tools } = await client.listTools();
     expect(tools.map((tool) => tool.name).sort()).toEqual(TOOLS);
     const detect = tools.find((tool) => tool.name === 'detect_site');

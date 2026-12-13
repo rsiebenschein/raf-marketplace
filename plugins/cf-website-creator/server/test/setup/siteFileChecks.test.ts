@@ -3,12 +3,14 @@ import { readFile, rm, utimes, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { registerSite } from '../../src/config/siteRegistry.js';
+import { OUTSIDE_CHANGES_MESSAGE } from '../../src/history/siteChange.js';
 import { runSetupChecks } from '../../src/setup/checkSetup.js';
 import { NpmInstallFailedError, WizardStepNotReadyError } from '../../src/setup/errors.js';
 import { checkPreviewUrls, checkSiteDependencies } from '../../src/setup/siteFileChecks.js';
 import { runSetupWizard } from '../../src/setup/setupWizard.js';
 import { WranglerConfigUnreadableError } from '../../src/site/errors.js';
 import { readWranglerSettings } from '../../src/site/wranglerConfig.js';
+import { commitMessages } from '../helpers/editingSite.js';
 import { createSetupSite, STARTER_WRANGLER_CONFIG } from '../helpers/setupSite.js';
 import { TempFolders, writeFiles } from '../helpers/tempFolders.js';
 
@@ -108,6 +110,8 @@ describe('wizard steps for site files', () => {
     expect(readWranglerSettings(text).preview_urls).toBe(true);
     expect(text).toContain('// comment kept');
     expect(outcome.report.items.find((item) => item.id === 'site.preview-urls')?.status).toBe('ok');
+    expect(await commitMessages(site.folder)).toEqual(['Turned on draft links (preview_urls)', OUTSIDE_CHANGES_MESSAGE]);
+    expect(await readFile(path.join(site.folder, 'CHANGELOG.md'), 'utf8')).toContain('- 2026-12-13: Turned on draft links (preview_urls)');
   });
 
   it('enable-preview-urls writes the starter config named after the site when there is none', async () => {

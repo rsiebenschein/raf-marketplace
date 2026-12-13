@@ -4,6 +4,10 @@ import { SERVER_INSTRUCTIONS, SERVER_NAME, SERVER_VERSION } from './serverIdenti
 import { registerNewSitePrompt } from './prompts/newSitePrompt.js';
 import { registerSiteCreationTools } from './tools/siteCreationTools.js';
 import { registerSiteDetectionTools } from './tools/siteDetectionTools.js';
+import { registerSiteFileTools } from './tools/siteFileTools.js';
+import { registerSiteImageTools } from './tools/siteImageTools.js';
+import { registerSiteNavigationTools } from './tools/siteNavigationTools.js';
+import { registerSiteThemeTools } from './tools/siteThemeTools.js';
 import { registerSetupTools } from './tools/setupTools.js';
 import { registerSiteHistoryTools } from './tools/siteHistoryTools.js';
 import { registerSiteSummaryTools } from './tools/siteSummaryTools.js';
@@ -19,6 +23,10 @@ export function createServer(dependencies: ServerDependencies = defaultServerDep
   registerSiteSummaryTools(server, dependencies);
   registerSetupTools(server, dependencies);
   registerSiteCreationTools(server, dependencies);
+  registerSiteFileTools(server, dependencies);
+  registerSiteNavigationTools(server, dependencies);
+  registerSiteThemeTools(server, dependencies);
+  registerSiteImageTools(server, dependencies);
   registerNewSitePrompt(server);
   return server;
 }

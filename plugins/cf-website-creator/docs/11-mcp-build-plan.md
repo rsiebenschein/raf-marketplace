@@ -76,13 +76,15 @@ Packaging notes:
 | M1 ✅ 2026-12-13 (v0.2.0; manual check in Claude Code pending) | Config & site detection | Registry, per-site `.env`, `detect_site` for all four folder states (09 §2), `git init` for new folders, `site-summary.md` generator. Unit tests for every state |
 | M2 ✅ 2026-12-13 (v0.3.0; manual check in Claude Code pending) | Setup doctor + setup skill | `website-setup` skill with bootstrap + per-OS guides (13); `check_setup` returns a guide id per failing check; `get_setup_guide`. `setup_wizard` for direct mode: git + Node detection with per-OS install guidance, opens `.env` in the OS editor, verifies the Cloudflare token/account/subdomain and the GitHub token/repo/push. Never echoes secrets |
 | M3 ✅ 2026-12-13 (v0.4.0; manual check in Claude Code pending) | Starter template + `create_site` | `astro-starter` with data-driven nav (depth 2), Markdown pages, block components, 2–3 themes, draft-only theme switcher, `_redirects`. Interview prompt + `create_site` produce a buildable site |
-| M4 | Editing tools + history | Sandboxed file tools, nav/page tools (08), `add_image` (12), git snapshots + push to GitHub, `list_versions` / `restore_version`, CHANGELOG |
+| M4 ✅ 2026-12-13 (v0.5.0; manual check in Claude Code pending) | Editing tools + history | Sandboxed file tools, nav/page tools (08), `add_image` (12), git snapshots + push to GitHub, `list_versions` / `restore_version`, CHANGELOG |
 | M5 | Direct deploy | `build_site`, `upload_draft` (versions upload → Version URL), `publish` (versions deploy of that exact version), `rollback_live`, `list_live_versions` |
 | M6 | Git deploy | `git.ts` strategy: push `draft`, poll Preview URL / build status, publish = fast-forward `main`. Wizard steps for GitHub + Workers Builds. Pull before edit; refuse on divergence with a clear message |
 | M7 | Backups + packaging | Zip snapshots + retention; Skill; Claude Code plugin; `.mcpb` (evaluate sensitive user-config vs `.env`); install docs |
 | M8 | Themes to 10 + Windows pilot | Full theme library; end-to-end run on a Windows laptop in Claude Desktop |
 
 M3 notes: the template lives in `templates/astro-starter/` (D44). `RUN_BUILD_TESTS=1` runs `create_site` → `npm ci` → `npm run build` for real (CI runs it on macOS and Windows). Still open for the manual check: create a site from the `new-site` prompt in Claude Code and look at the theme picker on a local preview (`npm run dev`).
+
+M4 notes: every change goes through `saveSiteChange` (D54). Still open for the manual check: edit a site from Claude Code (add/move/rename a page, add a photo, undo with restore_version) and confirm the push reaches the GitHub repo. Not yet built: the real `astro build` of a site edited by the M4 tools (extend `siteBuild.integration.test.ts`), `customize_theme` (covered by `set_theme` tokens/layout), Astro `<Picture>` srcset (pictures are plain WebP in `public/images/`, D55).
 
 Each milestone ends with a manual test in Claude Code against the **test Cloudflare account** (10).
 
@@ -104,12 +106,12 @@ M2 notes: `check_setup` covers every runtime check of 09 §3 except the Workers 
 |---|-----|------------------|
 | G1 | Template upgrades for existing sites | A site keeps the template version it was created with (M3 records it in `site.manifest.json` and the site's `package.json` → `cfWebsiteCreator.templateVersion`). A later `upgrade_template` tool shows a diff and applies on approval |
 | G2 ✅ | Raw HTML / embeds in pages | **Decided (D46)**: blocks are front-matter data with an allow-list (YouTube/Vimeo by id, Google Maps by query, …); raw `<script>`/`<iframe>`/`<form>`/inline handlers in page text stop the build. Newsletter embeds still to add |
-| G3 | Developer and the owner editing at once | Every site is on GitHub, so `git pull --ff-only` before each editing session; on divergence, stop and tell the developer. Don't connect Workers Builds to the repo while in direct mode, or every push would deploy |
+| G3 ✅ | Developer and the owner editing at once | Every site is on GitHub, so `git pull --ff-only` before each editing session; on divergence, stop and tell the developer. Don't connect Workers Builds to the repo while in direct mode, or every push would deploy |
 | G4 | Contact form provider | Web3Forms access key in `.env` (`CONTACT_FORM_KEY`) |
 | G5 | Image limits | **Decided**: see 12 |
 | G6 | Claude Code on Windows prerequisites | Git for Windows is required by D24 anyway. Verify anything else during M8 |
 | G7 ✅ | Wrangler version pinning | **Decided (D44)**: exact pins in the template's `package.json` (wrangler 4.173.1, astro 7.5.1, tailwindcss 4.3.5) plus a shipped lockfile; a test enforces wrangler ≥ 4.135 |
 | G8 | Cloudflare now recommends its new `cf` CLI (1.0) alongside wrangler (banner seen in wrangler 4.173.1, 2026-12-13) | Smoke test used wrangler 4.173.1 successfully. Evaluate `cf` in M5; prefer whichever has stable versions upload/deploy. Consider calling the REST API directly to avoid shelling out |
-| G10 | Packaging native deps (`sharp`) in a git-installed plugin | Decide in M7: WASM build vs install on first use |
+| G10 ✅ | Packaging native deps (`sharp`) in a git-installed plugin | **Decided (D53)**: `add_image` loads sharp from the site's own `node_modules` (Astro installs it); nothing bundled. Revisit for `.mcpb` in M7 |
 | G11 | Secrets via plugin `userConfig` (credential store) vs `.env` | `.env` default; evaluate `userConfig` per surface in M7 |
 | G9 | Fresh workers.dev subdomain: the first HTTPS requests can fail while the certificate is issued | `upload_draft`/`publish` retry the health check with backoff for a few minutes before reporting a problem |

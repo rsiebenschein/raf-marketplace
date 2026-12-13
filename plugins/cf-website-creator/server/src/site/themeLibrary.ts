@@ -7,7 +7,7 @@ import { ThemeLibraryUnreadableError } from './errors.js';
 /** The theme library ships as the starter template's own src/data/themes.json (one source). */
 export const THEMES_RELATIVE_PATH = path.join('src', 'data', 'themes.json');
 
-const ThemeSchema = z.object({
+export const ThemeSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
   name: z.string().min(1),
   description: z.string().min(1),
@@ -20,7 +20,7 @@ const ThemeSchema = z.object({
   }),
 });
 
-const ThemesFileSchema = z.object({ active: z.string(), themes: z.array(ThemeSchema).min(1) });
+export const ThemesFileSchema = z.object({ active: z.string(), themes: z.array(ThemeSchema).min(1) });
 
 export type Theme = z.infer<typeof ThemeSchema>;
 export type ThemesFile = z.infer<typeof ThemesFileSchema>;

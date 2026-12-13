@@ -1,6 +1,8 @@
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { defaultConfigLocations, type ConfigLocations } from './config/locations.js';
+import { EditingSessions } from './history/editingSessions.js';
+import { loadImageLibraryFromSite, type ImageLibrary } from './media/imageLibrary.js';
 import { launchDetachedProcess, type LaunchCommand } from './setup/editor.js';
 import { defaultNpmCommand, type NpmCommand } from './system/npmCommand.js';
 
@@ -35,6 +37,10 @@ export interface ServerDependencies {
   launchProcess: (command: LaunchCommand) => Promise<void>;
   /** How to run npm in a site folder (npm ci for the site's building tools). */
   npm: NpmCommand;
+  /** Loads sharp for add_image; by default from the site's own node_modules (D53). */
+  loadImageLibrary: (siteFolder: string) => Promise<ImageLibrary>;
+  /** Which site folders were already brought up to date from GitHub in this server process (G3). */
+  sessions: EditingSessions;
 }
 
 /**
@@ -60,5 +66,7 @@ export function defaultServerDependencies(): ServerDependencies {
     endpoints: DEFAULT_SERVICE_ENDPOINTS,
     launchProcess: launchDetachedProcess,
     npm: defaultNpmCommand(process.execPath, process.platform),
+    loadImageLibrary: loadImageLibraryFromSite,
+    sessions: new EditingSessions(),
   };
 }

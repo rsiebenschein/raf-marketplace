@@ -45,3 +45,33 @@ export class UnsafeSiteFolderError extends SiteError {
     super(UNSAFE_FOLDER_MESSAGES[reason], `Refusing to use ${folder} as a site folder: ${reason}`);
   }
 }
+
+export class SiteHistoryDivergedError extends SiteError {
+  readonly code = 'SITE_HISTORY_DIVERGED';
+  constructor(branch: string) {
+    super(
+      "The copy of the website on GitHub has changes that this computer doesn't have, and this computer has changes GitHub doesn't have. I stopped before changing anything so nothing gets lost. Please ask the person who looks after the website's technical side to bring the two together.",
+      `Local HEAD and GitHub ${branch} have diverged; fast-forward impossible`,
+    );
+  }
+}
+
+export class NoSiteHistoryError extends SiteError {
+  readonly code = 'NO_SITE_HISTORY';
+  constructor(folder: string) {
+    super(
+      "This website doesn't keep a history yet, so I can't save changes safely. Starting the history (init_site_git) fixes that.",
+      `No git repository in ${folder}`,
+    );
+  }
+}
+
+export class VersionNotFoundError extends SiteError {
+  readonly code = 'VERSION_NOT_FOUND';
+  constructor(version: string) {
+    super(
+      "I can't find that saved version. list_versions shows the ones I can go back to.",
+      `No commit ${JSON.stringify(version)} in the site history`,
+    );
+  }
+}
