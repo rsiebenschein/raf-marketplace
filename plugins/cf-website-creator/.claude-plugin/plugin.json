@@ -1,7 +1,7 @@
 {
   "name": "cf-website-creator",
   "displayName": "Raf's Cloudflare Website Creator",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Create and maintain a static website on Cloudflare by talking to Claude: guided setup, drafts, publish, rollback, backups",
   "author": {
     "name": "Raf"

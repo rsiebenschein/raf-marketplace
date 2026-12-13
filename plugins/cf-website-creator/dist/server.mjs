@@ -866,10 +866,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path13) {
-  if (!path13)
+function getElementAtPath(obj, path17) {
+  if (!path17)
     return obj;
-  return path13.reduce((acc, key) => acc?.[key], obj);
+  return path17.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -1209,11 +1209,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path13, issues) {
+function prefixIssues(path17, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path13);
+    iss.path.unshift(path17);
     return iss;
   });
 }
@@ -1675,16 +1675,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path13 = []) => {
+  const processError = (error63, path17 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path13, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path17, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path13, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path17, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path13, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path17, ...issue2.path]);
       } else {
-        const fullpath = [...path13, ...issue2.path];
+        const fullpath = [...path17, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -1723,17 +1723,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result = { errors: [] };
-  const processError = (error63, path13 = []) => {
+  const processError = (error63, path17 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path13, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path17, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path13, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path17, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path13, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path17, ...issue2.path]);
       } else {
-        const fullpath = [...path13, ...issue2.path];
+        const fullpath = [...path17, ...issue2.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue2));
           continue;
@@ -1772,8 +1772,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path13 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path13) {
+  const path17 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path17) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -18911,13 +18911,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path13 = ref.slice(1).split("/").filter(Boolean);
-  if (path13.length === 0) {
+  const path17 = ref.slice(1).split("/").filter(Boolean);
+  if (path17.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path13[0] === defsKey) {
-    const key = path13[1] === void 0 ? void 0 : decodeJSONPointerSegment(path13[1]);
+  if (path17[0] === defsKey) {
+    const key = path17[1] === void 0 ? void 0 : decodeJSONPointerSegment(path17[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -24236,9 +24236,9 @@ var rev2026Codec = {
     });
     const parsed = buildSchemas2026().RequestMetaEnvelopeSchema.safeParse(meta3);
     if (!parsed.success) for (const issue2 of parsed.error.issues) {
-      const path13 = issue2.path.map(String);
-      const key = path13.length > 0 ? path13.join(".") : "_meta";
-      if (path13.length === 1 && issues.some((existing) => existing.key === key && existing.problem === "missing")) continue;
+      const path17 = issue2.path.map(String);
+      const key = path17.length > 0 ? path17.join(".") : "_meta";
+      if (path17.length === 1 && issues.some((existing) => existing.key === key && existing.problem === "missing")) continue;
       issues.push({
         key,
         problem: issue2.message
@@ -24485,17 +24485,17 @@ function scanXMcpHeaderDeclarations(inputSchema) {
   const declarations = [];
   const seenLower = /* @__PURE__ */ new Map();
   let numberFault;
-  const visit2 = (node2, path13, reachable) => {
+  const visit2 = (node2, path17, reachable) => {
     if (node2 === null || typeof node2 !== "object") return void 0;
     const schema = node2;
     if (X_MCP_HEADER_KEY in schema) {
-      if (!reachable || path13.length === 0) return `${pathName(path13)}: x-mcp-header is only permitted on properties statically reachable via a chain of 'properties' keys (not under items, additionalProperties, oneOf/anyOf/allOf/not, if/then/else, or $ref)`;
+      if (!reachable || path17.length === 0) return `${pathName(path17)}: x-mcp-header is only permitted on properties statically reachable via a chain of 'properties' keys (not under items, additionalProperties, oneOf/anyOf/allOf/not, if/then/else, or $ref)`;
       const raw = schema[X_MCP_HEADER_KEY];
-      if (typeof raw !== "string" || raw.length === 0) return `${pathName(path13)}: x-mcp-header MUST be a non-empty string`;
-      if (!RFC9110_TOKEN.test(raw)) return `${pathName(path13)}: x-mcp-header '${raw}' is not a valid RFC 9110 token (no spaces, control characters or HTTP delimiters)`;
+      if (typeof raw !== "string" || raw.length === 0) return `${pathName(path17)}: x-mcp-header MUST be a non-empty string`;
+      if (!RFC9110_TOKEN.test(raw)) return `${pathName(path17)}: x-mcp-header '${raw}' is not a valid RFC 9110 token (no spaces, control characters or HTTP delimiters)`;
       const type = typeof schema.type === "string" ? schema.type : void 0;
       if (type === void 0 || !PERMITTED_X_MCP_HEADER_TYPES.has(type)) {
-        const fault$1 = `${pathName(path13)}: x-mcp-header is only permitted on primitive-typed properties (string, integer, boolean); got ${type ?? "<none>"}`;
+        const fault$1 = `${pathName(path17)}: x-mcp-header is only permitted on primitive-typed properties (string, integer, boolean); got ${type ?? "<none>"}`;
         if (type !== "number") return fault$1;
         numberFault ??= fault$1;
       }
@@ -24504,14 +24504,14 @@ function scanXMcpHeaderDeclarations(inputSchema) {
       if (prior !== void 0) return `x-mcp-header '${raw}' is not case-insensitively unique (also declared as '${prior}')`;
       seenLower.set(lower, raw);
       declarations.push({
-        path: path13,
+        path: path17,
         headerName: raw,
         type
       });
     }
     const properties = schema.properties;
     if (properties !== null && typeof properties === "object") for (const [key, child] of Object.entries(properties)) {
-      const fault$1 = visit2(child, [...path13, key], reachable);
+      const fault$1 = visit2(child, [...path17, key], reachable);
       if (fault$1 !== void 0) return fault$1;
     }
     for (const k of NON_REACHABLE_SUBSCHEMA_KEYWORDS) {
@@ -24519,7 +24519,7 @@ function scanXMcpHeaderDeclarations(inputSchema) {
       if (sub === void 0) continue;
       const branches = Array.isArray(sub) ? sub : sub !== null && typeof sub === "object" && OBJECT_VALUED_SUBSCHEMA_KEYWORDS.has(k) ? Object.values(sub) : [sub];
       for (const branch of branches) {
-        const fault$1 = visit2(branch, [...path13, `<${k}>`], false);
+        const fault$1 = visit2(branch, [...path17, `<${k}>`], false);
         if (fault$1 !== void 0) return fault$1;
       }
     }
@@ -24564,8 +24564,8 @@ var OBJECT_VALUED_SUBSCHEMA_KEYWORDS = /* @__PURE__ */ new Set([
   "$defs",
   "definitions"
 ]);
-function pathName(path13) {
-  return path13.length === 0 ? "<root>" : path13.join(".");
+function pathName(path17) {
+  return path17.length === 0 ? "<root>" : path17.join(".");
 }
 var HEADER_MISMATCH_ERROR_CODE = -32020;
 var LADDER_ERROR_HTTP_STATUS = {
@@ -29246,8 +29246,8 @@ var require_utils = /* @__PURE__ */ __commonJSMin(((exports, module) => {
     for (let i = 0; i < str.length; i++) if (str[i] === token) ind++;
     return ind;
   }
-  function removeDotSegments(path13) {
-    let input2 = path13;
+  function removeDotSegments(path17) {
+    let input2 = path17;
     const output2 = [];
     let nextSlash = -1;
     let len = 0;
@@ -29314,9 +29314,9 @@ var require_utils = /* @__PURE__ */ __commonJSMin(((exports, module) => {
     }
     return output2.join("");
   }
-  function removeDotSegmentsRelative(path13) {
-    if (path13 === "" || path13[0] === "/") return removeDotSegments(path13);
-    const segments = path13.split("/");
+  function removeDotSegmentsRelative(path17) {
+    if (path17 === "" || path17[0] === "/") return removeDotSegments(path17);
+    const segments = path17.split("/");
     const last = segments.length - 1;
     const output2 = [];
     let trailingDirectory = false;
@@ -29604,8 +29604,8 @@ var require_schemes = /* @__PURE__ */ __commonJSMin(((exports, module) => {
     }
     if (wsComponent.resourceName) {
       const queryIndex = wsComponent.resourceName.indexOf("?");
-      const path13 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-      wsComponent.path = path13 && path13 !== "/" ? path13 : void 0;
+      const path17 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+      wsComponent.path = path17 && path17 !== "/" ? path17 : void 0;
       wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
       wsComponent.resourceName = void 0;
     }
@@ -36216,6 +36216,7 @@ var DEFAULT_MAX_REQUEST_BODY_SIZE = 4 * 1024 * 1024;
 
 // src/serverDependencies.ts
 import os2 from "node:os";
+import { fileURLToPath } from "node:url";
 
 // src/config/locations.ts
 import os from "node:os";
@@ -36244,6 +36245,15 @@ var InvalidSiteIdError = class extends SiteError {
     super(
       'That site name can only use lowercase letters, numbers and dashes (for example "jane-doe").',
       `Site id ${JSON.stringify(siteId)} does not match the site id pattern`
+    );
+  }
+};
+var SiteNotFoundError = class extends SiteError {
+  code = "SITE_NOT_FOUND";
+  constructor(siteId) {
+    super(
+      `I don't know a website called "${siteId}" on this computer yet.`,
+      `Site id ${siteId} is not in the registry`
     );
   }
 };
@@ -36392,26 +36402,236 @@ function siteEnvFilePath(locations, siteId) {
   return locations.envFileOverride ?? path.join(locations.configHome, SITE_ENV_FOLDER_NAME, `${siteId}.env`);
 }
 
+// src/setup/editor.ts
+import { spawn } from "node:child_process";
+
+// src/setup/errors.ts
+var UnknownSetupGuideError = class extends SiteError {
+  code = "UNKNOWN_SETUP_GUIDE";
+  constructor(guideId) {
+    super(
+      "There's no setup guide with that name. Use the guide name a setup check returned.",
+      `Unknown setup guide id ${JSON.stringify(guideId)}`
+    );
+  }
+};
+var SetupGuideMissingError = class extends SiteError {
+  code = "SETUP_GUIDE_MISSING";
+  constructor(guidePath, cause) {
+    super(
+      "A setup guide is missing from the plugin, so it may not be fully installed. Reinstalling or updating the plugin should fix this.",
+      `Cannot read setup guide ${guidePath}`,
+      { cause }
+    );
+  }
+};
+var SecretInChatError = class extends SiteError {
+  code = "SECRET_IN_CHAT";
+  constructor(fieldName) {
+    super(
+      "That looks like a password or access key, so I didn't use it. Keys never go through the chat: I'll open the settings file on this computer so you can paste it there and save. Because it was typed into the chat, it's safest to delete that key and create a new one.",
+      `Refused a value that looks like a secret in the ${fieldName} field`
+    );
+  }
+};
+var EnvTemplateMissingError = class extends SiteError {
+  code = "ENV_TEMPLATE_MISSING";
+  constructor(templatePath, cause) {
+    super(
+      "The blank settings form that comes with the plugin is missing, so I can't create the settings file. Reinstalling or updating the plugin should fix this.",
+      `Cannot read the .env template ${templatePath}`,
+      { cause }
+    );
+  }
+};
+var EnvFileWriteError = class extends SiteError {
+  code = "ENV_FILE_WRITE_FAILED";
+  constructor(envPath, cause) {
+    super(
+      "I couldn't create the website's settings file. Please check the disk isn't full and try again.",
+      `Cannot write ${envPath}`,
+      { cause }
+    );
+  }
+};
+var EditorLaunchError = class extends SiteError {
+  code = "EDITOR_LAUNCH_FAILED";
+  constructor(command, filePath, cause) {
+    super(
+      `I couldn't open the settings file in a text editor. You can open it yourself: ${filePath}`,
+      `Cannot start ${command} for ${filePath}`,
+      { cause }
+    );
+  }
+};
+var NoSiteSelectedError = class extends SiteError {
+  code = "NO_SITE_SELECTED";
+  constructor(reason) {
+    super(
+      "I need to know which website this is about first. Tell me the website's folder or name.",
+      `Setup step needs a site: ${reason}`
+    );
+  }
+};
+var WizardInputMissingError = class extends SiteError {
+  code = "WIZARD_INPUT_MISSING";
+  constructor(ownerMessage, fieldName) {
+    super(ownerMessage, `setup_wizard step called without ${fieldName}`);
+  }
+};
+var WizardStepNotReadyError = class extends SiteError {
+  code = "WIZARD_STEP_NOT_READY";
+  constructor(ownerMessage, reason) {
+    super(ownerMessage, `setup_wizard step not ready: ${reason}`);
+  }
+};
+var InvalidGitIdentityError = class extends SiteError {
+  code = "INVALID_GIT_IDENTITY";
+  constructor(fieldName) {
+    super(
+      fieldName === "email" ? "That doesn't look like an email address. Please check it and try again." : "The name for the history must be one line of text.",
+      `Invalid git identity ${fieldName}`
+    );
+  }
+};
+var InvalidSubdomainError = class extends SiteError {
+  code = "INVALID_SUBDOMAIN";
+  constructor(subdomain) {
+    super(
+      'That name can only use lowercase letters, numbers and dashes, and must start and end with a letter or number (for example "jane-doe").',
+      `Invalid workers.dev subdomain ${JSON.stringify(subdomain)}`
+    );
+  }
+};
+var SubdomainAlreadySetError = class extends SiteError {
+  code = "SUBDOMAIN_ALREADY_SET";
+  constructor(existing) {
+    super(
+      `This Cloudflare account already has its workers.dev address: ${existing}.workers.dev. Nothing to change.`,
+      `workers.dev subdomain already registered: ${existing}`
+    );
+  }
+};
+var SubdomainRejectedError = class extends SiteError {
+  code = "SUBDOMAIN_REJECTED";
+  constructor(subdomain, errors) {
+    super(
+      `Cloudflare didn't accept "${subdomain}" as the workers.dev address. It may already be taken: please choose another name.`,
+      `PUT workers/subdomain ${subdomain} failed: ${errors.map((error62) => `${String(error62.code)} ${error62.message}`).join("; ")}`
+    );
+  }
+};
+var CloudflareUnreachableError = class extends SiteError {
+  code = "CLOUDFLARE_UNREACHABLE";
+  constructor(apiPath, cause) {
+    super(
+      "I couldn't reach Cloudflare. Please check the internet connection and try again.",
+      `Request to Cloudflare ${apiPath} failed or timed out`,
+      { cause }
+    );
+  }
+};
+var CloudflareUnexpectedResponseError = class extends SiteError {
+  code = "CLOUDFLARE_UNEXPECTED_RESPONSE";
+  constructor(apiPath, detail) {
+    super(
+      "Cloudflare answered in a way I didn't expect, possibly a temporary problem on their side. Please try again in a few minutes.",
+      `Unexpected Cloudflare response for ${apiPath}: ${detail}`
+    );
+  }
+};
+var GitHubUnreachableError = class extends SiteError {
+  code = "GITHUB_UNREACHABLE";
+  constructor(url2, cause) {
+    super(
+      "I couldn't reach GitHub. Please check the internet connection and try again.",
+      `Request to ${url2} failed or timed out`,
+      { cause }
+    );
+  }
+};
+var ProgramNotFoundError = class extends SiteError {
+  code = "PROGRAM_NOT_FOUND";
+  constructor(executable, cause) {
+    super(
+      `A program setup needs (${executable}) isn't installed on this computer.`,
+      `Cannot start ${executable}: not found on PATH`,
+      { cause }
+    );
+  }
+};
+
+// src/setup/editor.ts
+function editorCommandFor(platform, filePath) {
+  switch (platform) {
+    case "darwin":
+      return { command: "open", args: ["-e", filePath] };
+    case "win32":
+      return { command: "notepad.exe", args: [filePath] };
+    default:
+      return { command: "xdg-open", args: [filePath] };
+  }
+}
+function editorNameFor(platform) {
+  switch (platform) {
+    case "darwin":
+      return "TextEdit";
+    case "win32":
+      return "Notepad";
+    default:
+      return "the text editor";
+  }
+}
+function launchDetachedProcess(launch) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(launch.command, launch.args, { detached: true, stdio: "ignore", shell: false });
+    child.once("spawn", () => {
+      child.unref();
+      resolve();
+    });
+    child.once("error", (error62) => {
+      reject(new EditorLaunchError(launch.command, launch.args.at(-1) ?? "", error62));
+    });
+  });
+}
+
 // src/serverDependencies.ts
+var DEFAULT_SERVICE_ENDPOINTS = {
+  cloudflareApi: "https://api.cloudflare.com/client/v4",
+  githubApi: "https://api.github.com",
+  githubWeb: "https://github.com"
+};
+function pluginRootBesideBundle() {
+  return fileURLToPath(new URL("..", import.meta.url));
+}
 function defaultServerDependencies() {
   const homeDir = os2.homedir();
   return {
     locations: defaultConfigLocations(process.env, homeDir),
     homeDir,
     gitExecutable: "git",
-    now: () => /* @__PURE__ */ new Date()
+    sshExecutable: "ssh",
+    now: () => /* @__PURE__ */ new Date(),
+    pluginRoot: pluginRootBesideBundle(),
+    platform: process.platform,
+    nodeVersion: process.versions.node,
+    fetch: globalThis.fetch,
+    endpoints: DEFAULT_SERVICE_ENDPOINTS,
+    launchProcess: launchDetachedProcess
   };
 }
 
 // src/serverIdentity.ts
 var SERVER_NAME = "cf-website-creator";
-var SERVER_VERSION = "0.2.0";
+var SERVER_VERSION = "0.3.0";
 var SERVER_INSTRUCTIONS = [
   "This server creates and maintains one person's static website, hosted on Cloudflare.",
   "The site owner may not be technical: talk in plain language and keep technical detail out of replies.",
   "Never ask for passwords or API tokens in chat; they live only in the per-site settings file on this computer.",
   "Changes always go to a draft first; nothing goes live until the owner has seen the draft and asked to publish it.",
-  "At the start of a session, call detect_site with the session's working folder (or without one in plain chat) to find out which website this is."
+  "At the start of a session, call detect_site with the session's working folder (or without one in plain chat) to find out which website this is.",
+  "When something is missing or a tool reports a setup problem, call check_setup; for each failing item, load only the guide it names (website-setup skill, or get_setup_guide) and use setup_wizard to fix it step by step.",
+  "If the owner pastes a token or password into the chat, do not use or repeat it: tell them to put it in the settings file instead (setup_wizard step open-env) and to replace that key, since it was exposed."
 ].join("\n");
 
 // src/config/siteDetection.ts
@@ -36518,7 +36738,7 @@ async function runGit(args, options) {
       cwd: options.cwd,
       timeout: timeoutMs,
       windowsHide: true,
-      env: { ...process.env, GIT_TERMINAL_PROMPT: "0" }
+      env: { ...process.env, GIT_TERMINAL_PROMPT: "0", ...options.extraEnv }
     });
   } catch (error62) {
     throw toGitError(error62, { args, gitExecutable, timeoutMs });
@@ -36848,6 +37068,15 @@ async function registerSite(locations, registration, now = /* @__PURE__ */ new D
   await writeSiteRegistry(locations, { ...registry2, sites: [...others, entry] });
   return entry;
 }
+async function findRegisteredSite(locations, siteId) {
+  assertValidSiteId(siteId);
+  const registry2 = await readSiteRegistry(locations);
+  const site = registry2.sites.find((candidate) => candidate.siteId === siteId);
+  if (!site) {
+    throw new SiteNotFoundError(siteId);
+  }
+  return site;
+}
 function isRegisteredAt(registry2, registration) {
   return registry2.sites.some((site) => site.siteId === registration.siteId && site.displayName === registration.displayName && isSamePath(site.folder, registration.folder));
 }
@@ -37090,6 +37319,1223 @@ function registerListSitesTool(server, dependencies) {
   }));
 }
 
+// src/setup/backupCheck.ts
+import { rm, stat as stat2, writeFile as writeFile2 } from "node:fs/promises";
+import path11 from "node:path";
+
+// src/setup/setupItems.ts
+var SETUP_CHECK_TITLES = {
+  "node": "Node.js",
+  "git": "Git",
+  "site": "Which website",
+  "env": "Settings file",
+  "env.site-folder": "Website folder in the settings file",
+  "site.git": "Website history",
+  "git.identity": "Name and email in the history",
+  "cloudflare.token": "Cloudflare access key (API token)",
+  "cloudflare.account": "Cloudflare account",
+  "cloudflare.subdomain": "workers.dev address",
+  "github.auth": "GitHub access",
+  "github.repo": "GitHub repository",
+  "github.push": "Saving to GitHub",
+  "backup.dir": "Backup folder"
+};
+var WIZARD_STEPS = [
+  "next",
+  "detect-tools",
+  "create-env",
+  "open-env",
+  "git-identity",
+  "verify-cloudflare",
+  "register-subdomain",
+  "verify-github"
+];
+function passedCheck(id, explanation) {
+  return { id, status: "ok", title: SETUP_CHECK_TITLES[id], explanation, fix: "Nothing to do.", humanMustAct: false };
+}
+function failedCheck(id, status, details) {
+  return { id, status, title: SETUP_CHECK_TITLES[id], ...details };
+}
+function skipChecks(ids, waitingFor) {
+  return ids.map((id) => ({ id, waitingFor }));
+}
+function checkGroup(items, skipped = []) {
+  return { items, skipped };
+}
+function mergeCheckGroups(groups) {
+  return { items: groups.flatMap((group) => group.items), skipped: groups.flatMap((group) => group.skipped) };
+}
+
+// src/setup/setupEnv.ts
+async function loadSetupEnv(locations, siteId) {
+  const status = await checkSiteConfig(locations, siteId);
+  const hasValues = status.status === "ready" || status.status === "needs-attention";
+  return { status, values: hasValues ? await readEnvFile(status.envFile) : /* @__PURE__ */ new Map() };
+}
+function usableEnvValue(env, key) {
+  const rule = ENV_KEY_RULES.find((candidate) => candidate.key === key);
+  if (rule === void 0) {
+    throw new RangeError(`No .env rule for ${key}`);
+  }
+  return isFlaggedInvalid(env.status, key) ? void 0 : effectiveEnvValue(env.values, rule);
+}
+function isFlaggedInvalid(status, key) {
+  return "invalidKeys" in status && status.invalidKeys.some((invalid) => invalid.key === key);
+}
+function usableEnvSecret(env, key) {
+  const value = usableEnvValue(env, key);
+  return value === void 0 ? void 0 : new Secret(value);
+}
+function deployModeOf(env) {
+  return usableEnvValue(env, "DEPLOY_MODE") === "git" ? "git" : "direct";
+}
+function gitAuthModeOf(env) {
+  return usableEnvValue(env, "GIT_AUTH") === "ssh" ? "ssh" : "https";
+}
+function hasEnvValue(env, key) {
+  return (env.values.get(key)?.trim() ?? "") !== "";
+}
+
+// src/setup/backupCheck.ts
+var WRITE_DENIED_CODES = ["EACCES", "EPERM", "EROFS"];
+var ACCESS_PROBLEMS = {
+  "not-found": "doesn't exist (if it's on Google Drive, check that Drive for desktop is running)",
+  "not-a-folder": "is a file, not a folder",
+  "read-only": "can't be written to"
+};
+async function checkBackupFolder(env) {
+  const folder = usableEnvValue(env, "BACKUP_DIR");
+  if (folder === void 0) {
+    const explanation = hasEnvValue(env, "BACKUP_DIR") ? "BACKUP_DIR in the settings file must be a full folder location." : "No backup folder is set, so copies of the website are kept only on this computer and on GitHub.";
+    return backupFailure("missing", explanation);
+  }
+  const access = await probeFolderAccess(folder);
+  if (access === "writable") {
+    return passedCheck("backup.dir", `Backups go to ${folder}.`);
+  }
+  return backupFailure("broken", `The backup folder ${folder} ${ACCESS_PROBLEMS[access]}.`);
+}
+function backupFailure(status, explanation) {
+  return failedCheck("backup.dir", status, {
+    explanation,
+    fix: "Pick a folder that is synced to the cloud (for example in Google Drive), then put its full location on the BACKUP_DIR line of the settings file (setup_wizard step open-env).",
+    humanMustAct: true,
+    guide: "backup-folder",
+    wizardStep: "open-env",
+    optional: true
+  });
+}
+async function probeFolderAccess(folder) {
+  try {
+    if (!(await stat2(folder)).isDirectory()) {
+      return "not-a-folder";
+    }
+  } catch (error62) {
+    if (hasErrorCode(error62, "ENOENT") || hasErrorCode(error62, "ENOTDIR")) {
+      return "not-found";
+    }
+    throw error62;
+  }
+  return await canWriteInto(folder) ? "writable" : "read-only";
+}
+async function canWriteInto(folder) {
+  const probePath = path11.join(folder, `.cf-website-creator-write-test-${String(process.pid)}`);
+  try {
+    await writeFile2(probePath, "");
+    await rm(probePath, { force: true });
+    return true;
+  } catch (error62) {
+    if (WRITE_DENIED_CODES.some((code) => hasErrorCode(error62, code))) {
+      return false;
+    }
+    throw error62;
+  }
+}
+
+// src/setup/networkFailure.ts
+function isNetworkFailure(error62) {
+  if (error62 instanceof TypeError) {
+    return true;
+  }
+  return error62 instanceof DOMException && (error62.name === "TimeoutError" || error62.name === "AbortError");
+}
+
+// src/setup/cloudflareApi.ts
+var REQUEST_TIMEOUT_MS = 15e3;
+var SERVER_ERROR_STATUS = 500;
+var NOT_FOUND_STATUS = 404;
+var CloudflareEnvelopeSchema = external_exports.object({
+  success: external_exports.boolean(),
+  errors: external_exports.array(external_exports.object({ code: external_exports.number(), message: external_exports.string() })).default([]),
+  result: external_exports.unknown()
+});
+async function requestCloudflare(client, method, apiPath, body) {
+  const response = await sendCloudflareRequest(client, method, apiPath, body);
+  if (response.status >= SERVER_ERROR_STATUS) {
+    throw new CloudflareUnexpectedResponseError(apiPath, `HTTP ${String(response.status)}`);
+  }
+  const envelope = CloudflareEnvelopeSchema.safeParse(await readJsonOrUndefined(response));
+  if (!envelope.success) {
+    throw new CloudflareUnexpectedResponseError(apiPath, `HTTP ${String(response.status)} without the usual JSON envelope`);
+  }
+  return { httpStatus: response.status, ...envelope.data };
+}
+async function sendCloudflareRequest(client, method, apiPath, body) {
+  const headers = { "Authorization": `Bearer ${client.token.reveal()}`, "Content-Type": "application/json" };
+  try {
+    const init = { method, headers, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) };
+    return await client.fetch(`${client.baseUrl}${apiPath}`, body === void 0 ? init : { ...init, body: JSON.stringify(body) });
+  } catch (error62) {
+    if (isNetworkFailure(error62)) {
+      throw new CloudflareUnreachableError(apiPath, error62);
+    }
+    throw error62;
+  }
+}
+async function readJsonOrUndefined(response) {
+  try {
+    return await response.json();
+  } catch (error62) {
+    if (error62 instanceof SyntaxError) {
+      return void 0;
+    }
+    throw error62;
+  }
+}
+async function verifyCloudflareToken(client, accountId) {
+  const user = await requestCloudflare(client, "GET", "/user/tokens/verify");
+  if (user.success) {
+    return verificationFrom(user, "user");
+  }
+  if (accountId === void 0) {
+    return { outcome: "rejected" };
+  }
+  const account = await requestCloudflare(client, "GET", `/accounts/${accountId}/tokens/verify`);
+  return account.success ? verificationFrom(account, "account") : { outcome: "rejected" };
+}
+function verificationFrom(reply, kind) {
+  const tokenStatus = external_exports.object({ status: external_exports.string() }).safeParse(reply.result).data?.status ?? "unknown";
+  return tokenStatus === "active" ? { outcome: "valid", kind } : { outcome: "inactive", kind, tokenStatus };
+}
+async function checkWorkersAccountAccess(client, accountId) {
+  const scripts = await requestCloudflare(client, "GET", `/accounts/${accountId}/workers/scripts`);
+  if (scripts.success) {
+    return "ok";
+  }
+  const account = await requestCloudflare(client, "GET", `/accounts/${accountId}`);
+  return account.success ? "missing-workers-permission" : "account-not-reachable";
+}
+async function readWorkersSubdomain(client, accountId) {
+  const apiPath = `/accounts/${accountId}/workers/subdomain`;
+  const reply = await requestCloudflare(client, "GET", apiPath);
+  if (reply.success) {
+    return subdomainOf(reply.result);
+  }
+  if (reply.httpStatus === NOT_FOUND_STATUS) {
+    return void 0;
+  }
+  throw new CloudflareUnexpectedResponseError(apiPath, describeErrors(reply));
+}
+async function registerWorkersSubdomain(client, accountId, subdomain) {
+  const reply = await requestCloudflare(client, "PUT", `/accounts/${accountId}/workers/subdomain`, { subdomain });
+  if (!reply.success) {
+    throw new SubdomainRejectedError(subdomain, reply.errors);
+  }
+  return subdomainOf(reply.result) ?? subdomain;
+}
+function subdomainOf(result) {
+  const subdomain = external_exports.object({ subdomain: external_exports.string() }).safeParse(result).data?.subdomain;
+  return subdomain === "" ? void 0 : subdomain;
+}
+function describeErrors(reply) {
+  const errors = reply.errors.map((error62) => `${String(error62.code)} ${error62.message}`).join("; ");
+  return `HTTP ${String(reply.httpStatus)}: ${errors || "no error details"}`;
+}
+
+// src/setup/cloudflareChecks.ts
+async function runCloudflareChecks(env, context2) {
+  const token = usableEnvSecret(env, "CLOUDFLARE_API_TOKEN");
+  const accountId = usableEnvValue(env, "CLOUDFLARE_ACCOUNT_ID");
+  if (token === void 0) {
+    return checkGroup([tokenNotSet(env), accountIdItem(env, accountId)], skipChecks(["cloudflare.subdomain"], "cloudflare.token"));
+  }
+  const client = { fetch: context2.fetch, baseUrl: context2.baseUrl, token };
+  const tokenItem = await guardCloudflareCall("cloudflare.token", async () => tokenItemFor(await verifyCloudflareToken(client, accountId)));
+  if (tokenItem.status !== "ok") {
+    return checkGroup([tokenItem], skipChecks(["cloudflare.account", "cloudflare.subdomain"], "cloudflare.token"));
+  }
+  if (accountId === void 0) {
+    return checkGroup([tokenItem, accountIdItem(env, accountId)], skipChecks(["cloudflare.subdomain"], "cloudflare.account"));
+  }
+  return checkGroup([tokenItem, ...await checkAccountAndSubdomain(client, accountId)]);
+}
+async function checkAccountAndSubdomain(client, accountId) {
+  const accountItem = await guardCloudflareCall("cloudflare.account", async () => accountItemFor(await checkWorkersAccountAccess(client, accountId)));
+  if (accountItem.status !== "ok") {
+    return [accountItem];
+  }
+  const subdomainItem = await guardCloudflareCall("cloudflare.subdomain", async () => subdomainItemFor(await readWorkersSubdomain(client, accountId)));
+  return [accountItem, subdomainItem];
+}
+async function guardCloudflareCall(id, check2) {
+  try {
+    return await check2();
+  } catch (error62) {
+    if (error62 instanceof CloudflareUnreachableError || error62 instanceof CloudflareUnexpectedResponseError) {
+      return failedCheck(id, "broken", { explanation: error62.ownerMessage, fix: "Check the internet connection, then run check_setup again.", humanMustAct: true });
+    }
+    throw error62;
+  }
+}
+function tokenNotSet(env) {
+  const wrong = hasEnvValue(env, "CLOUDFLARE_API_TOKEN");
+  return failedCheck("cloudflare.token", wrong ? "broken" : "missing", {
+    explanation: wrong ? "The Cloudflare access key in the settings file has spaces or line breaks in it, so it was probably not copied completely." : "The settings file has no Cloudflare access key yet. It lets this computer upload drafts of the website.",
+    fix: 'Create a Cloudflare API token with only the "Workers Scripts: Edit" permission and paste it on the CLOUDFLARE_API_TOKEN line of the settings file (setup_wizard step open-env). Never paste it into the chat.',
+    humanMustAct: true,
+    guide: "cloudflare-token",
+    wizardStep: "open-env"
+  });
+}
+function tokenItemFor(verification) {
+  if (verification.outcome === "valid") {
+    return passedCheck("cloudflare.token", `The Cloudflare access key works (${verification.kind === "account" ? "account" : "user"} token).`);
+  }
+  const explanation = verification.outcome === "inactive" ? `Cloudflare says this access key is ${verification.tokenStatus} (for example, it expired or was turned off).` : "Cloudflare doesn't accept the access key in the settings file. It may have been deleted, mistyped, or only partly copied.";
+  return failedCheck("cloudflare.token", "broken", {
+    explanation,
+    fix: 'Create a new Cloudflare API token ("Workers Scripts: Edit" only) and replace the CLOUDFLARE_API_TOKEN line in the settings file (setup_wizard step open-env).',
+    humanMustAct: true,
+    guide: "cloudflare-token",
+    wizardStep: "open-env"
+  });
+}
+function accountIdItem(env, accountId) {
+  if (accountId !== void 0) {
+    return passedCheck("cloudflare.account", "The Cloudflare Account ID is filled in; it is checked once the access key works.");
+  }
+  return failedCheck("cloudflare.account", hasEnvValue(env, "CLOUDFLARE_ACCOUNT_ID") ? "broken" : "missing", {
+    explanation: "The settings file needs the 32-character Cloudflare Account ID.",
+    fix: 'Copy the Account ID from the Cloudflare dashboard (search for "Copy account ID") onto the CLOUDFLARE_ACCOUNT_ID line of the settings file (setup_wizard step open-env).',
+    humanMustAct: true,
+    guide: "cloudflare-account",
+    wizardStep: "open-env"
+  });
+}
+function accountItemFor(access) {
+  if (access === "ok") {
+    return passedCheck("cloudflare.account", "The access key can manage websites in this Cloudflare account.");
+  }
+  const missingPermission = access === "missing-workers-permission";
+  return failedCheck("cloudflare.account", "broken", {
+    explanation: missingPermission ? 'The access key reaches the Cloudflare account but lacks the "Workers Scripts: Edit" permission.' : "The access key can't reach the Cloudflare account in the settings file: the Account ID may be wrong, or the key was made for another account.",
+    fix: missingPermission ? 'Create a new token with "Workers Scripts: Edit" and replace the CLOUDFLARE_API_TOKEN line.' : "Check the CLOUDFLARE_ACCOUNT_ID line against the dashboard, and that the token was created in that account.",
+    humanMustAct: true,
+    guide: missingPermission ? "cloudflare-token" : "cloudflare-account",
+    wizardStep: "open-env"
+  });
+}
+function subdomainItemFor(subdomain) {
+  if (subdomain !== void 0) {
+    return passedCheck("cloudflare.subdomain", `Websites in this account appear at <name>.${subdomain}.workers.dev.`);
+  }
+  return failedCheck("cloudflare.subdomain", "missing", {
+    explanation: "This Cloudflare account has no workers.dev address yet, so drafts have nowhere to appear.",
+    fix: "Ask the owner for a short name (lowercase letters, numbers, dashes), then run setup_wizard step register-subdomain with it.",
+    humanMustAct: false,
+    guide: "cloudflare-account",
+    wizardStep: "register-subdomain"
+  });
+}
+
+// src/setup/githubGitAccess.ts
+import os3 from "node:os";
+var LS_REMOTE_TIMEOUT_MS = 3e4;
+function githubHttpsRemote(webBaseUrl, repo) {
+  return `${webBaseUrl}/${repo}.git`;
+}
+function githubSshRemote(repo) {
+  return `git@github.com:${repo}.git`;
+}
+function basicAuthorization(token) {
+  return `Basic ${Buffer.from(`x-access-token:${token.reveal()}`).toString("base64")}`;
+}
+function gitHttpsAuthEnvironment(webBaseUrl, token) {
+  return {
+    GIT_CONFIG_COUNT: "2",
+    GIT_CONFIG_KEY_0: `http.${webBaseUrl}/.extraHeader`,
+    GIT_CONFIG_VALUE_0: `Authorization: ${basicAuthorization(token)}`,
+    GIT_CONFIG_KEY_1: "credential.helper",
+    GIT_CONFIG_VALUE_1: "",
+    GCM_INTERACTIVE: "never"
+  };
+}
+var GIT_SSH_BATCH_ENVIRONMENT = { GIT_SSH_COMMAND: "ssh -o BatchMode=yes" };
+async function listRemoteAccess(remoteUrl, gitExecutable, extraEnv) {
+  try {
+    await runGit(["ls-remote", "--heads", remoteUrl], { cwd: os3.tmpdir(), gitExecutable, extraEnv, timeoutMs: LS_REMOTE_TIMEOUT_MS });
+    return "ok";
+  } catch (error62) {
+    if (error62 instanceof GitCommandFailedError) {
+      return "denied";
+    }
+    if (error62 instanceof GitTimedOutError) {
+      return "timed-out";
+    }
+    throw error62;
+  }
+}
+
+// src/setup/githubApi.ts
+var REQUEST_TIMEOUT_MS2 = 15e3;
+var USER_AGENT = "cf-website-creator";
+async function lookUpRepository(client, repo) {
+  const response = await sendGitHubRequest(client, `${client.apiBaseUrl}/repos/${repo}`, {
+    "Authorization": `Bearer ${client.token.reveal()}`,
+    "Accept": "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28"
+  });
+  if (response.ok) {
+    const isPrivate = external_exports.object({ private: external_exports.boolean() }).safeParse(await response.json()).data?.private ?? true;
+    return { outcome: "found", isPrivate };
+  }
+  return lookupFailure(response.status);
+}
+function lookupFailure(httpStatus) {
+  if (httpStatus === 401) {
+    return { outcome: "bad-token" };
+  }
+  return httpStatus === 404 ? { outcome: "not-found" } : { outcome: "refused", httpStatus };
+}
+async function probePushAccess(client, repo) {
+  const url2 = `${client.webBaseUrl}/${repo}.git/info/refs?service=git-receive-pack`;
+  const response = await sendGitHubRequest(client, url2, { Authorization: basicAuthorization(client.token) });
+  await response.body?.cancel();
+  if (response.ok) {
+    return "allowed";
+  }
+  return response.status === 404 ? "not-found" : "denied";
+}
+async function sendGitHubRequest(client, url2, headers) {
+  try {
+    return await client.fetch(url2, { headers: { ...headers, "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS2) });
+  } catch (error62) {
+    if (isNetworkFailure(error62)) {
+      throw new GitHubUnreachableError(new URL(url2).origin, error62);
+    }
+    throw error62;
+  }
+}
+
+// src/system/runProgram.ts
+import { execFile as execFile2 } from "node:child_process";
+function runProgram(executable, args, options) {
+  return new Promise((resolve, reject) => {
+    const execOptions = { timeout: options.timeoutMs, windowsHide: true, env: { ...process.env, ...options.extraEnv } };
+    execFile2(executable, [...args], execOptions, (error62, stdout, stderr) => {
+      const outcome = programOutcome(error62, { stdout, stderr });
+      if (outcome.kind === "finished") {
+        resolve(outcome.result);
+      } else {
+        reject(outcome.kind === "not-found" ? new ProgramNotFoundError(executable, error62) : outcome.error);
+      }
+    });
+  });
+}
+function programOutcome(error62, output2) {
+  if (error62 === null) {
+    return { kind: "finished", result: { exitCode: 0, ...output2 } };
+  }
+  if (error62.code === "ENOENT") {
+    return { kind: "not-found" };
+  }
+  if (error62.killed === true) {
+    return { kind: "finished", result: "timed-out" };
+  }
+  return typeof error62.code === "number" ? { kind: "finished", result: { exitCode: error62.code, ...output2 } } : { kind: "failed", error: error62 };
+}
+
+// src/setup/githubSsh.ts
+var SSH_TIMEOUT_MS = 2e4;
+var GREETING = /Hi ([^!\s]+)! You've successfully authenticated/;
+var UNKNOWN_HOST = "Host key verification failed";
+async function greetGitHubOverSsh(sshExecutable) {
+  try {
+    const output2 = await runProgram(sshExecutable, ["-T", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "git@github.com"], { timeoutMs: SSH_TIMEOUT_MS });
+    return output2 === "timed-out" ? { outcome: "timed-out" } : parseSshGreeting(`${output2.stdout}
+${output2.stderr}`);
+  } catch (error62) {
+    if (error62 instanceof ProgramNotFoundError) {
+      return { outcome: "ssh-missing" };
+    }
+    throw error62;
+  }
+}
+function parseSshGreeting(output2) {
+  const account = GREETING.exec(output2)?.[1];
+  if (account !== void 0) {
+    return { outcome: "authenticated", account };
+  }
+  return output2.includes(UNKNOWN_HOST) ? { outcome: "host-unknown" } : { outcome: "denied" };
+}
+
+// src/setup/githubSshChecks.ts
+var SSH_FAILURES = {
+  "denied": "GitHub didn't accept any SSH key from this computer.",
+  "host-unknown": "This computer hasn't connected to GitHub over SSH before, so GitHub's identity must be confirmed once by hand.",
+  "ssh-missing": "The ssh program isn't installed or can't be found.",
+  "timed-out": "Connecting to GitHub over SSH took too long (a key passphrase may be waiting to be typed)."
+};
+async function checkGitHubOverSsh(repo, context2) {
+  const greeting = await greetGitHubOverSsh(context2.sshExecutable);
+  if (greeting.outcome !== "authenticated") {
+    return checkGroup([sshFailure(greeting.outcome)], skipChecks(["github.repo", "github.push"], "github.auth"));
+  }
+  const authItem = passedCheck("github.auth", `GitHub accepts this computer's SSH key (account ${greeting.account}).`);
+  const readable = await listRemoteAccess(githubSshRemote(repo), context2.gitExecutable, GIT_SSH_BATCH_ENVIRONMENT) === "ok";
+  const repoItem = sshRepoItem(repo, readable, greeting.account);
+  return checkGroup([authItem, repoItem], readable ? [] : skipChecks(["github.push"], "github.repo"));
+}
+function sshFailure(outcome) {
+  return failedCheck("github.auth", "broken", {
+    explanation: SSH_FAILURES[outcome],
+    fix: "Follow the SSH guide: find or create a key, add it to GitHub, and test it once in a terminal.",
+    humanMustAct: true,
+    guide: "github-auth-ssh"
+  });
+}
+function sshRepoItem(repo, readable, account) {
+  if (readable) {
+    return passedCheck("github.repo", `Git can read ${repo} over SSH; saving to it is confirmed on the first save.`);
+  }
+  return failedCheck("github.repo", "broken", {
+    explanation: `The GitHub account ${account} can't read ${repo}: it may not exist, be misspelled, or belong to another account.`,
+    fix: "Check the GITHUB_REPO line, and that this GitHub account owns the repository or was invited to it.",
+    humanMustAct: true,
+    guide: "github-repo"
+  });
+}
+
+// src/setup/githubChecks.ts
+var TOKEN_FIX = 'Create a fine-grained GitHub token for this one repository with "Contents: Read and write" and paste it on the GITHUB_TOKEN line of the settings file (setup_wizard step open-env). Never paste it into the chat.';
+async function runGitHubChecks(env, context2) {
+  const repo = usableEnvValue(env, "GITHUB_REPO");
+  if (repo === void 0) {
+    return checkGroup([repoNotSet(env)], skipChecks(["github.auth", "github.push"], "github.repo"));
+  }
+  if (gitAuthModeOf(env) === "ssh") {
+    return checkGitHubOverSsh(repo, context2);
+  }
+  const token = usableEnvSecret(env, "GITHUB_TOKEN");
+  if (token === void 0) {
+    return checkGroup([tokenNotSet2(env)], skipChecks(["github.repo", "github.push"], "github.auth"));
+  }
+  const client = { fetch: context2.fetch, apiBaseUrl: context2.apiBaseUrl, webBaseUrl: context2.webBaseUrl, token };
+  return guardGitHubCall("github.auth", () => checkWithToken(client, repo, context2.gitExecutable));
+}
+async function checkWithToken(client, repo, gitExecutable) {
+  const lookup = await lookUpRepository(client, repo);
+  if (lookup.outcome === "bad-token" || lookup.outcome === "refused") {
+    return checkGroup([tokenRejected(lookup)], skipChecks(["github.repo", "github.push"], "github.auth"));
+  }
+  const authItem = passedCheck("github.auth", "GitHub accepts the access key.");
+  if (lookup.outcome === "not-found") {
+    return checkGroup([authItem, repoNotReachable(repo)], skipChecks(["github.push"], "github.repo"));
+  }
+  const remoteAccess = await listRemoteAccess(githubHttpsRemote(client.webBaseUrl, repo), gitExecutable, gitHttpsAuthEnvironment(client.webBaseUrl, client.token));
+  const repoItem = repoItemFor(repo, remoteAccess, lookup.isPrivate);
+  if (repoItem.status !== "ok") {
+    return checkGroup([authItem, repoItem], skipChecks(["github.push"], "github.repo"));
+  }
+  return checkGroup([authItem, repoItem, pushItemFor(await probePushAccess(client, repo))]);
+}
+async function guardGitHubCall(id, check2) {
+  try {
+    return await check2();
+  } catch (error62) {
+    if (error62 instanceof GitHubUnreachableError) {
+      return checkGroup([failedCheck(id, "broken", { explanation: error62.ownerMessage, fix: "Check the internet connection, then run check_setup again.", humanMustAct: true })]);
+    }
+    throw error62;
+  }
+}
+function repoNotSet(env) {
+  return failedCheck("github.repo", hasEnvValue(env, "GITHUB_REPO") ? "broken" : "missing", {
+    explanation: "The settings file needs the private GitHub repository that keeps an off-site copy of the website, written as owner/name.",
+    fix: "Create a private repository on GitHub, then put owner/name on the GITHUB_REPO line of the settings file (setup_wizard step open-env).",
+    humanMustAct: true,
+    guide: "github-repo",
+    wizardStep: "open-env"
+  });
+}
+function tokenNotSet2(env) {
+  const wrong = hasEnvValue(env, "GITHUB_TOKEN");
+  return failedCheck("github.auth", wrong ? "broken" : "missing", {
+    explanation: wrong ? "The GitHub access key in the settings file has spaces or line breaks in it, so it was probably not copied completely." : "The settings file has no GitHub access key yet. It lets this computer save every change to GitHub.",
+    fix: TOKEN_FIX,
+    humanMustAct: true,
+    guide: "github-auth-https",
+    wizardStep: "open-env"
+  });
+}
+function tokenRejected(lookup) {
+  const explanation = lookup.outcome === "bad-token" ? "GitHub doesn't accept the access key in the settings file. It may have expired, been deleted, or been only partly copied." : `GitHub refused the request (HTTP ${String(lookup.httpStatus)}); the access key may be waiting for approval, or GitHub may be limiting requests for a while.`;
+  return failedCheck("github.auth", "broken", { explanation, fix: TOKEN_FIX, humanMustAct: true, guide: "github-auth-https", wizardStep: "open-env" });
+}
+function repoNotReachable(repo) {
+  return failedCheck("github.repo", "broken", {
+    explanation: `GitHub can't find ${repo} with this access key: the repository may not exist yet, the name may be misspelled, or the key wasn't given access to it.`,
+    fix: 'Check the GITHUB_REPO line, that the repository exists, and that the token lists it under "Repository access".',
+    humanMustAct: true,
+    guide: "github-repo"
+  });
+}
+function repoItemFor(repo, access, isPrivate) {
+  if (access === "ok") {
+    const visibility = isPrivate ? "" : " Note: it is public, so anyone can see the website source; private is recommended.";
+    return passedCheck("github.repo", `Git can read ${repo}.${visibility}`);
+  }
+  return failedCheck("github.repo", "broken", {
+    explanation: access === "timed-out" ? `Reading ${repo} with git took too long.` : `GitHub's API sees ${repo}, but git itself couldn't read it with this access key.`,
+    fix: "Run check_setup again in a minute; if it keeps failing, create a new token for this repository.",
+    humanMustAct: access !== "timed-out",
+    guide: "github-auth-https"
+  });
+}
+function pushItemFor(access) {
+  if (access === "allowed") {
+    return passedCheck("github.push", "This computer may save changes to the repository.");
+  }
+  return failedCheck("github.push", "broken", {
+    explanation: 'The access key can read the repository but not save to it: it needs the "Contents: Read and write" permission.',
+    fix: 'Edit the token on GitHub (or create a new one) so "Contents" is "Read and write"; a new token goes on the GITHUB_TOKEN line.',
+    humanMustAct: true,
+    guide: "github-auth-https",
+    wizardStep: "open-env"
+  });
+}
+
+// src/setup/guideIds.ts
+var SETUP_GUIDE_IDS = [
+  "bootstrap",
+  "node-macos",
+  "node-windows",
+  "git-macos",
+  "git-windows",
+  "git-identity",
+  "github-auth-https",
+  "github-auth-ssh",
+  "github-repo",
+  "env-file",
+  "cloudflare-account",
+  "cloudflare-token",
+  "backup-folder"
+];
+function osFamilyOf(platform) {
+  return platform === "win32" ? "windows" : "macos";
+}
+function isSetupGuideId(value) {
+  return SETUP_GUIDE_IDS.includes(value);
+}
+function nodeGuideFor(os5) {
+  return os5 === "windows" ? "node-windows" : "node-macos";
+}
+function gitGuideFor(os5) {
+  return os5 === "windows" ? "git-windows" : "git-macos";
+}
+
+// src/setup/gitIdentity.ts
+var EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+var CONFIG_KEY_NOT_SET_EXIT_CODE = 1;
+async function readGitIdentity(folder, gitExecutable) {
+  const [name, email3] = await Promise.all([
+    readGitConfigValue(folder, "user.name", gitExecutable),
+    readGitConfigValue(folder, "user.email", gitExecutable)
+  ]);
+  return { name, email: email3 };
+}
+async function readGitConfigValue(folder, key, gitExecutable) {
+  try {
+    const { stdout } = await runGit(["config", "--get", key], { cwd: folder, gitExecutable });
+    return stdout.trim() || void 0;
+  } catch (error62) {
+    if (error62 instanceof GitCommandFailedError && error62.exitCode === CONFIG_KEY_NOT_SET_EXIT_CODE) {
+      return void 0;
+    }
+    throw error62;
+  }
+}
+async function setRepoGitIdentity(folder, identity, gitExecutable) {
+  assertValidGitIdentity(identity);
+  await runGit(["config", "--local", "user.name", identity.name], { cwd: folder, gitExecutable });
+  await runGit(["config", "--local", "user.email", identity.email], { cwd: folder, gitExecutable });
+}
+function assertValidGitIdentity(identity) {
+  if (identity.name.trim() === "" || /[\r\n]/.test(identity.name)) {
+    throw new InvalidGitIdentityError("name");
+  }
+  if (!EMAIL_PATTERN.test(identity.email)) {
+    throw new InvalidGitIdentityError("email");
+  }
+}
+
+// src/setup/siteChecks.ts
+function checkEnvFile(status) {
+  switch (status.status) {
+    case "ready":
+      return passedCheck("env", `The settings file is complete (${status.envFile}).`);
+    case "missing":
+      return failedCheck("env", "missing", {
+        explanation: `This website has no settings file yet (it belongs at ${status.envFile}).`,
+        fix: "Run setup_wizard step create-env: it creates the file with the secret lines left blank and opens it for the owner to fill in.",
+        humanMustAct: true,
+        guide: "env-file",
+        wizardStep: "create-env"
+      });
+    case "needs-attention":
+      return envNeedsAttention(status);
+    case "unreadable":
+      return envBroken(`The settings file couldn't be opened (${status.envFile}); it may be open or locked in another program.`);
+    case "syntax-error":
+      return envBroken(`Some lines in the settings file aren't in the form NAME=value (line ${status.lineNumbers.join(", ")}).`);
+  }
+}
+function envNeedsAttention(status) {
+  const empty = status.missingKeys.length > 0 ? `Still empty: ${status.missingKeys.join(", ")}.` : "";
+  const wrong = status.invalidKeys.map(({ key, reason }) => `${key} ${reason}.`).join(" ");
+  return envBroken(`The settings file needs a few values. ${empty} ${wrong}`.replace(/\s+/g, " ").trim());
+}
+function envBroken(explanation) {
+  return failedCheck("env", "broken", {
+    explanation,
+    fix: "Run setup_wizard step open-env to open the settings file; the owner fills in or corrects those lines and saves. The guide explains each value.",
+    humanMustAct: true,
+    guide: "env-file",
+    wizardStep: "open-env"
+  });
+}
+function checkEnvSiteFolder(env, siteFolder) {
+  const configured = usableEnvValue(env, "SITE_SOURCE_DIR");
+  if (configured === void 0) {
+    return void 0;
+  }
+  if (isSamePath(configured, siteFolder)) {
+    return passedCheck("env.site-folder", "The settings file points to this website folder.");
+  }
+  return failedCheck("env.site-folder", "broken", {
+    explanation: `The settings file says the website is in ${configured}, but it is in ${siteFolder}. The folder was probably moved or renamed.`,
+    fix: `Run setup_wizard step open-env and change the SITE_SOURCE_DIR line to ${siteFolder}, then save.`,
+    humanMustAct: true,
+    guide: "env-file",
+    wizardStep: "open-env"
+  });
+}
+function checkSiteGitRepository(siteFolder) {
+  if (hasGitRepository(siteFolder)) {
+    return passedCheck("site.git", "The website keeps a history of every change.");
+  }
+  return failedCheck("site.git", "missing", {
+    explanation: "The website folder doesn't keep a history of changes yet.",
+    fix: "Call init_site_git with the website folder.",
+    humanMustAct: false
+  });
+}
+async function checkGitIdentity(siteFolder, gitExecutable) {
+  const identity = await readGitIdentity(siteFolder, gitExecutable);
+  if (identity.name !== void 0 && identity.email !== void 0) {
+    return passedCheck("git.identity", `Changes are saved under the name ${identity.name}.`);
+  }
+  return failedCheck("git.identity", "missing", {
+    explanation: "The history doesn't know which name and email to save changes under.",
+    fix: "Run setup_wizard step git-identity. It uses the site name and contact email from the settings file, or a name and email the owner chooses (the email is visible on GitHub).",
+    humanMustAct: false,
+    guide: "git-identity",
+    wizardStep: "git-identity"
+  });
+}
+
+// src/setup/setupTarget.ts
+import { existsSync as existsSync3 } from "node:fs";
+async function resolveSetupTarget(request, locations) {
+  if (request.folder !== void 0) {
+    return resolveFromFolder(request.folder, locations);
+  }
+  if (request.siteId !== void 0) {
+    return siteTarget(await siteFromRegistration(await findRegisteredSite(locations, request.siteId)));
+  }
+  const { sites } = await readSiteRegistry(locations);
+  const [onlySite] = sites;
+  if (sites.length === 1 && onlySite) {
+    return siteTarget(await siteFromRegistration(onlySite));
+  }
+  const reason = sites.length === 0 ? "no-sites" : "several-sites";
+  return { kind: "unresolved", reason, knownSiteIds: sites.map((site) => site.siteId) };
+}
+async function resolveFromFolder(folder, locations) {
+  const resolved = await assertExistingFolder(folder);
+  if (!hasSiteManifest(resolved)) {
+    const { sites } = await readSiteRegistry(locations);
+    return { kind: "unresolved", reason: "not-a-managed-site", knownSiteIds: sites.map((site2) => site2.siteId) };
+  }
+  const manifest = await readSiteManifest(resolved);
+  const site = { siteId: manifest.siteId, displayName: manifest.displayName, folder: resolved, folderIsManagedSite: true, deployMode: manifest.deployMode };
+  return siteTarget(site);
+}
+async function siteFromRegistration(registered) {
+  const base = { siteId: registered.siteId, displayName: registered.displayName, folder: registered.folder };
+  const folderIsManagedSite = existsSync3(registered.folder) && hasSiteManifest(registered.folder);
+  if (!folderIsManagedSite) {
+    return { ...base, folderIsManagedSite };
+  }
+  const manifest = await readSiteManifest(registered.folder);
+  return { ...base, displayName: manifest.displayName, folderIsManagedSite, deployMode: manifest.deployMode };
+}
+function siteTarget(site) {
+  return { kind: "site", site };
+}
+function checkSiteSelection(target) {
+  if (target.kind === "site") {
+    return checkSiteFolder(target.site);
+  }
+  const details = {
+    "no-sites": { explanation: "There is no website on this computer yet.", fix: "Create one first: call detect_site with the folder for the new website." },
+    "several-sites": { explanation: `There are several websites on this computer (${target.knownSiteIds.join(", ")}).`, fix: "Ask the owner which one, then call check_setup again with its siteId." },
+    "not-a-managed-site": { explanation: "This folder isn't one of the websites I look after yet.", fix: "Call detect_site with this folder to create or adopt a website here first." }
+  };
+  return failedCheck("site", "missing", { ...details[target.reason], humanMustAct: false });
+}
+function checkSiteFolder(site) {
+  if (site.folderIsManagedSite) {
+    return passedCheck("site", `Working on "${site.displayName}" in ${site.folder}.`);
+  }
+  return failedCheck("site", "broken", {
+    explanation: `The folder of "${site.displayName}" (${site.folder}) can't be found, or it no longer has its site.manifest.json. It may have been moved or renamed.`,
+    fix: "Ask the owner where the website folder is now, then call detect_site with that folder.",
+    humanMustAct: true
+  });
+}
+async function requireSetupSite(request, locations) {
+  const target = await resolveSetupTarget(request, locations);
+  if (target.kind !== "site") {
+    throw new NoSiteSelectedError(target.reason);
+  }
+  return target.site;
+}
+
+// src/setup/toolChecks.ts
+import os4 from "node:os";
+var MINIMUM_NODE_MAJOR = 22;
+var MINIMUM_GIT_VERSION = { major: 2, minor: 31 };
+var NODE_INSTALL_FIX = {
+  macos: "In Terminal run `brew install node`, or download the macOS Installer (.pkg) from https://nodejs.org/en/download. Then quit Claude completely and open it again.",
+  windows: "In PowerShell run `winget install --id OpenJS.NodeJS.LTS -e --source winget`, or download the Windows Installer (.msi) from https://nodejs.org/en/download. Then quit Claude completely and open it again."
+};
+var GIT_INSTALL_FIX = {
+  macos: "In Terminal run `xcode-select --install` and click Install (or `brew install git`). Then quit Claude completely and open it again.",
+  windows: "In PowerShell run `winget install --id Git.Git -e --source winget` (or use the installer from https://git-scm.com/install/windows). Then quit Claude completely and open it again."
+};
+function checkNodeVersion(nodeVersion, osFamily) {
+  const major2 = Number.parseInt(nodeVersion, 10);
+  if (major2 >= MINIMUM_NODE_MAJOR) {
+    return passedCheck("node", `Node.js ${nodeVersion} is installed.`);
+  }
+  return failedCheck("node", "broken", {
+    explanation: `Node.js ${nodeVersion} is too old; the website tools need version ${String(MINIMUM_NODE_MAJOR)} or newer.`,
+    fix: NODE_INSTALL_FIX[osFamily],
+    humanMustAct: true,
+    guide: nodeGuideFor(osFamily),
+    wizardStep: "detect-tools"
+  });
+}
+async function checkGitInstalled(gitExecutable, osFamily) {
+  const version2 = await readGitVersion(gitExecutable);
+  if (version2 === void 0) {
+    return gitFailure("missing", "Git isn't installed. The website keeps its history and its backup on GitHub with Git.", osFamily);
+  }
+  if (!isGitRecentEnough(version2)) {
+    return gitFailure("broken", `Git ${version2.text} is too old; version ${String(MINIMUM_GIT_VERSION.major)}.${String(MINIMUM_GIT_VERSION.minor)} or newer is needed.`, osFamily);
+  }
+  return passedCheck("git", `Git ${version2.text} is installed.`);
+}
+async function readGitVersion(gitExecutable) {
+  try {
+    const { stdout } = await runGit(["--version"], { cwd: os4.tmpdir(), gitExecutable });
+    return parseGitVersion(stdout);
+  } catch (error62) {
+    if (error62 instanceof GitNotInstalledError || error62 instanceof GitCommandFailedError) {
+      return void 0;
+    }
+    throw error62;
+  }
+}
+function parseGitVersion(output2) {
+  const match = /git version (\d+)\.(\d+)(\S*)/.exec(output2);
+  if (!match?.[1] || !match[2]) {
+    return void 0;
+  }
+  return { major: Number(match[1]), minor: Number(match[2]), text: `${match[1]}.${match[2]}${match[3] ?? ""}` };
+}
+function isGitRecentEnough(version2) {
+  const { major: major2, minor } = MINIMUM_GIT_VERSION;
+  return version2.major > major2 || version2.major === major2 && version2.minor >= minor;
+}
+function gitFailure(status, explanation, osFamily) {
+  return failedCheck("git", status, {
+    explanation,
+    fix: GIT_INSTALL_FIX[osFamily],
+    humanMustAct: true,
+    guide: gitGuideFor(osFamily),
+    wizardStep: "detect-tools"
+  });
+}
+
+// src/setup/checkSetup.ts
+async function runSetupChecks(request, dependencies) {
+  const osFamily = osFamilyOf(dependencies.platform);
+  const gitItem = await checkGitInstalled(dependencies.gitExecutable, osFamily);
+  const target = await resolveSetupTarget(request, dependencies.locations);
+  const machineGroup = checkGroup([checkNodeVersion(dependencies.nodeVersion, osFamily), gitItem, checkSiteSelection(target)]);
+  const siteGroup = target.kind === "site" ? await runSiteChecks(target.site, dependencies, gitItem.status === "ok") : checkGroup([]);
+  return assembleSetupReport(osFamily, target, mergeCheckGroups([machineGroup, siteGroup]));
+}
+async function runSiteChecks(site, dependencies, gitReady) {
+  const env = await loadSetupEnv(dependencies.locations, site.siteId);
+  const envGroup = envChecks(env, site);
+  const folderGroup = await folderChecks(site, dependencies.gitExecutable, gitReady);
+  if (env.status.status !== "ready" && env.status.status !== "needs-attention") {
+    const waiting = skipChecks(["cloudflare.token", "github.auth", "backup.dir"], "env");
+    return mergeCheckGroups([envGroup, folderGroup, checkGroup([], waiting)]);
+  }
+  const serviceGroup = await serviceChecks(env, dependencies, gitReady);
+  return mergeCheckGroups([envGroup, folderGroup, serviceGroup, checkGroup([await checkBackupFolder(env)])]);
+}
+function envChecks(env, site) {
+  const folderItem = checkEnvSiteFolder(env, site.folder);
+  return checkGroup(folderItem === void 0 ? [checkEnvFile(env.status)] : [checkEnvFile(env.status), folderItem]);
+}
+async function folderChecks(site, gitExecutable, gitReady) {
+  if (!site.folderIsManagedSite) {
+    return checkGroup([], skipChecks(["site.git", "git.identity"], "site"));
+  }
+  const repositoryItem = checkSiteGitRepository(site.folder);
+  if (!gitReady || repositoryItem.status !== "ok") {
+    return checkGroup([repositoryItem], skipChecks(["git.identity"], gitReady ? "site.git" : "git"));
+  }
+  return checkGroup([repositoryItem, await checkGitIdentity(site.folder, gitExecutable)]);
+}
+async function serviceChecks(env, dependencies, gitReady) {
+  const { fetch: fetch2, endpoints, gitExecutable, sshExecutable } = dependencies;
+  const cloudflare = deployModeOf(env) === "direct" ? await runCloudflareChecks(env, { fetch: fetch2, baseUrl: endpoints.cloudflareApi }) : checkGroup([]);
+  const github = gitReady ? await runGitHubChecks(env, { fetch: fetch2, apiBaseUrl: endpoints.githubApi, webBaseUrl: endpoints.githubWeb, gitExecutable, sshExecutable }) : checkGroup([], skipChecks(["github.auth", "github.repo", "github.push"], "git"));
+  return mergeCheckGroups([cloudflare, github]);
+}
+function assembleSetupReport(osFamily, target, group) {
+  const failing = group.items.filter((item) => item.status !== "ok");
+  const failingRequired = failing.filter((item) => item.optional !== true);
+  const report = { ready: failingRequired.length === 0, os: osFamily, items: group.items, skipped: group.skipped };
+  const nextItem = failingRequired[0] ?? failing[0];
+  const withNext = nextItem === void 0 ? report : { ...report, nextItem };
+  if (target.kind !== "site") {
+    return withNext;
+  }
+  const { siteId, displayName, folder } = target.site;
+  return { ...withNext, site: { siteId, displayName, folder } };
+}
+
+// src/setup/setupGuides.ts
+import { readFile as readFile5 } from "node:fs/promises";
+import path12 from "node:path";
+var GUIDES_FOLDER = path12.join("skills", "website-setup", "guides");
+function setupGuidePath(pluginRoot, id) {
+  return path12.join(pluginRoot, GUIDES_FOLDER, `${id}.md`);
+}
+async function readSetupGuide(pluginRoot, id) {
+  if (!isSetupGuideId(id)) {
+    throw new UnknownSetupGuideError(id);
+  }
+  const guidePath = setupGuidePath(pluginRoot, id);
+  try {
+    return { id, text: await readFile5(guidePath, "utf8") };
+  } catch (error62) {
+    throw new SetupGuideMissingError(guidePath, error62);
+  }
+}
+
+// src/setup/secretGuard.ts
+var SECRET_SHAPES = [
+  /github_pat_\w{20,}/,
+  /\bgh[pousr]_[A-Za-z0-9]{30,}/,
+  /\bcf(?:ut|at)_\w{20,}/,
+  /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)[\w-]{32,}$/
+];
+function looksLikeSecret(value) {
+  const trimmed = value.trim();
+  return SECRET_SHAPES.some((shape) => shape.test(trimmed));
+}
+function assertNoSecretInInput(fields) {
+  for (const [fieldName, value] of Object.entries(fields)) {
+    if (value !== void 0 && looksLikeSecret(value)) {
+      throw new SecretInChatError(fieldName);
+    }
+  }
+}
+
+// src/setup/wizardEnvSteps.ts
+import { existsSync as existsSync4 } from "node:fs";
+import path14 from "node:path";
+
+// src/setup/envFileCreation.ts
+import { mkdir as mkdir2, readFile as readFile6, writeFile as writeFile3 } from "node:fs/promises";
+import path13 from "node:path";
+var ENV_TEMPLATE_FILE_NAME = ".env.example";
+var OWNER_ONLY_FILE = 384;
+var OWNER_ONLY_FOLDER = 448;
+async function createSiteEnvFile(request) {
+  const text = fillEnvTemplate(await readEnvTemplate(request.templatePath), request.prefill);
+  try {
+    await mkdir2(path13.dirname(request.envPath), { recursive: true, mode: OWNER_ONLY_FOLDER });
+    await writeFile3(request.envPath, text, { encoding: "utf8", flag: "wx", mode: OWNER_ONLY_FILE });
+    return true;
+  } catch (error62) {
+    if (hasErrorCode(error62, "EEXIST")) {
+      return false;
+    }
+    throw new EnvFileWriteError(request.envPath, error62);
+  }
+}
+async function readEnvTemplate(templatePath) {
+  try {
+    return await readFile6(templatePath, "utf8");
+  } catch (error62) {
+    throw new EnvTemplateMissingError(templatePath, error62);
+  }
+}
+function fillEnvTemplate(template, prefill) {
+  return Object.entries(prefill).reduce((text, [key, value]) => {
+    if (SECRET_ENV_KEYS.includes(key)) {
+      throw new RangeError(`Refusing to prefill the secret key ${key}`);
+    }
+    const line = new RegExp(`^${key}=.*$`, "m");
+    return text.replace(line, () => `${key}=${quoteEnvValue(value)}`);
+  }, template);
+}
+function quoteEnvValue(value) {
+  if (/[\r\n]/.test(value)) {
+    throw new RangeError("A .env value must be one line");
+  }
+  return `"${value}"`;
+}
+
+// src/setup/wizardEnvSteps.ts
+var SAVE_SHORTCUT = { darwin: "Command+S", win32: "Ctrl+S" };
+async function createEnvStep(request, dependencies) {
+  const site = await requireSetupSite(request, dependencies.locations);
+  const envPath = siteEnvFilePath(dependencies.locations, site.siteId);
+  const templatePath = path14.join(dependencies.pluginRoot, ENV_TEMPLATE_FILE_NAME);
+  const created = await createSiteEnvFile({ envPath, templatePath, prefill: envPrefillFor(site) });
+  await dependencies.launchProcess(editorCommandFor(dependencies.platform, envPath));
+  const opened = openedMessage(dependencies.platform);
+  const done = created ? `Created the website's settings file, with the name, folder and Worker name filled in and the access keys left blank. ${opened}` : `The settings file already existed, so I left it as it was. ${opened}`;
+  return { changed: created, done };
+}
+async function openEnvStep(request, dependencies) {
+  const site = await requireSetupSite(request, dependencies.locations);
+  const envPath = siteEnvFilePath(dependencies.locations, site.siteId);
+  if (!existsSync4(envPath)) {
+    return createEnvStep(request, dependencies);
+  }
+  await dependencies.launchProcess(editorCommandFor(dependencies.platform, envPath));
+  return { changed: false, done: openedMessage(dependencies.platform) };
+}
+function openedMessage(platform) {
+  const save = SAVE_SHORTCUT[platform] ?? "the Save command";
+  return `It is open in ${editorNameFor(platform)}: paste each value after the = on its line, save with ${save}, and tell me when it's done. Access keys go only into that file, never into the chat.`;
+}
+function envPrefillFor(site) {
+  const prefill = { SITE_DISPLAY_NAME: site.displayName, CLOUDFLARE_WORKER_NAME: site.siteId };
+  if (site.folderIsManagedSite) {
+    prefill.SITE_SOURCE_DIR = site.folder;
+  }
+  if (site.deployMode !== void 0) {
+    prefill.DEPLOY_MODE = site.deployMode;
+  }
+  return prefill;
+}
+
+// src/setup/wizardSiteSteps.ts
+var SUBDOMAIN_PATTERN = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+async function gitIdentityStep(request, dependencies) {
+  const site = await requireSetupSite(request, dependencies.locations);
+  if (!site.folderIsManagedSite || !hasGitRepository(site.folder)) {
+    throw new WizardStepNotReadyError("The website's history hasn't been started yet, so there's nowhere to set the name. I'll start it first.", "no git repository in the site folder");
+  }
+  const identity = await chooseGitIdentity(request, site, dependencies);
+  await setRepoGitIdentity(site.folder, identity, dependencies.gitExecutable);
+  return { changed: true, done: `Changes to this website are now saved under the name ${identity.name} (${identity.email}).` };
+}
+async function chooseGitIdentity(request, site, dependencies) {
+  const env = await loadSetupEnv(dependencies.locations, site.siteId);
+  const name = request.gitName ?? usableEnvValue(env, "SITE_DISPLAY_NAME") ?? site.displayName;
+  const email3 = request.gitEmail ?? usableEnvValue(env, "CONTACT_EMAIL");
+  if (email3 === void 0) {
+    throw new WizardInputMissingError(
+      'Which email address should be shown next to each saved change? It is visible on GitHub; a GitHub "noreply" address keeps the real one private.',
+      "gitEmail"
+    );
+  }
+  return { name, email: email3 };
+}
+async function registerSubdomainStep(request, dependencies) {
+  const subdomain = requireSubdomainName(request.subdomain);
+  const site = await requireSetupSite(request, dependencies.locations);
+  const { client, accountId } = await cloudflareAccessFor(site, dependencies);
+  const existing = await readWorkersSubdomain(client, accountId);
+  if (existing !== void 0) {
+    throw new SubdomainAlreadySetError(existing);
+  }
+  const registered = await registerWorkersSubdomain(client, accountId, subdomain);
+  const done = `Registered ${registered}.workers.dev: drafts and the live site will appear at addresses ending in .${registered}.workers.dev. The very first visit can fail for a minute or two while the address gets its security certificate.`;
+  return { changed: true, done };
+}
+function requireSubdomainName(subdomain) {
+  if (subdomain === void 0) {
+    throw new WizardInputMissingError("Ask the owner for a short name for the website addresses (lowercase letters, numbers and dashes), then try again with it.", "subdomain");
+  }
+  if (!SUBDOMAIN_PATTERN.test(subdomain)) {
+    throw new InvalidSubdomainError(subdomain);
+  }
+  return subdomain;
+}
+async function cloudflareAccessFor(site, dependencies) {
+  const env = await loadSetupEnv(dependencies.locations, site.siteId);
+  const token = usableEnvSecret(env, "CLOUDFLARE_API_TOKEN");
+  const accountId = usableEnvValue(env, "CLOUDFLARE_ACCOUNT_ID");
+  if (token === void 0 || accountId === void 0) {
+    throw new WizardStepNotReadyError("First the settings file needs a working Cloudflare access key and Account ID.", "CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID not usable");
+  }
+  return { client: { fetch: dependencies.fetch, baseUrl: dependencies.endpoints.cloudflareApi, token }, accountId };
+}
+
+// src/setup/setupWizard.ts
+async function runSetupWizard(request, dependencies) {
+  const { folder, siteId, gitName, gitEmail, subdomain } = request;
+  assertNoSecretInInput({ folder, siteId, gitName, gitEmail, subdomain });
+  const result = await performWizardStep(request, dependencies);
+  const report = await runSetupChecks({ folder, siteId }, dependencies);
+  return { step: request.step, ...result, report };
+}
+async function performWizardStep(request, dependencies) {
+  switch (request.step) {
+    case "create-env":
+      return createEnvStep(request, dependencies);
+    case "open-env":
+      return openEnvStep(request, dependencies);
+    case "git-identity":
+      return gitIdentityStep(request, dependencies);
+    case "register-subdomain":
+      return registerSubdomainStep(request, dependencies);
+    case "next":
+    case "detect-tools":
+    case "verify-cloudflare":
+    case "verify-github":
+      return Promise.resolve({ changed: false });
+  }
+}
+
+// src/tools/setupMessages.ts
+var GUIDE_RULE = "For a failing item with a guide, load only that guide: skills/website-setup/guides/<guide>.md, or get_setup_guide with that id. Never ask for access keys in the chat.";
+var STEP_FOCUS = {
+  "detect-tools": ["node", "git"],
+  "verify-cloudflare": ["cloudflare."],
+  "verify-github": ["github."]
+};
+function describeSetupReport(report) {
+  const failing = report.items.filter((item) => item.status !== "ok");
+  if (report.ready) {
+    const optional3 = failing.length > 0 ? ` Recommended: ${failing.map((item) => item.title).join(", ")}.` : "";
+    return `Everything needed is set up${siteSuffix(report)}.${optional3}`;
+  }
+  const required2 = failing.filter((item) => item.optional !== true);
+  const next = report.nextItem === void 0 ? "" : ` ${describeNextItem(report.nextItem)}`;
+  return `${String(required2.length)} setup ${required2.length === 1 ? "item needs" : "items need"} attention${siteSuffix(report)}: ${required2.map((item) => item.title).join(", ")}.${next} ${GUIDE_RULE}`;
+}
+function siteSuffix(report) {
+  return report.site === void 0 ? "" : ` for "${report.site.displayName}"`;
+}
+function describeNextItem(item) {
+  const who = item.humanMustAct ? "The owner needs to do this one." : "I can do this one.";
+  const guide = item.guide === void 0 ? "" : ` Guide: ${item.guide}.`;
+  return `Next: ${item.title}. ${item.explanation} ${who} Fix: ${item.fix}${guide}`;
+}
+function describeWizardOutcome(outcome) {
+  const focus = STEP_FOCUS[outcome.step];
+  const focused = focus === void 0 ? "" : describeFocusedItems(outcome.report.items, focus);
+  return [outcome.done, focused, describeSetupReport(outcome.report)].filter((part) => part !== void 0 && part !== "").join(" ");
+}
+function describeFocusedItems(items, prefixes) {
+  const matches2 = (id) => prefixes.some((prefix) => id === prefix || id.startsWith(prefix));
+  const focused = items.filter((item) => matches2(item.id));
+  if (focused.length === 0) {
+    return "Those checks could not run yet; see the next item below.";
+  }
+  return focused.map((item) => `${item.title}: ${item.status === "ok" ? "OK" : item.status}. ${item.explanation}`).join(" ");
+}
+
+// src/tools/setupTools.ts
+var FOLDER_DESCRIPTION2 = "Full path of the website folder (as detect_site returned it). Leave out to use siteId, or the only website on this computer.";
+var SITE_ID_DESCRIPTION = "The website id from list_sites, when there is no folder.";
+var CheckSetupInput = external_exports.object({
+  folder: external_exports.string().min(1).optional().describe(FOLDER_DESCRIPTION2),
+  siteId: external_exports.string().min(1).optional().describe(SITE_ID_DESCRIPTION)
+});
+var GetSetupGuideInput = external_exports.object({
+  id: external_exports.enum(SETUP_GUIDE_IDS).describe("The guide id a setup check returned, e.g. git-windows. Load only the guide for the failing check.")
+});
+var SetupWizardInput = CheckSetupInput.extend({
+  step: external_exports.enum(WIZARD_STEPS).default("next").describe("next = report what to do next. detect-tools / verify-cloudflare / verify-github = check those. create-env / open-env = open the settings file in the text editor. git-identity = set the history name/email. register-subdomain = register the workers.dev name."),
+  gitName: external_exports.string().min(1).optional().describe("git-identity only: the name to show in the history, if the owner chose one."),
+  gitEmail: external_exports.string().min(1).optional().describe("git-identity only: the email to show in the history, if the owner chose one."),
+  subdomain: external_exports.string().min(1).optional().describe("register-subdomain only: the workers.dev name the owner chose.")
+});
+function registerSetupTools(server, dependencies) {
+  registerCheckSetupTool(server, dependencies);
+  registerGetSetupGuideTool(server, dependencies);
+  registerSetupWizardTool(server, dependencies);
+}
+function registerCheckSetupTool(server, dependencies) {
+  server.registerTool("check_setup", {
+    title: "Check the website setup",
+    description: "Runs every setup check (Node, Git, settings file, Cloudflare token/account/workers.dev, GitHub token/repo/push, backup folder) and returns a checklist. Each failing item has a plain-language fix, whether the owner must act, and a guide id: load only that guide (website-setup skill or get_setup_guide). Never shows secret values.",
+    inputSchema: CheckSetupInput,
+    annotations: { readOnlyHint: true, openWorldHint: true }
+  }, ({ folder, siteId }) => runToolBody(async () => {
+    const report = await runSetupChecks({ folder, siteId }, dependencies);
+    return successResult(describeSetupReport(report), report);
+  }));
+}
+function registerGetSetupGuideTool(server, dependencies) {
+  server.registerTool("get_setup_guide", {
+    title: "Get a setup guide",
+    description: "Returns one step-by-step setup guide by id (the same text as the website-setup skill's guides). Use the guide id a failing setup check returned; for clients where the skill isn't loaded.",
+    inputSchema: GetSetupGuideInput,
+    annotations: { readOnlyHint: true }
+  }, ({ id }) => runToolBody(async () => {
+    const guide = await readSetupGuide(dependencies.pluginRoot, id);
+    return { content: [{ type: "text", text: guide.text }], structuredContent: { id: guide.id } };
+  }));
+}
+function registerSetupWizardTool(server, dependencies) {
+  server.registerTool("setup_wizard", {
+    title: "Guided setup",
+    description: 'Walks through setup one step at a time and re-runs every check after each step. Start with step "next". Never takes access keys: the owner pastes them into the settings file the wizard opens. Refuses input that looks like a token.',
+    inputSchema: SetupWizardInput,
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true }
+  }, (request) => runToolBody(async () => {
+    const outcome = await runSetupWizard(request, dependencies);
+    return successResult(describeWizardOutcome(outcome), outcome);
+  }));
+}
+
 // src/tools/siteHistoryTools.ts
 var InitSiteGitInput = external_exports.object({
   folder: external_exports.string().min(1).describe("Full path of the site folder, as detect_site returned it.")
@@ -37108,12 +38554,12 @@ function registerSiteHistoryTools(server, dependencies) {
 }
 
 // src/config/siteSummary.ts
-import { mkdir as mkdir2, writeFile as writeFile2 } from "node:fs/promises";
-import path12 from "node:path";
+import { mkdir as mkdir3, writeFile as writeFile4 } from "node:fs/promises";
+import path16 from "node:path";
 
 // src/config/siteSummaryFacts.ts
-import { readFile as readFile5 } from "node:fs/promises";
-import path11 from "node:path";
+import { readFile as readFile7 } from "node:fs/promises";
+import path15 from "node:path";
 var RECENT_CHANGE_COUNT = 10;
 var BRIEF_SNIPPET_LENGTH = 300;
 var BRIEF_FIELDS = ["purpose", "audience", "tone"];
@@ -37141,7 +38587,7 @@ async function collectSiteSummaryFacts(folder, manifest, now) {
 }
 async function readSiteTextFile(folder, relativePath) {
   try {
-    return await readFile5(path11.join(folder, relativePath), "utf8");
+    return await readFile7(path15.join(folder, relativePath), "utf8");
   } catch (error62) {
     if (hasErrorCode(error62, "ENOENT")) {
       return void 0;
@@ -37274,15 +38720,15 @@ async function writeSiteSummary(folder, now = /* @__PURE__ */ new Date()) {
     throw new NotAManagedSiteError(resolved);
   }
   const facts = await collectSiteSummaryFacts(resolved, await readSiteManifest(resolved), now);
-  const summaryPath = path12.join(resolved, SITE_SUMMARY_RELATIVE_PATH);
+  const summaryPath = path16.join(resolved, SITE_SUMMARY_RELATIVE_PATH);
   const markdown = renderSiteSummary(facts);
   await saveSummaryFile(summaryPath, markdown);
   return { summaryPath, markdown };
 }
 async function saveSummaryFile(summaryPath, markdown) {
   try {
-    await mkdir2(path12.dirname(summaryPath), { recursive: true });
-    await writeFile2(summaryPath, markdown, "utf8");
+    await mkdir3(path16.dirname(summaryPath), { recursive: true });
+    await writeFile4(summaryPath, markdown, "utf8");
   } catch (error62) {
     throw new SummaryWriteError(summaryPath, error62);
   }
@@ -37313,6 +38759,7 @@ function createServer(dependencies = defaultServerDependencies()) {
   registerSiteDetectionTools(server, dependencies);
   registerSiteHistoryTools(server, dependencies);
   registerSiteSummaryTools(server, dependencies);
+  registerSetupTools(server, dependencies);
   return server;
 }
 

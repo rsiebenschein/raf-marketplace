@@ -2,6 +2,7 @@ import { McpServer } from '@modelcontextprotocol/server';
 import { defaultServerDependencies, type ServerDependencies } from './serverDependencies.js';
 import { SERVER_INSTRUCTIONS, SERVER_NAME, SERVER_VERSION } from './serverIdentity.js';
 import { registerSiteDetectionTools } from './tools/siteDetectionTools.js';
+import { registerSetupTools } from './tools/setupTools.js';
 import { registerSiteHistoryTools } from './tools/siteHistoryTools.js';
 import { registerSiteSummaryTools } from './tools/siteSummaryTools.js';
 
@@ -14,5 +15,6 @@ export function createServer(dependencies: ServerDependencies = defaultServerDep
   registerSiteDetectionTools(server, dependencies);
   registerSiteHistoryTools(server, dependencies);
   registerSiteSummaryTools(server, dependencies);
+  registerSetupTools(server, dependencies);
   return server;
 }

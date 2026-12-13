@@ -22,4 +22,12 @@ describe('bundled server (dist/server.mjs over stdio)', () => {
 
     expect(client.getServerVersion()).toEqual({ name: 'cf-website-creator', version: readPluginVersion() });
   });
+
+  it('finds the setup guides relative to dist/server.mjs', async () => {
+    const transport = new StdioClientTransport({ command: process.execPath, args: [BUNDLED_SERVER], stderr: 'pipe' });
+    await client.connect(transport);
+    const result = await client.callTool({ name: 'get_setup_guide', arguments: { id: 'bootstrap' } }) as { isError?: boolean; content: { text?: string }[] };
+    expect(result.isError).not.toBe(true);
+    expect(result.content[0]?.text).toContain('# Bootstrap');
+  });
 });

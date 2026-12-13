@@ -21,8 +21,10 @@ All commands run in `server/` (Node ≥ 22):
 
 - MCP SDK v2 (`@modelcontextprotocol/server`, `serveStdio`). `src/server.ts` only registers tools/prompts/resources; `src/main.ts` is the stdio entry point.
 - The server version comes from `.claude-plugin/plugin.json` (esbuild/vitest `define`). Bump it there only.
-- Everything that touches the machine (config home, home folder, git binary, clock) comes in through `ServerDependencies` (`src/serverDependencies.ts`). Tests pass temp folders via `test/helpers/` and never touch `~/.cf-website-creator`.
+- Everything that touches the machine (config home, home folder, git/ssh binaries, clock, plugin root, platform, Node version, `fetch` + service endpoints, process launcher) comes in through `ServerDependencies` (`src/serverDependencies.ts`). Tests pass temp folders via `test/helpers/` and never touch `~/.cf-website-creator`.
 - Errors: extend `SiteError` (`src/errors/siteError.ts`) with a plain-language `ownerMessage` and a `technicalDetail` for logs. Tool adapters in `src/tools/` wrap bodies in `runToolBody`, which turns `SiteError`s into error results and lets anything else propagate. Secrets from `.env` are `Secret` objects that print as `[hidden]`.
+- Setup (M2): checks live in `src/setup/` (one module per area; `checkSetup.ts` orchestrates, `setupWizard.ts` dispatches steps), tools in `src/tools/setupTools.ts`. Network goes through the injected `fetch` and `endpoints`; editors start through `launchProcess`. Tests mock fetch (`test/helpers/fakeFetch.ts`, `setupFixtures.ts`), build full sites with `test/helpers/setupSite.ts`, and run real `git ls-remote` against local bare repos. Real Cloudflare calls only in `test/setup/cloudflare.live.test.ts` with `RUN_CF_TESTS=1`.
+- Skills: `skills/website-creator/SKILL.md` (main, small) and `skills/website-setup/` (router + `guides/*.md`, also served by `get_setup_guide`). Guides end with `## Verify` and a re-run of `check_setup`, and carry a date stamp; a test enforces both.
 - Lint enforces the rules it can: functions at most 20 lines (`src/`), no `console.log` (stdout is the MCP channel; log with `console.error`), no `exec`/`execSync`.
 - CI: `.github/workflows/ci.yml` at the repo root, macOS + Windows × Node 22/24, plus `claude plugin validate`.
 

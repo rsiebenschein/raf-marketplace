@@ -60,23 +60,30 @@ The MCP picks the method from the repo's remote URL (`https://` vs `git@`), or f
 | Is that key accepted | `ssh -T git@github.com` (or the alias). Exit code 1 + "successfully authenticated" = OK | GitHub greets the account name, so we can show *which* account |
 | Keys present | List `~/.ssh/*.pub` | Offer to reuse one, or create one |
 | Several GitHub accounts | `~/.ssh/config` `Host github-personal` alias + remote `git@github-personal:owner/repo.git` | Guide explains it; MCP never edits `~/.ssh/config` without approval |
-| No key | `ssh-keygen -t ed25519 -C "<email>"` → add the `.pub` at GitHub → Settings → SSH keys | Human pastes the public key into GitHub; the private key never leaves the machine |
-| Windows agent | `Get-Service ssh-agent` → set to Automatic and start (admin) | Otherwise Windows asks for the passphrase every time |
+| No key | `ssh-keygen -t ecdsa -b 384 -C "<email>"` (GitHub's current example, 2026-12; ed25519 also accepted) → add the `.pub` at GitHub → Settings → SSH and GPG keys | Human pastes the public key into GitHub; the private key never leaves the machine |
+| Windows agent | Admin PowerShell: `Get-Service -Name ssh-agent \| Set-Service -StartupType Manual`, `Start-Service ssh-agent` (GitHub docs, 2026-12) | Otherwise Windows asks for the passphrase every time |
 
 ## Check → guide map
 
-| Check id | Guide | Who acts |
-|----------|-------|----------|
-| `mcp.unavailable` | bootstrap | Claude (diagnose) → human (install/restart) |
-| `node.missing` / `node.outdated` | node-macos / node-windows | Human installs; Claude verifies |
-| `git.missing` | git-macos / git-windows | Human installs; Claude verifies |
-| `git.identity` | git-identity | MCP sets it per repo |
-| `github.auth` | github-auth-https or github-auth-ssh | Human creates token/key |
-| `github.repo` | github-repo | Human (or `gh` if logged in) |
-| `env.missing` / `env.incomplete` | env-file | MCP creates the file; human fills in secrets |
-| `cloudflare.token` / `cloudflare.account` | cloudflare-token / cloudflare-account | Human |
-| `cloudflare.subdomain` | (none: MCP registers it via the API after asking for a name) | MCP |
-| `backup.dir` | backup-folder | Human picks; MCP verifies |
+Implemented in M2 (D37). Each check has a stable id; its status (`ok` / `missing` / `broken`) says what's wrong, so `node.missing` / `node.outdated` above are `node` + missing / broken, and `env.missing` / `env.incomplete` are `env` + missing / broken. Every item also carries `explanation`, `fix`, `humanMustAct`, and when failing a `guide` and the `setup_wizard` step that helps (`wizardStep`). Checks that can't run yet because an earlier one failed are listed under `skipped` with the check they wait for.
+
+| Check id | Guide | Who acts | Wizard step |
+|----------|-------|----------|-------------|
+| (`mcp.unavailable`: no tools) | bootstrap | Claude (diagnose) → human (install/restart) | — |
+| `node` | node-macos / node-windows | Human installs; Claude verifies | `detect-tools` |
+| `git` (missing, or older than 2.31) | git-macos / git-windows | Human installs; Claude verifies | `detect-tools` |
+| `site` | (none: `detect_site`) | MCP, or human says where the folder went | — |
+| `env` | env-file | MCP creates the file; human fills in secrets | `create-env` / `open-env` |
+| `env.site-folder` (SITE_SOURCE_DIR ≠ site folder) | env-file | Human corrects the line | `open-env` |
+| `site.git` | (none: `init_site_git`) | MCP | — |
+| `git.identity` | git-identity | MCP sets it per repo | `git-identity` |
+| `cloudflare.token` | cloudflare-token | Human | `open-env`, then `verify-cloudflare` |
+| `cloudflare.account` | cloudflare-account (or cloudflare-token when the permission is missing) | Human | `open-env` |
+| `cloudflare.subdomain` | cloudflare-account | MCP registers it via the API after asking for a name | `register-subdomain` |
+| `github.auth` | github-auth-https or github-auth-ssh | Human creates token/key | `open-env`, then `verify-github` |
+| `github.repo` | github-repo | Human (or `gh` if logged in) | `open-env` |
+| `github.push` (HTTPS only) | github-auth-https | Human fixes the token permission | `open-env` |
+| `backup.dir` (optional) | backup-folder | Human picks; MCP verifies | `open-env` |
 
 ## Rules for every guide
 

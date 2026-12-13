@@ -10,6 +10,8 @@ export interface GitRunOptions {
   /** Defaults to `git` on PATH; tests point this elsewhere to simulate a missing git. */
   gitExecutable?: string;
   timeoutMs?: number;
+  /** Added to the environment of this one command only (e.g. GIT_CONFIG_* for an auth header). */
+  extraEnv?: Readonly<Record<string, string>>;
 }
 
 export interface GitOutput {
@@ -32,7 +34,7 @@ export async function runGit(args: readonly string[], options: GitRunOptions): P
       cwd: options.cwd,
       timeout: timeoutMs,
       windowsHide: true,
-      env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
+      env: { ...process.env, GIT_TERMINAL_PROMPT: '0', ...options.extraEnv },
     });
   } catch (error) {
     throw toGitError(error as ExecFileFailure, { args, gitExecutable, timeoutMs });

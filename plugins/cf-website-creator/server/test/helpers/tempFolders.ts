@@ -1,9 +1,14 @@
 import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import type { ConfigLocations } from '../../src/config/locations.js';
 import type { SiteManifest } from '../../src/config/siteManifest.js';
-import type { ServerDependencies } from '../../src/serverDependencies.js';
+import { runGit } from '../../src/history/git.js';
+import { DEFAULT_SERVICE_ENDPOINTS, type ServerDependencies } from '../../src/serverDependencies.js';
+import type { LaunchCommand } from '../../src/setup/editor.js';
+import { PLUGIN_ROOT } from '../paths.js';
+import { fakeFetch } from './fakeFetch.js';
 
 /** Temp folders for one test file; never touches ~/.cf-website-creator. */
 export class TempFolders {
@@ -31,8 +36,28 @@ export async function writeFiles(root: string, files: Record<string, string>): P
 
 export const FIXED_NOW = new Date('2026-12-13T10:00:00.000Z');
 
-export function testDependencies(configHome: string, homeDir: string): ServerDependencies {
-  return { locations: { configHome }, homeDir, gitExecutable: 'git', now: () => FIXED_NOW };
+/** Records programs the code under test would launch (text editors), instead of starting them. */
+export interface RecordingDependencies extends ServerDependencies {
+  launched: LaunchCommand[];
+}
+
+/**
+ * Safe defaults: temp config folders, macOS, Node 24, a fetch that fails on any request
+ * (tests that need the network pass their own fake), and launches that are only recorded.
+ */
+export function testDependencies(configHome: string, homeDir: string, overrides: Partial<ServerDependencies> = {}): RecordingDependencies {
+  const launched: LaunchCommand[] = [];
+  return {
+    locations: { configHome }, homeDir, gitExecutable: 'git', sshExecutable: 'ssh', now: () => FIXED_NOW,
+    pluginRoot: PLUGIN_ROOT, platform: 'darwin', nodeVersion: '24.21.0', fetch: fakeFetch([]),
+    endpoints: DEFAULT_SERVICE_ENDPOINTS,
+    launchProcess: (command) => {
+      launched.push(command);
+      return Promise.resolve();
+    },
+    ...overrides,
+    launched,
+  };
 }
 
 export function testLocations(configHome: string, envFileOverride?: string): ConfigLocations {
@@ -53,4 +78,15 @@ export function sampleManifest(overrides: Partial<SiteManifest> = {}): SiteManif
 
 export async function writeManagedSite(folder: string, manifest: SiteManifest = sampleManifest()): Promise<void> {
   await writeFiles(folder, { 'site.manifest.json': JSON.stringify(manifest, null, 2) });
+}
+
+/**
+ * A folder of bare repositories laid out like github.com (<root>/<owner>/<name>.git), so
+ * `git ls-remote` really runs. Returns the root as a file:// URL to use as the GitHub web base.
+ */
+export async function createLocalGitHub(root: string, repo: string): Promise<string> {
+  const repositoryPath = path.join(root, ...`${repo}.git`.split('/'));
+  await mkdir(repositoryPath, { recursive: true });
+  await runGit(['init', '--bare', '--initial-branch=main'], { cwd: repositoryPath });
+  return pathToFileURL(root).href.replace(/\/$/, '');
 }

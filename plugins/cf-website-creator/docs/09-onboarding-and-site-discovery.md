@@ -58,7 +58,7 @@ It's also exposed as the MCP resource `site://current/summary`.
 
 ## 3. Setup doctor (`check_setup`) and guided setup (`setup_wizard`)
 
-`check_setup` runs every check and returns a checklist. Each item has a status (ok / missing / broken), a plain-language explanation, a fix, and whether **a human must do it**. `setup_wizard` walks through the failing items one at a time and re-checks after each.
+`check_setup` runs every check and returns a checklist (built in M2; item shape, ids and guides: 13). Each item has a status (ok / missing / broken), a plain-language explanation, a fix, and whether **a human must do it**. `setup_wizard` walks through the failing items one at a time and re-checks after each.
 
 | Check | How | Fix |
 |-------|-----|-----|
@@ -69,10 +69,10 @@ It's also exposed as the MCP resource `site://current/summary`.
 | Git identity set | `git config user.name` / `user.email` | Wizard sets them repo-locally from the site's config |
 | Node ≥ 22 (MCP server, direct mode, local preview; Node 20 reached end of life in April 2026) | `node --version` | macOS: `brew install node` or the nodejs.org installer. Windows: `winget install OpenJS.NodeJS.LTS` |
 | Site dependencies installed | `node_modules` present + lockfile | MCP runs `npm ci` |
-| Cloudflare token valid | Try `GET /user/tokens/verify` (tokens made under profile → API Credentials), then `GET /accounts/:account_id/tokens/verify` (account-owned, `cfat_` prefix). Each endpoint rejects the other kind of token with "Invalid API Token", so that error from one endpoint alone doesn't mean the token is bad | Re-create the token (10) |
+| Cloudflare token valid (then account: `GET /accounts/:id/workers/scripts`, D40) | Try `GET /user/tokens/verify` (tokens made under profile → API Credentials), then `GET /accounts/:account_id/tokens/verify` (account-owned, `cfat_` prefix). Each endpoint rejects the other kind of token with "Invalid API Token", so that error from one endpoint alone doesn't mean the token is bad | Re-create the token (10) |
 | workers.dev subdomain exists | `GET /accounts/:account_id/workers/subdomain`. A brand-new account has none | Opening Workers & Pages in the dashboard once creates it automatically, or `PUT` the same endpoint with a chosen name |
 | Version URLs enabled | `preview_urls: true` in `wrangler.jsonc` | MCP fixes the file |
-| GitHub token valid, repo accessible, push works | GitHub API + `git ls-remote` | Human creates the repo + token (10). If `gh` is installed and logged in, the wizard can offer `gh repo create --private` |
+| GitHub token valid, repo accessible, push works | GitHub API (`GET /repos/:repo`) + `git ls-remote` with the token passed per command (D38) + push probe without pushing (D39) | Human creates the repo + token (10). If `gh` is installed and logged in, the wizard can offer `gh repo create --private` |
 | Workers Builds connected to the repo (git mode) | Workers Builds API, or the GitHub check run on the last push | Human connects once in the dashboard (10) |
 | Backup folder exists and is writable | fs | Pick a folder; Drive for Desktop hint |
 | Hidden git repo present in site folder | fs | MCP initializes it |

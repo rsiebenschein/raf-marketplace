@@ -74,7 +74,7 @@ Packaging notes:
 |---|-----------|-----------|
 | M0 ✅ 2026-12-13 (GitHub repo + first CI run pending) | Repo + tooling | Marketplace skeleton (`marketplace.json`, plugin folder, `plugin.json`), private GitHub repo, TypeScript, lint, vitest, esbuild bundle to `dist/`, CI on macOS + Windows runners. `claude plugin validate` passes and the plugin installs from a local path |
 | M1 ✅ 2026-12-13 (v0.2.0; manual check in Claude Code pending) | Config & site detection | Registry, per-site `.env`, `detect_site` for all four folder states (09 §2), `git init` for new folders, `site-summary.md` generator. Unit tests for every state |
-| M2 | Setup doctor + setup skill | `website-setup` skill with bootstrap + per-OS guides (13); `check_setup` returns a guide id per failing check; `get_setup_guide`. `setup_wizard` for direct mode: git + Node detection with per-OS install guidance, opens `.env` in the OS editor, verifies the Cloudflare token/account/subdomain and the GitHub token/repo/push. Never echoes secrets |
+| M2 ✅ 2026-12-13 (v0.3.0; manual check in Claude Code pending) | Setup doctor + setup skill | `website-setup` skill with bootstrap + per-OS guides (13); `check_setup` returns a guide id per failing check; `get_setup_guide`. `setup_wizard` for direct mode: git + Node detection with per-OS install guidance, opens `.env` in the OS editor, verifies the Cloudflare token/account/subdomain and the GitHub token/repo/push. Never echoes secrets |
 | M3 | Starter template + `create_site` | `astro-starter` with data-driven nav (depth 2), Markdown pages, block components, 2–3 themes, draft-only theme switcher, `_redirects`. Interview prompt + `create_site` produce a buildable site |
 | M4 | Editing tools + history | Sandboxed file tools, nav/page tools (08), `add_image` (12), git snapshots + push to GitHub, `list_versions` / `restore_version`, CHANGELOG |
 | M5 | Direct deploy | `build_site`, `upload_draft` (versions upload → Version URL), `publish` (versions deploy of that exact version), `rollback_live`, `list_live_versions` |
@@ -83,6 +83,8 @@ Packaging notes:
 | M8 | Themes to 10 + Windows pilot | Full theme library; end-to-end run on a Windows laptop in Claude Desktop |
 
 Each milestone ends with a manual test in Claude Code against the **test Cloudflare account** (10).
+
+M2 notes: `check_setup` covers every runtime check of 09 §3 except three that need later milestones: site dependencies (`node_modules`, M3/M5), Version URLs in `wrangler.jsonc` (M3 template, M5), Workers Builds connection (git mode, M6). The receive-pack push probe was verified anonymously (401) and with a bad token (401); confirm a read-only fine-grained token gets 403 during the M2 manual check.
 
 ## Test strategy
 

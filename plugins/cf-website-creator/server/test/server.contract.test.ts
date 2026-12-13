@@ -4,12 +4,12 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createServer } from '../src/server.js';
-import type { ServerDependencies } from '../src/serverDependencies.js';
+import { SETUP_GUIDE_IDS } from '../src/setup/guideIds.js';
 import { readPluginVersion } from '../scripts/pluginVersion.mjs';
 import { expectNoSecretIn, fakeEnvText } from './helpers/fakeEnv.js';
-import { TempFolders, testDependencies, writeFiles, writeManagedSite } from './helpers/tempFolders.js';
+import { TempFolders, testDependencies, writeFiles, writeManagedSite, type RecordingDependencies } from './helpers/tempFolders.js';
 
-const M1_TOOLS = ['detect_site', 'init_site_git', 'list_sites', 'write_site_summary'];
+const TOOLS = ['check_setup', 'detect_site', 'get_setup_guide', 'init_site_git', 'list_sites', 'setup_wizard', 'write_site_summary'];
 
 interface ToolResult {
   isError?: boolean;
@@ -20,7 +20,7 @@ interface ToolResult {
 describe('MCP server (in memory)', () => {
   const temp = new TempFolders();
   let client: Client;
-  let dependencies: ServerDependencies;
+  let dependencies: RecordingDependencies;
 
   beforeEach(async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
@@ -49,11 +49,12 @@ describe('MCP server (in memory)', () => {
     expect(client.getServerVersion()).toEqual({ name: 'cf-website-creator', version: readPluginVersion() });
     expect(client.getInstructions()).toMatch(/draft/);
     expect(client.getInstructions()).toMatch(/detect_site/);
+    expect(client.getInstructions()).toMatch(/check_setup/);
   });
 
-  it('lists the M1 tools with object input schemas', async () => {
+  it('lists the M1 and M2 tools with object input schemas', async () => {
     const { tools } = await client.listTools();
-    expect(tools.map((tool) => tool.name).sort()).toEqual(M1_TOOLS);
+    expect(tools.map((tool) => tool.name).sort()).toEqual(TOOLS);
     const detect = tools.find((tool) => tool.name === 'detect_site');
     expect(detect?.inputSchema).toMatchObject({ type: 'object', properties: { folder: { type: 'string' } } });
     expect(detect?.inputSchema.required ?? []).toEqual([]);
@@ -135,6 +136,69 @@ describe('MCP server (in memory)', () => {
   it('write_site_summary: refuses a folder that is not a managed site', async () => {
     const result = await callTool('write_site_summary', { folder: await temp.create() });
     expect(result.structuredContent).toEqual({ errorCode: 'NOT_A_MANAGED_SITE' });
+  });
+
+  it('get_setup_guide: lists every guide id in its schema and returns the guide text', async () => {
+    const { tools } = await client.listTools();
+    const guideTool = tools.find((tool) => tool.name === 'get_setup_guide');
+    expect(guideTool?.inputSchema).toMatchObject({ properties: { id: { enum: [...SETUP_GUIDE_IDS] } }, required: ['id'] });
+    const result = await callTool('get_setup_guide', { id: 'node-windows' });
+    expect(firstText(result)).toContain('# Install Node.js on Windows');
+    expect(result.structuredContent).toEqual({ id: 'node-windows' });
+  });
+
+  it('get_setup_guide: rejects an unknown id or a path', async () => {
+    for (const id of ['nope', '../SKILL']) {
+      expect((await callTool('get_setup_guide', { id })).isError).toBe(true);
+    }
+  });
+
+  it('check_setup: without any site reports the machine checks and asks for a site', async () => {
+    const result = await callTool('check_setup');
+    expect(result.structuredContent).toMatchObject({ ready: false, os: 'macos' });
+    const ids = (result.structuredContent?.items as { id: string }[]).map((item) => item.id);
+    expect(ids).toEqual(['node', 'git', 'site']);
+    expect(firstText(result)).toMatch(/needs attention/);
+  });
+
+  it('check_setup: a managed site without .env points to the env-file guide; no secrets anywhere', async () => {
+    const folder = await temp.create();
+    await writeManagedSite(folder);
+    const result = await callTool('check_setup', { folder });
+    const env = (result.structuredContent?.items as { id: string }[]).find((item) => item.id === 'env');
+    expect(env).toMatchObject({ status: 'missing', guide: 'env-file', wizardStep: 'create-env', humanMustAct: true });
+    expect(firstText(result)).toContain('get_setup_guide');
+  });
+
+  it('setup_wizard: create-env writes the .env, opens the editor and re-checks; secrets stay blank', async () => {
+    const folder = await temp.create();
+    await writeManagedSite(folder);
+    const result = await callTool('setup_wizard', { step: 'create-env', folder });
+    const envPath = path.join(dependencies.locations.configHome, 'sites', 'jane-doe.env');
+    expect(existsSync(envPath)).toBe(true);
+    expect(dependencies.launched).toEqual([{ command: 'open', args: ['-e', envPath] }]);
+    expect(result.structuredContent).toMatchObject({ step: 'create-env', changed: true, report: { ready: false } });
+    expect(firstText(result)).toMatch(/never into the chat/);
+  });
+
+  it('setup_wizard: defaults to the "next" step', async () => {
+    const result = await callTool('setup_wizard');
+    expect(result.structuredContent).toMatchObject({ step: 'next', changed: false });
+  });
+
+  it('setup_wizard: refuses a token pasted into a field, in plain language, without echoing it', async () => {
+    const folder = await temp.create();
+    await writeManagedSite(folder);
+    const token = `github_pat_${'A1b2'.repeat(10)}`;
+    const result = await callTool('setup_wizard', { step: 'git-identity', folder, gitName: token });
+    expect(result.isError).toBe(true);
+    expect(result.structuredContent).toEqual({ errorCode: 'SECRET_IN_CHAT' });
+    expect(JSON.stringify(result)).not.toContain(token);
+    expect(firstText(result)).toMatch(/settings file/);
+  });
+
+  it('setup_wizard: rejects an unknown step', async () => {
+    expect((await callTool('setup_wizard', { step: 'format-disk' })).isError).toBe(true);
   });
 
   it('rejects a call without a required argument', async () => {
