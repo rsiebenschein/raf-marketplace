@@ -1,0 +1,33 @@
+{
+  "name": "cf-website-creator",
+  "displayName": "Raf's Cloudflare Website Creator",
+  "version": "0.1.0",
+  "description": "Create and maintain a static website on Cloudflare by talking to Claude: guided setup, drafts, publish, rollback, backups",
+  "author": {
+    "name": "Raf"
+  },
+  "license": "UNLICENSED",
+  "keywords": [
+    "website",
+    "cloudflare",
+    "astro",
+    "static-site"
+  ],
+  "network": {
+    "hosts": [
+      "api.cloudflare.com",
+      "*.workers.dev",
+      "github.com",
+      "api.github.com",
+      "registry.npmjs.org"
+    ]
+  },
+  "mcpServers": {
+    "cf-website-creator": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/dist/server.mjs"
+      ]
+    }
+  }
+}

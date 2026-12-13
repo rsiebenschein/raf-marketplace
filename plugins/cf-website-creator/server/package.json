@@ -1,0 +1,30 @@
+{
+  "name": "cf-website-creator-server",
+  "private": true,
+  "description": "MCP server for Raf's Cloudflare Website Creator. Bundled to ../dist/server.mjs",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "bundle": "node scripts/bundle.mjs",
+    "check": "npm run typecheck && npm run lint && npm run bundle && npm test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.5.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@modelcontextprotocol/client": "2.5.0",
+    "@types/node": "22.20.8",
+    "esbuild": "0.28.2",
+    "eslint": "10.17.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0",
+    "vitest": "5.1.2"
+  }
+}

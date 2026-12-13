@@ -1,0 +1,14 @@
+{
+  "name": "raf-marketplace",
+  "description": "Raf's Claude plugins",
+  "owner": {
+    "name": "Raf"
+  },
+  "plugins": [
+    {
+      "name": "cf-website-creator",
+      "source": "./plugins/cf-website-creator",
+      "description": "Create and maintain a static website on Cloudflare by talking to Claude: drafts, publish, rollback, backups"
+    }
+  ]
+}

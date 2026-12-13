@@ -1,0 +1,111 @@
+# 11 — MCP Build Plan (handoff for the implementation session)
+
+Read 03, 07, 08 and 09 first. This doc is the order of work and the definition of done.
+
+## Repository layout: a plugin marketplace
+
+This repo is a **Claude plugin marketplace** that can hold this plugin and future ones. Users add it once by its GitHub URL and install plugins from it (see "Distribution & surfaces" below).
+
+```
+raf-marketplace/                    (private GitHub repo)
+├── .claude-plugin/
+│   └── marketplace.json            marketplace name, owner, plugins[] (source: ./plugins/...)
+├── CLAUDE.md                       marketplace-wide conventions
+├── README.md                       install instructions
+└── plugins/
+    └── cf-website-creator/         working slug; display name "Raf's Cloudflare Website Creator"
+        ├── .claude-plugin/plugin.json   name, version, description, mcpServers, userConfig
+        ├── CLAUDE.md                plugin rules + where to start
+        ├── docs/                    these design docs
+        ├── skills/
+        │   ├── website-creator/SKILL.md      main workflow (small)
+        │   └── website-setup/                loaded only when something is missing (13)
+        │       ├── SKILL.md                  router: check id + OS → guide
+        │       └── guides/*.md               node, git, GitHub HTTPS/SSH, .env, Cloudflare, backups
+        ├── commands/               optional slash commands: new-site, publish, status
+        ├── server/                 MCP server source (TypeScript)
+        │   ├── src/
+        │   │   ├── server.ts       tool/prompt/resource registration only
+        │   │   ├── config/         env loading, site registry, site detection
+        │   │   ├── sandbox/        path validation (inside site root, no symlinks, deny-list)
+        │   │   ├── history/        git CLI wrapper (arg arrays), snapshots, push, changelog
+        │   │   ├── site/           navigation model + schema, pages, themes, redirects, summary
+        │   │   ├── media/          sharp pipeline (12)
+        │   │   ├── build/          astro build runner, error → plain language
+        │   │   ├── deploy/         DeployStrategy; direct.ts (REST + wrangler upload); git.ts
+        │   │   ├── backup/         zip snapshots to BACKUP_DIR, retention
+        │   │   ├── setup/          check_setup checks, setup_wizard, opens editor per OS
+        │   │   └── tools/          thin adapters, one file per tool group
+        │   └── test/
+        ├── dist/                   **committed** bundled server (esbuild): installs have no build step
+        ├── templates/astro-starter/
+        └── .env.example
+```
+
+## Distribution & surfaces (checked against Claude docs, 2026-12-13)
+
+| Surface | Install | MCP server runs? | Skill runs? |
+|---------|---------|------------------|-------------|
+| Claude Code CLI (Mac/Win) | `/plugin marketplace add <owner>/<repo>` → `/plugin install cf-website-creator@<marketplace>` | ✅ | ✅ |
+| Claude Desktop, **Code** tab | **+** → Add plugins / Browse plugins (same marketplace) | ✅ | ✅ |
+| Claude Desktop, **Cowork** (local session) | claude.ai → Customize → Plugins → add marketplace by GitHub URL; syncs to the account | ✅ (a "bundled local connector" runs in Cowork sessions on your computer) | ✅ |
+| claude.ai **chat** (web/desktop/mobile) | Same account sync | ❌ local MCP servers don't run in chat | ✅ skills only |
+
+**The owner's surface: Claude Desktop → Cowork** (friendliest), with the Code tab as fallback. Both need a folder: the site folder.
+
+Packaging notes:
+- `mcpServers` in `plugin.json`: `node ${CLAUDE_PLUGIN_ROOT}/dist/server.mjs` (ESM bundle; `.mjs` so it runs as ESM wherever the plugin is cloned). **Node ≥ 22 must be installed** on the machine (the setup doctor checks).
+- Plugins install by cloning the repo, so no build step runs: commit the bundled `dist/`. Alternatively `mcpServers` can point at an `.mcpb` bundle URL (GitHub Releases).
+- Native dependencies (`sharp`) can't be bundled into one JS file. Options: sharp's WASM build, or the server installs it on first use into a per-user data folder. Decide in M7 (G10).
+- `userConfig` with `sensitive: true` stores secrets in Claude Code's credential store. It could replace the `.env` token for Claude Code; keep `.env` as the cross-surface default until Cowork support is confirmed (G11).
+- Validate with `claude plugin validate`; test the install from a local path (`/plugin marketplace add ./`) before pushing.
+- A public listing with "Cloudflare" in the name should read as *for* Cloudflare, not *by* Cloudflare (e.g. "Raf's Website Creator for Cloudflare"). Fine for private use as is.
+
+## Engineering rules (from the developer's global CLAUDE.md)
+
+- Functions ~10–20 lines with specific names; split anything longer.
+- No unused imports.
+- **Granular errors**: typed error classes (`SiteNotFoundError`, `PathOutsideSiteError`, `BuildFailedError`, `CloudflareAuthError`, `DeployConflictError`, …). No catch-all `catch (e)` that swallows. Each maps to a plain-language message for the owner plus a technical detail for the developer.
+- Cross-platform: `path`, `os.homedir()`, no shell-specific syntax. Spawn processes with argument arrays, never shell strings. Test on Windows in CI.
+
+## Milestones
+
+| # | Milestone | Done when |
+|---|-----------|-----------|
+| M0 ✅ 2026-12-13 (GitHub repo + first CI run pending) | Repo + tooling | Marketplace skeleton (`marketplace.json`, plugin folder, `plugin.json`), private GitHub repo, TypeScript, lint, vitest, esbuild bundle to `dist/`, CI on macOS + Windows runners. `claude plugin validate` passes and the plugin installs from a local path |
+| M1 | Config & site detection | Registry, per-site `.env`, `detect_site` for all four folder states (09 §2), `git init` for new folders, `site-summary.md` generator. Unit tests for every state |
+| M2 | Setup doctor + setup skill | `website-setup` skill with bootstrap + per-OS guides (13); `check_setup` returns a guide id per failing check; `get_setup_guide`. `setup_wizard` for direct mode: git + Node detection with per-OS install guidance, opens `.env` in the OS editor, verifies the Cloudflare token/account/subdomain and the GitHub token/repo/push. Never echoes secrets |
+| M3 | Starter template + `create_site` | `astro-starter` with data-driven nav (depth 2), Markdown pages, block components, 2–3 themes, draft-only theme switcher, `_redirects`. Interview prompt + `create_site` produce a buildable site |
+| M4 | Editing tools + history | Sandboxed file tools, nav/page tools (08), `add_image` (12), git snapshots + push to GitHub, `list_versions` / `restore_version`, CHANGELOG |
+| M5 | Direct deploy | `build_site`, `upload_draft` (versions upload → Version URL), `publish` (versions deploy of that exact version), `rollback_live`, `list_live_versions` |
+| M6 | Git deploy | `git.ts` strategy: push `draft`, poll Preview URL / build status, publish = fast-forward `main`. Wizard steps for GitHub + Workers Builds. Pull before edit; refuse on divergence with a clear message |
+| M7 | Backups + packaging | Zip snapshots + retention; Skill; Claude Code plugin; `.mcpb` (evaluate sensitive user-config vs `.env`); install docs |
+| M8 | Themes to 10 + Windows pilot | Full theme library; end-to-end run on a Windows laptop in Claude Desktop |
+
+Each milestone ends with a manual test in Claude Code against the **test Cloudflare account** (10).
+
+## Test strategy
+
+| Level | What |
+|-------|------|
+| Unit | Path sandbox (traversal, symlinks, Windows drive letters/backslashes), nav schema validation, slug/redirect generation, site resolution, env parsing, error mapping |
+| Integration (local) | `create_site` → build succeeds; edit → snapshot → restore round-trip; uses temp dirs |
+| Integration (Cloudflare) | Opt-in (`RUN_CF_TESTS=1`): upload draft, deploy, rollback on a throwaway Worker in the test account |
+| MCP contract | Spin up the server over stdio and call each tool via the SDK client; assert schemas and plain-language errors |
+| Manual | Scripted conversation checklist ("add a Workshops menu…", "undo", "publish") in Claude Code and Claude Desktop |
+
+## Gaps to settle during the build (not blockers)
+
+| # | Gap | Proposed default |
+|---|-----|------------------|
+| G1 | Template upgrades for existing sites | A site keeps the template version it was created with. A later `upgrade_template` tool shows a diff and applies on approval |
+| G2 | Raw HTML / embeds in pages | Allow-list: YouTube/Vimeo, Google Maps, newsletter embeds via block components. Raw `<script>` refused |
+| G3 | Developer and the owner editing at once | Every site is on GitHub, so `git pull --ff-only` before each editing session; on divergence, stop and tell the developer. Don't connect Workers Builds to the repo while in direct mode, or every push would deploy |
+| G4 | Contact form provider | Web3Forms access key in `.env` (`CONTACT_FORM_KEY`) |
+| G5 | Image limits | **Decided**: see 12 |
+| G6 | Claude Code on Windows prerequisites | Git for Windows is required by D24 anyway. Verify anything else during M8 |
+| G7 | Wrangler version pinning | Pin in the template's `package.json`; Workers Previews need wrangler ≥ 4.135 |
+| G8 | Cloudflare now recommends its new `cf` CLI (1.0) alongside wrangler (banner seen in wrangler 4.173.1, 2026-12-13) | Smoke test used wrangler 4.173.1 successfully. Evaluate `cf` in M5; prefer whichever has stable versions upload/deploy. Consider calling the REST API directly to avoid shelling out |
+| G10 | Packaging native deps (`sharp`) in a git-installed plugin | Decide in M7: WASM build vs install on first use |
+| G11 | Secrets via plugin `userConfig` (credential store) vs `.env` | `.env` default; evaluate `userConfig` per surface in M7 |
+| G9 | Fresh workers.dev subdomain: the first HTTPS requests can fail while the certificate is issued | `upload_draft`/`publish` retry the health check with backoff for a few minutes before reporting a problem |
