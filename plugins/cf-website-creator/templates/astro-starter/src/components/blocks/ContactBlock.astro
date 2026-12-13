@@ -1,0 +1,18 @@
+---
+import site from '../../data/site.json';
+import type { Block } from '../../lib/pageSchema';
+
+interface Props {
+  block: Extract<Block, { type: 'contact' }>;
+}
+
+const { block } = Astro.props;
+const email = site.contact.showEmail && site.contact.email ? site.contact.email : undefined;
+---
+<section class="mx-auto max-w-2xl rounded-theme border border-line bg-surface p-6 shadow-theme">
+  <h2 class="text-2xl">{block.heading ?? 'Get in touch'}</h2>
+  {block.text && <p class="mt-2 text-muted">{block.text}</p>}
+  {email
+    ? <p class="mt-4"><a class="font-semibold" href={`mailto:${email}`}>{email}</a></p>
+    : <p class="mt-4 text-muted">A contact form will appear here once it is set up.</p>}
+</section>

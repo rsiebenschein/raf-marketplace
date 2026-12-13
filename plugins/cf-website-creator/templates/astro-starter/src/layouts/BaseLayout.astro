@@ -1,0 +1,78 @@
+---
+import '../styles/global.css';
+import site from '../data/site.json';
+import { fontsHref, loadThemes, themeCss } from '../lib/themes';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import ThemeSwitcher from '../components/ThemeSwitcher.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = site.description } = Astro.props;
+const { active, themes } = loadThemes();
+const pageTitle = title === site.name ? site.name : `${title} | ${site.name}`;
+const activeFonts = fontsHref(active);
+const switcherThemes = themes.map((theme) => ({ id: theme.id, name: theme.name, layout: theme.layout, fonts: fontsHref(theme) }));
+---
+<!doctype html>
+<html
+  lang={site.language}
+  data-theme={active.id}
+  data-header={active.layout.header}
+  data-hero={active.layout.hero}
+  data-footer={active.layout.footer}
+  data-worker={site.workerName}
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {activeFonts && <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />}
+    {activeFonts && <link rel="stylesheet" href={activeFonts} id="theme-fonts" />}
+    <style is:inline set:html={themeCss(themes)}></style>
+    <script type="application/json" id="theme-list" set:html={JSON.stringify(switcherThemes)}></script>
+    <script is:inline>
+      // Drafts only: the theme picker shows on localhost and on draft links
+      // (<version>-<worker>.<subdomain>.workers.dev), never on the live address.
+      (function () {
+        var root = document.documentElement;
+        var host = location.hostname;
+        var worker = root.dataset.worker;
+        var label = host.split('.')[0];
+        var isLocal = host === 'localhost' || host === '127.0.0.1' || host.endsWith('.localhost');
+        var isDraftLink = host.endsWith('.workers.dev') && label !== worker && label.endsWith('-' + worker);
+        if (!isLocal && !isDraftLink) return;
+        root.dataset.draft = 'true';
+        var themes = JSON.parse(document.getElementById('theme-list').textContent);
+        window.applySiteTheme = function (id) {
+          var theme = themes.find(function (candidate) { return candidate.id === id; });
+          if (!theme) return false;
+          root.dataset.theme = theme.id;
+          root.dataset.header = theme.layout.header;
+          root.dataset.hero = theme.layout.hero;
+          root.dataset.footer = theme.layout.footer;
+          var fonts = document.getElementById('theme-fonts');
+          if (fonts && theme.fonts) fonts.href = theme.fonts;
+          sessionStorage.setItem('site-theme', theme.id);
+          return true;
+        };
+        var wanted = new URLSearchParams(location.search).get('theme') || sessionStorage.getItem('site-theme');
+        if (wanted) window.applySiteTheme(wanted);
+      })();
+    </script>
+  </head>
+  <body class="flex min-h-screen flex-col bg-bg font-body text-ink">
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:bg-surface focus:p-2">Skip to content</a>
+    <Header themes={themes} />
+    <main id="main" class="flex-1">
+      <slot />
+    </main>
+    <Footer themes={themes} />
+    <ThemeSwitcher themes={themes} />
+  </body>
+</html>

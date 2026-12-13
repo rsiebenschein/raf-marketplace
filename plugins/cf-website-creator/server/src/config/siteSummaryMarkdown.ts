@@ -1,4 +1,5 @@
-import type { BriefFacts, MenuFacts, NavigationItem, SiteSummaryFacts } from './siteSummaryFacts.js';
+import type { NavigationItem } from '../site/navigation.js';
+import type { BriefFacts, MenuFacts, SiteSummaryFacts } from './siteSummaryFacts.js';
 
 const NOT_WRITTEN_YET = 'Not written yet (spec/brief.md)';
 const DEPLOY_MODE_DESCRIPTIONS = {
@@ -52,10 +53,11 @@ function describeMenuItem(item: NavigationItem): string {
   return item.type === 'page' && item.path ? `${item.title}: \`${item.path}\`` : item.title;
 }
 
-function renderLookSection({ manifest }: SiteSummaryFacts): string {
+function renderLookSection(facts: SiteSummaryFacts): string {
+  const { manifest } = facts;
   return renderTableSection('Look', [
     ['Active theme', manifest.activeTheme],
-    ['Available themes', 'Not listed yet'],
+    ['Available themes', facts.availableThemes?.join(', ') ?? 'Not listed yet'],
   ]);
 }
 
@@ -73,7 +75,8 @@ function renderRecentChangesSection(recentChanges: readonly string[]): string {
 }
 
 function renderOpenItemsSection(facts: SiteSummaryFacts): string {
-  const items = [...missingBriefItems(facts.brief), ...(facts.menu.status === 'present' ? [] : ['Set up the menu'])];
+  const placeholders = (facts.placeholderPages ?? []).map((pagePath) => `Replace the starter text on ${pagePath}`);
+  const items = [...missingBriefItems(facts.brief), ...(facts.menu.status === 'present' ? [] : ['Set up the menu']), ...placeholders];
   const body = items.length === 0 ? 'Nothing open.' : items.map((item) => `- ${item}`).join('\n');
   return `## Open items\n\n${body}`;
 }

@@ -3,6 +3,7 @@ import { checkBackupFolder } from './backupCheck.js';
 import { runCloudflareChecks } from './cloudflareChecks.js';
 import { runGitHubChecks } from './githubChecks.js';
 import { osFamilyOf, type OsFamily } from './guideIds.js';
+import { runSiteFileChecks } from './siteFileChecks.js';
 import { checkEnvFile, checkEnvSiteFolder, checkGitIdentity, checkSiteGitRepository } from './siteChecks.js';
 import { checkGroup, mergeCheckGroups, skipChecks, type CheckGroup, type SetupCheckItem, type SkippedCheck } from './setupItems.js';
 import { deployModeOf, loadSetupEnv, type SetupEnv } from './setupEnv.js';
@@ -48,8 +49,12 @@ function envChecks(env: SetupEnv, site: SetupSite): CheckGroup {
 
 async function folderChecks(site: SetupSite, gitExecutable: string, gitReady: boolean): Promise<CheckGroup> {
   if (!site.folderIsManagedSite) {
-    return checkGroup([], skipChecks(['site.git', 'git.identity'], 'site'));
+    return checkGroup([], skipChecks(['site.git', 'git.identity', 'site.dependencies', 'site.preview-urls'], 'site'));
   }
+  return mergeCheckGroups([await historyChecks(site, gitExecutable, gitReady), await runSiteFileChecks(site.folder)]);
+}
+
+async function historyChecks(site: SetupSite, gitExecutable: string, gitReady: boolean): Promise<CheckGroup> {
   const repositoryItem = checkSiteGitRepository(site.folder);
   if (!gitReady || repositoryItem.status !== 'ok') {
     return checkGroup([repositoryItem], skipChecks(['git.identity'], gitReady ? 'site.git' : 'git'));

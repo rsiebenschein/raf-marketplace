@@ -5,8 +5,13 @@ import { checkGitInstalled, checkNodeVersion, parseGitVersion } from '../../src/
 const MISSING_GIT = path.join(process.cwd(), 'no-such-git-executable');
 
 describe('checkNodeVersion', () => {
-  it.each(['22.0.0', '24.21.0', '26.15.0'])('accepts Node %s', (version) => {
+  it.each(['22.23.4', '22.24.0', '23.0.0', '24.21.0', '26.15.0', 'v24.1.0'])('accepts Node %s', (version) => {
     expect(checkNodeVersion(version, 'macos')).toMatchObject({ id: 'node', status: 'ok' });
+  });
+
+  it.each(['22.0.0', '22.23.3', '21.9.9'])('reports Node %s as too old for the starter template (Astro 7 needs 22.23.4)', (version) => {
+    expect(checkNodeVersion(version, 'windows')).toMatchObject({ status: 'broken', guide: 'node-windows' });
+    expect(checkNodeVersion(version, 'windows').explanation).toContain('22.23.4 or newer');
   });
 
   it('reports Node 20 as too old with the guide for the OS', () => {

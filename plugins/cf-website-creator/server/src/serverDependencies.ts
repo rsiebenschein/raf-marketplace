@@ -2,6 +2,7 @@ import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { defaultConfigLocations, type ConfigLocations } from './config/locations.js';
 import { launchDetachedProcess, type LaunchCommand } from './setup/editor.js';
+import { defaultNpmCommand, type NpmCommand } from './system/npmCommand.js';
 
 /** Base URLs of the services setup talks to; tests point githubWeb at a local folder of bare repos. */
 export interface ServiceEndpoints {
@@ -32,6 +33,8 @@ export interface ServerDependencies {
   endpoints: ServiceEndpoints;
   /** Starts a program (a text editor) without waiting for it to close. */
   launchProcess: (command: LaunchCommand) => Promise<void>;
+  /** How to run npm in a site folder (npm ci for the site's building tools). */
+  npm: NpmCommand;
 }
 
 /**
@@ -56,5 +59,6 @@ export function defaultServerDependencies(): ServerDependencies {
     fetch: globalThis.fetch,
     endpoints: DEFAULT_SERVICE_ENDPOINTS,
     launchProcess: launchDetachedProcess,
+    npm: defaultNpmCommand(process.execPath, process.platform),
   };
 }

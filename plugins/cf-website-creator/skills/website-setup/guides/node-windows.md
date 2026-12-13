@@ -1,6 +1,6 @@
 # Install Node.js on Windows
 
-Node.js runs the website tools and builds the website. Version 22 or newer is needed; the current LTS ("long-term support") release is the right choice (v26 as of 2026-12).
+Node.js runs the website tools and builds the website. Version 22.23.4 or newer is needed; the current LTS ("long-term support") release is the right choice (v26 as of 2026-12).
 
 Checked against nodejs.org/en/download and the winget package `OpenJS.NodeJS.LTS` (26.15.0) on 2026-12-13. Screen names are as of 2026-12.
 
@@ -32,7 +32,7 @@ Close Claude completely: close its window, and if a Claude icon remains near the
 
 ## Verify
 
-In a **new** PowerShell window, `node --version` prints `v22` or higher. Claude can run this in Claude Code; in Cowork, ask the owner to run it.
+In a **new** PowerShell window, `node --version` prints `v22.23.4` or higher (any `v24` or later is fine). Claude can run this in Claude Code; in Cowork, ask the owner to run it.
 
 ## Then
 

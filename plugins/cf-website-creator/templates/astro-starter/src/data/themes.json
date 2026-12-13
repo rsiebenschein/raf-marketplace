@@ -1,0 +1,71 @@
+{
+  "active": "classic",
+  "themes": [
+    {
+      "id": "classic",
+      "name": "Classic",
+      "description": "Warm paper tones, a serif headline font and a centered header: calm and bookish.",
+      "fonts": ["Libre Baskerville:wght@400;700", "Source Sans 3:wght@400;600"],
+      "tokens": {
+        "bg": "#fbf8f3",
+        "surface": "#ffffff",
+        "ink": "#1f2a37",
+        "muted": "#5b6573",
+        "primary": "#24456b",
+        "primary-ink": "#ffffff",
+        "accent": "#b5651d",
+        "line": "#e4ddd2",
+        "font-heading": "'Libre Baskerville', Georgia, 'Times New Roman', serif",
+        "font-body": "'Source Sans 3', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+        "radius": "0.375rem",
+        "shadow": "0 1px 3px rgb(31 42 55 / 0.12)",
+        "heading-weight": "700"
+      },
+      "layout": { "header": "centered", "hero": "split", "footer": "simple" }
+    },
+    {
+      "id": "garden",
+      "name": "Garden",
+      "description": "Soft greens and cream, rounded corners, a full-width photo on the home page: friendly and natural.",
+      "fonts": ["Lora:wght@500;700", "Nunito Sans:wght@400;700"],
+      "tokens": {
+        "bg": "#f6f7f1",
+        "surface": "#ffffff",
+        "ink": "#22302a",
+        "muted": "#56655d",
+        "primary": "#3d6b4f",
+        "primary-ink": "#ffffff",
+        "accent": "#c0793d",
+        "line": "#dfe5d8",
+        "font-heading": "Lora, Georgia, serif",
+        "font-body": "'Nunito Sans', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+        "radius": "1rem",
+        "shadow": "0 4px 14px rgb(34 48 42 / 0.10)",
+        "heading-weight": "700"
+      },
+      "layout": { "header": "left", "hero": "full", "footer": "columns" }
+    },
+    {
+      "id": "studio",
+      "name": "Studio",
+      "description": "Crisp white, black type and one bold accent color, with a big banner header: modern and confident.",
+      "fonts": ["Space Grotesk:wght@500;700", "Inter:wght@400;600"],
+      "tokens": {
+        "bg": "#ffffff",
+        "surface": "#f4f4f5",
+        "ink": "#111111",
+        "muted": "#55555c",
+        "primary": "#111111",
+        "primary-ink": "#ffffff",
+        "accent": "#e4572e",
+        "line": "#e4e4e7",
+        "font-heading": "'Space Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif",
+        "font-body": "Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+        "radius": "0",
+        "shadow": "none",
+        "heading-weight": "700"
+      },
+      "layout": { "header": "banner", "hero": "cover", "footer": "simple" }
+    }
+  ]
+}

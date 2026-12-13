@@ -1,0 +1,40 @@
+---
+import site from '../data/site.json';
+import { loadMenu } from '../lib/navigation';
+import { usedVariants, type Theme } from '../lib/themes';
+import NavMenu from './NavMenu.astro';
+
+interface Props {
+  themes: Theme[];
+}
+
+const variants = usedVariants(Astro.props.themes, 'header');
+const menu = loadMenu();
+const currentPath = Astro.url.pathname;
+---
+{variants.has('centered') && (
+  <header class="variant variant-header-centered border-b border-line bg-bg">
+    <div class="mx-auto max-w-5xl px-4 pt-8 pb-4 text-center">
+      <a href="/" class="font-heading text-3xl text-ink no-underline">{site.name}</a>
+      {site.tagline && <p class="mt-1 text-muted">{site.tagline}</p>}
+      <NavMenu items={menu} currentPath={currentPath} align="center" />
+    </div>
+  </header>
+)}
+{variants.has('left') && (
+  <header class="variant variant-header-left border-b border-line bg-surface">
+    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-4">
+      <a href="/" class="font-heading text-2xl text-ink no-underline">{site.name}</a>
+      <NavMenu items={menu} currentPath={currentPath} align="end" />
+    </div>
+  </header>
+)}
+{variants.has('banner') && (
+  <header class="variant variant-header-banner bg-primary text-primary-ink">
+    <div class="mx-auto max-w-5xl px-4 pt-12 pb-6">
+      <a href="/" class="font-heading text-4xl text-primary-ink no-underline md:text-6xl">{site.name}</a>
+      {site.tagline && <p class="mt-2 text-lg opacity-80">{site.tagline}</p>}
+      <NavMenu items={menu} currentPath={currentPath} align="start" inverted />
+    </div>
+  </header>
+)}

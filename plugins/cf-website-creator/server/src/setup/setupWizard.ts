@@ -3,6 +3,7 @@ import { runSetupChecks, type SetupReport } from './checkSetup.js';
 import { assertNoSecretInInput } from './secretGuard.js';
 import type { WizardStep } from './setupItems.js';
 import { createEnvStep, openEnvStep, type WizardStepResult } from './wizardEnvSteps.js';
+import { enablePreviewUrlsStep, installDependenciesStep } from './wizardSiteFileSteps.js';
 import { gitIdentityStep, registerSubdomainStep, type GitIdentityRequest, type SubdomainRequest } from './wizardSiteSteps.js';
 
 export interface WizardRequest extends GitIdentityRequest, SubdomainRequest {
@@ -24,20 +25,24 @@ export async function runSetupWizard(request: WizardRequest, dependencies: Serve
   return { step: request.step, ...result, report };
 }
 
-async function performWizardStep(request: WizardRequest, dependencies: ServerDependencies): Promise<WizardStepResult> {
-  switch (request.step) {
-    case 'create-env':
-      return createEnvStep(request, dependencies);
-    case 'open-env':
-      return openEnvStep(request, dependencies);
-    case 'git-identity':
-      return gitIdentityStep(request, dependencies);
-    case 'register-subdomain':
-      return registerSubdomainStep(request, dependencies);
-    case 'next':
-    case 'detect-tools':
-    case 'verify-cloudflare':
-    case 'verify-github':
-      return Promise.resolve({ changed: false });
-  }
+type StepHandler = (request: WizardRequest, dependencies: ServerDependencies) => Promise<WizardStepResult>;
+
+const reportOnly: StepHandler = () => Promise.resolve({ changed: false });
+
+/** next and the verify/detect steps only re-check; the others change something first. */
+const STEP_HANDLERS: Record<WizardStep, StepHandler> = {
+  'next': reportOnly,
+  'detect-tools': reportOnly,
+  'create-env': createEnvStep,
+  'open-env': openEnvStep,
+  'git-identity': gitIdentityStep,
+  'install-dependencies': installDependenciesStep,
+  'enable-preview-urls': enablePreviewUrlsStep,
+  'verify-cloudflare': reportOnly,
+  'register-subdomain': registerSubdomainStep,
+  'verify-github': reportOnly,
+};
+
+function performWizardStep(request: WizardRequest, dependencies: ServerDependencies): Promise<WizardStepResult> {
+  return STEP_HANDLERS[request.step](request, dependencies);
 }

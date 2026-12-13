@@ -9,6 +9,8 @@ const STEP_FOCUS: Partial<Record<WizardStep, readonly string[]>> = {
   'detect-tools': ['node', 'git'],
   'verify-cloudflare': ['cloudflare.'],
   'verify-github': ['github.'],
+  'install-dependencies': ['site.dependencies'],
+  'enable-preview-urls': ['site.preview-urls'],
 };
 
 export function describeSetupReport(report: SetupReport): string {

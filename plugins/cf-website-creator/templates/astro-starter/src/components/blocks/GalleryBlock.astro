@@ -1,0 +1,20 @@
+---
+import type { Block } from '../../lib/pageSchema';
+
+interface Props {
+  block: Extract<Block, { type: 'gallery' }>;
+}
+
+const { block } = Astro.props;
+---
+<section>
+  {block.heading && <h2 class="mb-4 text-2xl">{block.heading}</h2>}
+  <div class="grid grid-cols-2 gap-4 md:grid-cols-3">
+    {block.images.map((image) => (
+      <figure>
+        <img src={image.src} alt={image.alt} class="aspect-[4/3] w-full rounded-theme object-cover" loading="lazy" />
+        {image.caption && <figcaption class="mt-1 text-sm text-muted">{image.caption}</figcaption>}
+      </figure>
+    ))}
+  </div>
+</section>

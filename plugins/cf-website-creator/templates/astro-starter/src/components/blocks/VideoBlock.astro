@@ -1,0 +1,16 @@
+---
+import type { Block } from '../../lib/pageSchema';
+
+interface Props {
+  block: Extract<Block, { type: 'video' }>;
+}
+
+const { block } = Astro.props;
+// Allow-listed players only; youtube-nocookie sets no tracking cookies until the visitor presses play.
+const source = block.provider === 'youtube'
+  ? `https://www.youtube-nocookie.com/embed/${block.id}`
+  : `https://player.vimeo.com/video/${block.id}`;
+---
+<div class="mx-auto aspect-video max-w-3xl overflow-hidden rounded-theme shadow-theme">
+  <iframe class="h-full w-full" src={source} title={block.title} loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+</div>

@@ -77,6 +77,8 @@ Implemented in M2 (D37). Each check has a stable id; its status (`ok` / `missing
 | `env.site-folder` (SITE_SOURCE_DIR ≠ site folder) | env-file | Human corrects the line | `open-env` |
 | `site.git` | (none: `init_site_git`) | MCP | — |
 | `git.identity` | git-identity | MCP sets it per repo | `git-identity` |
+| `site.dependencies` (packages not installed, lockfile missing or newer than the install; M3) | (none) | MCP runs `npm ci` | `install-dependencies` |
+| `site.preview-urls` (`preview_urls` not true, or no `wrangler.jsonc`; M3) | (none) | MCP edits or writes `wrangler.jsonc` | `enable-preview-urls` |
 | `cloudflare.token` | cloudflare-token | Human | `open-env`, then `verify-cloudflare` |
 | `cloudflare.account` | cloudflare-account (or cloudflare-token when the permission is missing) | Human | `open-env` |
 | `cloudflare.subdomain` | cloudflare-account | MCP registers it via the API after asking for a name | `register-subdomain` |

@@ -1,0 +1,14 @@
+{
+  // Static-assets-only Worker: Cloudflare serves the files in ./dist, no server code runs.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "my-site",
+  "compatibility_date": "2026-12-12",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  },
+  // The live site at <name>.<subdomain>.workers.dev
+  "workers_dev": true,
+  // Every uploaded draft gets its own link (Version URL); the live site doesn't change
+  "preview_urls": true
+}

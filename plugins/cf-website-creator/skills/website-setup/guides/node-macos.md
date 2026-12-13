@@ -1,6 +1,6 @@
 # Install Node.js on a Mac
 
-Node.js runs the website tools and builds the website. Version 22 or newer is needed; the current LTS ("long-term support") release is the right choice (v26 as of 2026-12).
+Node.js runs the website tools and builds the website. Version 22.23.4 or newer is needed; the current LTS ("long-term support") release is the right choice (v26 as of 2026-12).
 
 Checked against nodejs.org/en/download and formulae.brew.sh (node 26.15.0) on 2026-12-13. Screen names are as of 2026-12.
 
@@ -27,7 +27,7 @@ Quit Claude completely (**Command+Q**) and open it again, so it finds Node.js. I
 
 ## Verify
 
-In a new Terminal window, `node --version` prints `v22` or higher. Claude can run this in Claude Code; in Cowork, ask the owner to run it.
+In a new Terminal window, `node --version` prints `v22.23.4` or higher (any `v24` or later is fine). Claude can run this in Claude Code; in Cowork, ask the owner to run it.
 
 ## Then
 

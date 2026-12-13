@@ -1,0 +1,13 @@
+---
+import type { Block } from '../../lib/pageSchema';
+
+interface Props {
+  block: Extract<Block, { type: 'map' }>;
+}
+
+const { block } = Astro.props;
+const source = `https://www.google.com/maps?q=${encodeURIComponent(block.query)}&output=embed`;
+---
+<div class="mx-auto aspect-[16/10] max-w-3xl overflow-hidden rounded-theme shadow-theme">
+  <iframe class="h-full w-full" src={source} title={block.title} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+</div>

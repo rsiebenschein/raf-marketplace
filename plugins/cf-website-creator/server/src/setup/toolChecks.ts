@@ -4,8 +4,9 @@ import { runGit } from '../history/git.js';
 import { gitGuideFor, nodeGuideFor, type OsFamily } from './guideIds.js';
 import { failedCheck, passedCheck, type SetupCheckItem } from './setupItems.js';
 
-/** Node 20 reached end of life in April 2026 (09 §3). */
-export const MINIMUM_NODE_MAJOR = 22;
+/** Node 20 reached end of life in April 2026 (09 §3); the starter's Astro 7 needs 22.23.4 or newer. */
+export const MINIMUM_NODE_VERSION = { major: 22, minor: 23, patch: 4 } as const;
+const MINIMUM_NODE_TEXT = `${String(MINIMUM_NODE_VERSION.major)}.${String(MINIMUM_NODE_VERSION.minor)}.${String(MINIMUM_NODE_VERSION.patch)}`;
 /** GIT_CONFIG_COUNT, used to pass the GitHub header per command, arrived in git 2.31. */
 export const MINIMUM_GIT_VERSION = { major: 2, minor: 31 } as const;
 
@@ -20,17 +21,26 @@ const GIT_INSTALL_FIX: Record<OsFamily, string> = {
 };
 
 export function checkNodeVersion(nodeVersion: string, osFamily: OsFamily): SetupCheckItem {
-  const major = Number.parseInt(nodeVersion, 10);
-  if (major >= MINIMUM_NODE_MAJOR) {
+  if (isNodeRecentEnough(nodeVersion)) {
     return passedCheck('node', `Node.js ${nodeVersion} is installed.`);
   }
   return failedCheck('node', 'broken', {
-    explanation: `Node.js ${nodeVersion} is too old; the website tools need version ${String(MINIMUM_NODE_MAJOR)} or newer.`,
+    explanation: `Node.js ${nodeVersion} is too old; the website tools need version ${MINIMUM_NODE_TEXT} or newer.`,
     fix: NODE_INSTALL_FIX[osFamily],
     humanMustAct: true,
     guide: nodeGuideFor(osFamily),
     wizardStep: 'detect-tools',
   });
+}
+
+/** Compares major, then minor, then patch; "v" prefixes and pre-release tags are ignored. */
+export function isNodeRecentEnough(nodeVersion: string): boolean {
+  const [major = 0, minor = 0, patch = 0] = nodeVersion.replace(/^v/, '').split(/[.-]/).map((part) => Number.parseInt(part, 10) || 0);
+  const minimum = MINIMUM_NODE_VERSION;
+  if (major !== minimum.major) {
+    return major > minimum.major;
+  }
+  return minor !== minimum.minor ? minor > minimum.minor : patch >= minimum.patch;
 }
 
 /** Missing Node is reported by the bootstrap guide: without Node this server can't start at all. */

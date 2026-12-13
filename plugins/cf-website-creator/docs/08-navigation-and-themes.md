@@ -85,9 +85,11 @@ Tokens alone can produce 10 genuinely different looks. Layout variants add a lot
 | Where | Behavior |
 |-------|----------|
 | Drafts and local preview | A floating "Theme" picker on every page. Switching is instant and remembered while she browses, so she can compare all pages in each look. `?theme=garden` in a link opens a draft in that theme, handy for sending to a friend for a second opinion |
-| Live site | No picker. The theme chosen in `site.config.json` is baked in (unless she wants visitors to have a light/dark toggle) |
+| Live site | No picker. The theme chosen in `src/data/themes.json` (`active`) is the default (unless she wants visitors to have a light/dark toggle) |
 
-Choosing: *"I like Garden, but with the header from Classic"* → the MCP's `set_theme` tool writes the theme plus any overrides to `site.config.json`, then uploads a draft.
+Choosing: *"I like Garden, but with the header from Classic"* → the MCP's `set_theme` tool writes the theme plus any overrides to `src/data/themes.json`, then uploads a draft.
+
+**As built in M3** (D45–D48): blocks are front-matter data in each page (`hero`, `blocks:`), not components inside the Markdown, which makes the embed allow-list enforceable. The picker is shown or hidden in the browser from the address (localhost and draft links only), so the live site is the exact build that was checked as a draft.
 
 ### Tools
 

@@ -12,6 +12,17 @@ The owner may not be technical. Talk in plain language and keep technical detail
 1. Call `detect_site` with the session's working folder (leave it out in plain chat). It tells you which website this is, or offers to create or adopt one.
 2. Follow what it says: a managed site → ask what the owner wants to do; an existing site → ask before taking it over; an empty folder → offer to create a new website.
 
+## A new website
+
+When the owner wants a new website (or `detect_site` finds an empty folder), follow the `new-site` prompt:
+
+1. `start_site_interview` with the folder, the owner's request and any answers already clear (`known`). It returns only the questions still open, the presets and the looks (themes).
+2. Ask a few questions at a time in plain language; suggest a preset and show its menu. Placeholder text is fine to start.
+3. Summarize the plan and get a yes, then call `create_site`. If it asks for a name and email for the history, ask the owner and call it again with `gitName` and `gitEmail`.
+4. Work through what `check_setup` reports next with `setup_wizard` (for example `install-dependencies`, then the settings file).
+
+Menus have at most two levels. Pages hold text plus ready-made blocks (pictures, gallery, buttons, quotes, YouTube/Vimeo videos, maps, event lists, cards, contact); raw scripts and embed codes aren't allowed. The draft shows a picker to try each look; the live site uses the chosen one.
+
 ## Setup problems (always route here first)
 
 **If the website-creator tools (`detect_site`, `check_setup`, …) are unavailable, or any setup check fails, load the `website-setup` skill.** With no tools, it starts with its bootstrap guide (layer 0); otherwise it opens only the guide the failing check names. Use `setup_wizard` to fix items one at a time.

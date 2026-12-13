@@ -9,7 +9,7 @@ import { createSetupSite, isolateGlobalGitConfig } from '../helpers/setupSite.js
 import { TempFolders, testDependencies } from '../helpers/tempFolders.js';
 
 const ALL_IDS = [
-  'node', 'git', 'site', 'env', 'env.site-folder', 'site.git', 'git.identity',
+  'node', 'git', 'site', 'env', 'env.site-folder', 'site.git', 'git.identity', 'site.dependencies', 'site.preview-urls',
   'cloudflare.token', 'cloudflare.account', 'cloudflare.subdomain', 'github.auth', 'github.repo', 'github.push', 'backup.dir',
 ];
 

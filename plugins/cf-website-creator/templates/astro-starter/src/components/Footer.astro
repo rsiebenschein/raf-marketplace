@@ -1,0 +1,38 @@
+---
+import site from '../data/site.json';
+import { loadMenu } from '../lib/navigation';
+import { usedVariants, type Theme } from '../lib/themes';
+
+interface Props {
+  themes: Theme[];
+}
+
+const variants = usedVariants(Astro.props.themes, 'footer');
+const topLinks = loadMenu().filter((item) => item.type !== 'section');
+const year = new Date().getFullYear();
+const email = site.contact.showEmail && site.contact.email ? site.contact.email : undefined;
+---
+{variants.has('simple') && (
+  <footer class="variant variant-footer-simple mt-16 border-t border-line">
+    <div class="mx-auto max-w-5xl px-4 py-8 text-center text-sm text-muted">
+      <p>© {year} {site.name}{email && <> · <a href={`mailto:${email}`}>{email}</a></>}</p>
+    </div>
+  </footer>
+)}
+{variants.has('columns') && (
+  <footer class="variant variant-footer-columns mt-16 bg-surface">
+    <div class="mx-auto grid max-w-5xl gap-8 px-4 py-10 text-sm md:grid-cols-3">
+      <div>
+        <p class="font-heading text-lg">{site.name}</p>
+        {site.tagline && <p class="mt-1 text-muted">{site.tagline}</p>}
+      </div>
+      <ul class="space-y-1">
+        {topLinks.map((item) => <li><a class="text-ink" href={item.type === 'page' ? item.path : item.url}>{item.title}</a></li>)}
+      </ul>
+      <div class="text-muted">
+        {email && <p><a href={`mailto:${email}`}>{email}</a></p>}
+        <p class="mt-1">© {year} {site.name}</p>
+      </div>
+    </div>
+  </footer>
+)}

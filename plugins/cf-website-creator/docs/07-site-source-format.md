@@ -24,7 +24,7 @@ With 5 files edited, one missed nav link or a mismatched footer makes the site l
 | File | Change |
 |------|--------|
 | `src/content/pages/events.md` | New file: title + content in Markdown |
-| `src/site.config.json` | Add one nav entry |
+| `src/data/navigation.json` | Add one nav entry |
 
 Two small files change, and the layout guarantees every page matches.
 

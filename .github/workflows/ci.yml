@@ -35,6 +35,29 @@ jobs:
         run: git diff --exit-code -- ../dist
       - run: npm test
 
+  cf-website-creator-template-build:
+    name: cf-website-creator starter template builds (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: plugins/cf-website-creator/server
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: plugins/cf-website-creator/server/package-lock.json
+      - run: npm ci
+      - name: create_site, then npm ci && npm run build in the new site
+        run: npx vitest run test/create/siteBuild.integration.test.ts
+        env:
+          RUN_BUILD_TESTS: '1'
+
   validate-plugins:
     name: claude plugin validate
     runs-on: ubuntu-latest

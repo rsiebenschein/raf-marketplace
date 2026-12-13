@@ -1,0 +1,31 @@
+---
+import type { Block } from '../../lib/pageSchema';
+import Buttons from '../Buttons.astro';
+import CardsBlock from './CardsBlock.astro';
+import ContactBlock from './ContactBlock.astro';
+import EventsBlock from './EventsBlock.astro';
+import GalleryBlock from './GalleryBlock.astro';
+import ImageBlock from './ImageBlock.astro';
+import MapBlock from './MapBlock.astro';
+import QuoteBlock from './QuoteBlock.astro';
+import VideoBlock from './VideoBlock.astro';
+
+interface Props {
+  blocks: Block[];
+}
+
+const { blocks } = Astro.props;
+---
+{blocks.map((block) => (
+  <div class="mx-auto mt-10 max-w-5xl px-4">
+    {block.type === 'image' && <ImageBlock block={block} />}
+    {block.type === 'gallery' && <GalleryBlock block={block} />}
+    {block.type === 'buttons' && <Buttons buttons={block.buttons} />}
+    {block.type === 'quote' && <QuoteBlock block={block} />}
+    {block.type === 'video' && <VideoBlock block={block} />}
+    {block.type === 'map' && <MapBlock block={block} />}
+    {block.type === 'events' && <EventsBlock block={block} />}
+    {block.type === 'cards' && <CardsBlock block={block} />}
+    {block.type === 'contact' && <ContactBlock block={block} />}
+  </div>
+))}

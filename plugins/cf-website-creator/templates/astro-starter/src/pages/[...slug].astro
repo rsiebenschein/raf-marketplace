@@ -1,0 +1,30 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import Blocks from '../components/blocks/Blocks.astro';
+import { loadMenu } from '../lib/navigation';
+import { assertMenuPagesExist, pagePathOf } from '../lib/pagePaths';
+import { assertNoRawEmbeds } from '../lib/rawHtmlGuard';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('pages');
+  pages.forEach((page) => assertNoRawEmbeds(page.id, page.body));
+  assertMenuPagesExist(loadMenu(), pages.map((page) => pagePathOf(page.id)));
+  return pages.map((page) => ({ params: { slug: page.id === 'index' ? undefined : page.id }, props: { page } }));
+}
+
+const { page } = Astro.props;
+const { Content } = await render(page);
+const { title, description, hero, blocks } = page.data;
+---
+<BaseLayout title={title} description={description}>
+  {hero && <Hero hero={hero} />}
+  <div class="mx-auto max-w-5xl px-4 pt-10">
+    {!hero && <h1 class="mb-6 text-4xl">{title}</h1>}
+    <div class="page-text">
+      <Content />
+    </div>
+  </div>
+  <Blocks blocks={blocks} />
+</BaseLayout>

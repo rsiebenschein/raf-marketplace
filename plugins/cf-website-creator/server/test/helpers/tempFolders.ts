@@ -7,7 +7,7 @@ import type { SiteManifest } from '../../src/config/siteManifest.js';
 import { runGit } from '../../src/history/git.js';
 import { DEFAULT_SERVICE_ENDPOINTS, type ServerDependencies } from '../../src/serverDependencies.js';
 import type { LaunchCommand } from '../../src/setup/editor.js';
-import { PLUGIN_ROOT } from '../paths.js';
+import { FAKE_NPM_SCRIPT, PLUGIN_ROOT } from '../paths.js';
 import { fakeFetch } from './fakeFetch.js';
 
 /** Temp folders for one test file; never touches ~/.cf-website-creator. */
@@ -50,7 +50,7 @@ export function testDependencies(configHome: string, homeDir: string, overrides:
   return {
     locations: { configHome }, homeDir, gitExecutable: 'git', sshExecutable: 'ssh', now: () => FIXED_NOW,
     pluginRoot: PLUGIN_ROOT, platform: 'darwin', nodeVersion: '24.21.0', fetch: fakeFetch([]),
-    endpoints: DEFAULT_SERVICE_ENDPOINTS,
+    endpoints: DEFAULT_SERVICE_ENDPOINTS, npm: { executable: process.execPath, prefixArgs: [FAKE_NPM_SCRIPT] },
     launchProcess: (command) => {
       launched.push(command);
       return Promise.resolve();

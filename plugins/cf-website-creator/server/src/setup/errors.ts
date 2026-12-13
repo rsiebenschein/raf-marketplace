@@ -172,3 +172,23 @@ export class ProgramNotFoundError extends SiteError {
     );
   }
 }
+
+export class NpmInstallFailedError extends SiteError {
+  readonly code = 'NPM_INSTALL_FAILED';
+  constructor(folder: string, exitCode: number, outputTail: string) {
+    super(
+      "Installing the website's building tools didn't work. This usually means the internet connection dropped; please check it and try again. If it keeps failing, I'll look at the details.",
+      `npm in ${folder} exited with ${String(exitCode)}: ${outputTail}`,
+    );
+  }
+}
+
+export class NpmInstallTimedOutError extends SiteError {
+  readonly code = 'NPM_INSTALL_TIMED_OUT';
+  constructor(folder: string, timeoutMs: number) {
+    super(
+      "Installing the website's building tools took too long and was stopped. Please check the internet connection and try again.",
+      `npm in ${folder} did not finish within ${String(timeoutMs)} ms`,
+    );
+  }
+}

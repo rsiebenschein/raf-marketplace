@@ -9,6 +9,7 @@ export interface ProgramOutput {
 
 export interface ProgramRunOptions {
   timeoutMs: number;
+  cwd?: string;
   extraEnv?: Readonly<Record<string, string>>;
 }
 
@@ -23,7 +24,7 @@ type ProgramOutcome =
  */
 export function runProgram(executable: string, args: readonly string[], options: ProgramRunOptions): Promise<ProgramOutput | 'timed-out'> {
   return new Promise((resolve, reject) => {
-    const execOptions = { timeout: options.timeoutMs, windowsHide: true, env: { ...process.env, ...options.extraEnv } };
+    const execOptions = { cwd: options.cwd, timeout: options.timeoutMs, maxBuffer: 16 * 1024 * 1024, windowsHide: true, env: { ...process.env, ...options.extraEnv } };
     execFile(executable, [...args], execOptions, (error, stdout, stderr) => {
       const outcome = programOutcome(error, { stdout, stderr });
       if (outcome.kind === 'finished') {

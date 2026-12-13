@@ -1,0 +1,53 @@
+---
+import { isCurrentPath, sectionContainsPath, type MenuItem } from '../lib/navigation';
+
+interface Props {
+  items: MenuItem[];
+  currentPath: string;
+  align: 'start' | 'center' | 'end';
+  inverted?: boolean;
+}
+
+const { items, currentPath, align, inverted = false } = Astro.props;
+const justify = { start: 'md:justify-start', center: 'md:justify-center', end: 'md:justify-end' }[align];
+const linkColor = inverted ? 'text-primary-ink' : 'text-ink';
+---
+<nav aria-label="Main menu" class="mt-4 md:mt-0">
+  <details class="menu-section md:hidden">
+    <summary class={`inline-flex items-center gap-2 rounded-theme border border-line px-3 py-2 ${linkColor}`}>
+      <span aria-hidden="true">☰</span> Menu
+    </summary>
+    <ul class="mt-2 space-y-1 text-left">
+      {items.map((item) => item.type === 'section' ? (
+        <li>
+          <span class={`block px-2 pt-2 text-sm font-semibold uppercase tracking-wide opacity-70 ${linkColor}`}>{item.title}</span>
+          <ul class="pl-3">
+            {item.children.map((child) => (
+              <li><a class={`block px-2 py-1 no-underline ${linkColor}`} href={child.type === 'page' ? child.path : child.url} aria-current={child.type === 'page' && isCurrentPath(child.path, currentPath) ? 'page' : undefined}>{child.title}</a></li>
+            ))}
+          </ul>
+        </li>
+      ) : (
+        <li><a class={`block px-2 py-1 no-underline ${linkColor}`} href={item.type === 'page' ? item.path : item.url} aria-current={item.type === 'page' && isCurrentPath(item.path, currentPath) ? 'page' : undefined}>{item.title}</a></li>
+      ))}
+    </ul>
+  </details>
+  <ul class={`hidden flex-wrap items-center gap-1 md:flex ${justify} md:mt-4`}>
+    {items.map((item) => item.type === 'section' ? (
+      <li class="relative">
+        <details class="menu-section">
+          <summary class={`rounded-theme px-3 py-2 ${linkColor} ${sectionContainsPath(item, currentPath) ? 'font-semibold' : ''}`}>{item.title} <span aria-hidden="true">▾</span></summary>
+          <ul class="absolute left-0 z-20 mt-1 min-w-48 rounded-theme border border-line bg-surface p-2 shadow-theme">
+            {item.children.map((child) => (
+              <li><a class="block rounded-theme px-3 py-2 text-ink no-underline hover:bg-bg" href={child.type === 'page' ? child.path : child.url} aria-current={child.type === 'page' && isCurrentPath(child.path, currentPath) ? 'page' : undefined}>{child.title}</a></li>
+            ))}
+          </ul>
+        </details>
+      </li>
+    ) : (
+      <li>
+        <a class={`block rounded-theme px-3 py-2 no-underline ${linkColor} ${item.type === 'page' && isCurrentPath(item.path, currentPath) ? 'font-semibold underline underline-offset-4' : ''}`} href={item.type === 'page' ? item.path : item.url} aria-current={item.type === 'page' && isCurrentPath(item.path, currentPath) ? 'page' : undefined}>{item.title}</a>
+      </li>
+    ))}
+  </ul>
+</nav>

@@ -31,6 +31,8 @@ Call `check_setup` (or `setup_wizard` with step `next`). Each failing item has a
 | `cloudflare.subdomain` | missing | `cloudflare-account` | `cloudflare-account` | `setup_wizard` step `register-subdomain` after the owner picks a name |
 | `backup.dir` (optional) | missing / broken | `backup-folder` | `backup-folder` | Owner picks a folder |
 | `site` / `site.git` | missing / broken | (no guide) | (no guide) | Follow the item's `fix`: `detect_site`, `init_site_git` |
+| `site.dependencies` | missing / broken | (no guide) | (no guide) | `setup_wizard` step `install-dependencies` (runs `npm ci`; needs the internet) |
+| `site.preview-urls` | missing / broken | (no guide) | (no guide) | `setup_wizard` step `enable-preview-urls` |
 
 If the guide file can't be opened, call `get_setup_guide` with the same id: it returns the same text.
 

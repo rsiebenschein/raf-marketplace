@@ -1,0 +1,10 @@
+# Build output and installed packages: rebuilt from the source, never saved in the history
+node_modules/
+dist/
+.astro/
+.wrangler/
+# Settings with access keys live outside the website folder; never commit one here
+.env
+.env.*
+.DS_Store
+Thumbs.db

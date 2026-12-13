@@ -6,10 +6,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createServer } from '../src/server.js';
 import { SETUP_GUIDE_IDS } from '../src/setup/guideIds.js';
 import { readPluginVersion } from '../scripts/pluginVersion.mjs';
+import { sampleCreateRequest } from './helpers/createSiteFixtures.js';
 import { expectNoSecretIn, fakeEnvText } from './helpers/fakeEnv.js';
 import { TempFolders, testDependencies, writeFiles, writeManagedSite, type RecordingDependencies } from './helpers/tempFolders.js';
 
-const TOOLS = ['check_setup', 'detect_site', 'get_setup_guide', 'init_site_git', 'list_sites', 'setup_wizard', 'write_site_summary'];
+const TOOLS = ['check_setup', 'create_site', 'detect_site', 'get_setup_guide', 'init_site_git', 'list_sites', 'setup_wizard', 'start_site_interview', 'write_site_summary'];
 
 interface ToolResult {
   isError?: boolean;
@@ -52,7 +53,7 @@ describe('MCP server (in memory)', () => {
     expect(client.getInstructions()).toMatch(/check_setup/);
   });
 
-  it('lists the M1 and M2 tools with object input schemas', async () => {
+  it('lists the M1–M3 tools with object input schemas', async () => {
     const { tools } = await client.listTools();
     expect(tools.map((tool) => tool.name).sort()).toEqual(TOOLS);
     const detect = tools.find((tool) => tool.name === 'detect_site');
@@ -199,6 +200,53 @@ describe('MCP server (in memory)', () => {
 
   it('setup_wizard: rejects an unknown step', async () => {
     expect((await callTool('setup_wizard', { step: 'format-disk' })).isError).toBe(true);
+  });
+
+  it('offers the new-site prompt, which walks through the interview and create_site', async () => {
+    const { prompts } = await client.listPrompts();
+    expect(prompts.map((prompt) => prompt.name)).toEqual(['new-site']);
+    expect(prompts[0]?.arguments?.map((argument) => argument.name).sort()).toEqual(['folder', 'request']);
+    const prompt = await client.getPrompt({ name: 'new-site', arguments: { request: 'my yoga studio', folder: '/Users/jane/Yoga' } });
+    const text = prompt.messages[0]?.content.type === 'text' ? prompt.messages[0].content.text : '';
+    expect(text).toContain('"my yoga studio"');
+    expect(text).toContain('Folder: /Users/jane/Yoga.');
+    expect(text).toMatch(/start_site_interview[\s\S]*create_site/);
+    const bare = await client.getPrompt({ name: 'new-site', arguments: {} });
+    expect(bare.messages[0]?.content).toMatchObject({ type: 'text', text: expect.stringContaining('working folder') as unknown });
+  });
+
+  it('start_site_interview: returns the questions minus what is known, presets and themes', async () => {
+    const result = await callTool('start_site_interview', { request: 'a website for my yoga studio', known: { siteName: 'Sunrise Yoga' } });
+    expect(result.structuredContent).toMatchObject({ suggestedPreset: 'small-business', known: { siteName: { value: 'Sunrise Yoga', source: 'request' } }, readyToCreate: false });
+    expect((result.structuredContent?.askNext as { id: string }[]).map((question) => question.id)).toEqual(['purpose', 'audience', 'tone']);
+    expect(firstText(result)).toMatch(/a few questions at a time/);
+  });
+
+  it('create_site: lists its inputs, creates the site and reports the next setup step', async () => {
+    const { tools } = await client.listTools();
+    const create = tools.find((tool) => tool.name === 'create_site');
+    expect(create?.inputSchema.required).toEqual(['folder', 'siteName', 'purpose', 'audience', 'tone', 'preset']);
+    const folder = path.join(await temp.create(), 'yoga');
+    const result = await callTool('create_site', { ...sampleCreateRequest(folder), preset: 'portfolio' });
+    expect(result.isError).toBeUndefined();
+    expect(result.structuredContent).toMatchObject({ folder, manifest: { siteId: 'sunrise-yoga' }, themes: ['classic', 'garden', 'studio'], setup: { ready: false } });
+    expect(firstText(result)).toMatch(/^Created the website "Sunrise Yoga" with 4 pages of starter text and 3 looks to try/);
+    expect(existsSync(path.join(folder, 'site.manifest.json'))).toBe(true);
+    expect((await callTool('detect_site', { folder })).structuredContent).toMatchObject({ state: 'managed-site', registryUpdated: false });
+  });
+
+  it('create_site: a folder with other files is a plain-language refusal', async () => {
+    const folder = await temp.create();
+    await writeFiles(folder, { 'notes.txt': '' });
+    const result = await callTool('create_site', { ...sampleCreateRequest(folder) });
+    expect(result.isError).toBe(true);
+    expect(result.structuredContent).toEqual({ errorCode: 'FOLDER_NOT_EMPTY' });
+    expect(firstText(result)).toMatch(/empty folder/);
+  });
+
+  it('create_site: rejects an unknown preset at the schema', async () => {
+    const result = await callTool('create_site', { ...sampleCreateRequest(await temp.create()), preset: 'spaceship' });
+    expect(result.isError).toBe(true);
   });
 
   it('rejects a call without a required argument', async () => {

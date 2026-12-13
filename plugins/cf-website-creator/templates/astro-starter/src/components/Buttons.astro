@@ -1,0 +1,21 @@
+---
+import type { Button } from '../lib/pageSchema';
+
+interface Props {
+  buttons: Button[];
+  class?: string;
+}
+
+const { buttons, class: className = '' } = Astro.props;
+const styles = {
+  primary: 'bg-primary text-primary-ink border-primary',
+  secondary: 'bg-transparent text-primary border-primary',
+};
+---
+{buttons.length > 0 && (
+  <div class={`flex flex-wrap gap-3 ${className}`}>
+    {buttons.map((button) => (
+      <a href={button.url} class={`inline-block rounded-theme border-2 px-5 py-2 font-semibold no-underline ${styles[button.style]}`}>{button.label}</a>
+    ))}
+  </div>
+)}

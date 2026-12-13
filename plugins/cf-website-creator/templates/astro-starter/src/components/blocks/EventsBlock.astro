@@ -1,0 +1,29 @@
+---
+import site from '../../data/site.json';
+import type { Block } from '../../lib/pageSchema';
+
+interface Props {
+  block: Extract<Block, { type: 'events' }>;
+}
+
+const { block } = Astro.props;
+const events = [...block.events].sort((first, second) => first.date.localeCompare(second.date));
+const formatDate = (date: string): string =>
+  new Date(`${date}T12:00:00Z`).toLocaleDateString(site.language, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+<section>
+  {block.heading && <h2 class="mb-4 text-2xl">{block.heading}</h2>}
+  {events.length === 0 && <p class="text-muted">No dates announced yet.</p>}
+  <ul class="divide-y divide-line">
+    {events.map((event) => (
+      <li class="grid gap-1 py-4 md:grid-cols-[12rem_1fr]">
+        <p class="font-semibold text-accent">{formatDate(event.date)}{event.time && <><br />{event.time}</>}</p>
+        <div>
+          <h3 class="text-lg">{event.url ? <a href={event.url}>{event.title}</a> : event.title}</h3>
+          {event.place && <p class="text-muted">{event.place}</p>}
+          {event.description && <p class="mt-1">{event.description}</p>}
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>

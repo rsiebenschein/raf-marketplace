@@ -14,8 +14,8 @@ Checked against the Claude Code plugin docs (code.claude.com/docs/en/discover-pl
 
 1. Run `node --version`.
 2. Nothing found ("command not found" / "not recognized") → open `node-macos.md` or `node-windows.md`.
-3. A version below `v22` → same guide: update Node.js.
-4. `v22` or newer → continue with step 3.
+3. A version below `v22.23.4` → same guide: update Node.js.
+4. `v22.23.4` or newer (any `v24` or later) → continue with step 3.
 
 ## 3. Is the plugin installed and turned on?
 

@@ -1,0 +1,27 @@
+---
+import type { Theme } from '../lib/themes';
+
+interface Props {
+  themes: Theme[];
+}
+
+const { themes } = Astro.props;
+---
+{themes.length > 1 && (
+  <div id="theme-switcher" hidden class="fixed right-4 bottom-4 z-50 rounded-xl border border-line bg-surface p-3 text-sm text-ink shadow-lg">
+    <label for="theme-picker" class="block font-semibold">Try a look (draft only)</label>
+    <select id="theme-picker" class="mt-1 w-full rounded border border-line bg-bg p-1">
+      {themes.map((theme) => <option value={theme.id}>{theme.name}</option>)}
+    </select>
+  </div>
+)}
+<script is:inline>
+  (function () {
+    var box = document.getElementById('theme-switcher');
+    var picker = document.getElementById('theme-picker');
+    if (!box || !picker || document.documentElement.dataset.draft !== 'true') return;
+    picker.value = document.documentElement.dataset.theme;
+    picker.addEventListener('change', function () { window.applySiteTheme(picker.value); });
+    box.hidden = false;
+  })();
+</script>

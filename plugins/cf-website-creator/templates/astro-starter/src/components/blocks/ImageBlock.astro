@@ -1,0 +1,19 @@
+---
+import type { Block } from '../../lib/pageSchema';
+
+interface Props {
+  block: Extract<Block, { type: 'image' }>;
+}
+
+const { block } = Astro.props;
+const alignment = {
+  left: 'md:float-left md:mr-6 md:w-1/2',
+  right: 'md:float-right md:ml-6 md:w-1/2',
+  center: 'mx-auto max-w-2xl',
+  wide: 'w-full',
+}[block.align];
+---
+<figure class={alignment}>
+  <img src={block.src} alt={block.alt} class="w-full rounded-theme shadow-theme" loading="lazy" />
+  {block.caption && <figcaption class="mt-2 text-sm text-muted">{block.caption}</figcaption>}
+</figure>

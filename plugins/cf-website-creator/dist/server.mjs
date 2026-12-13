@@ -866,10 +866,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path17) {
-  if (!path17)
+function getElementAtPath(obj, path30) {
+  if (!path30)
     return obj;
-  return path17.reduce((acc, key) => acc?.[key], obj);
+  return path30.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -1209,11 +1209,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path17, issues) {
+function prefixIssues(path30, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path17);
+    iss.path.unshift(path30);
     return iss;
   });
 }
@@ -1675,16 +1675,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path17 = []) => {
+  const processError = (error63, path30 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path17, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path30, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path17, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path30, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path17, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path30, ...issue2.path]);
       } else {
-        const fullpath = [...path17, ...issue2.path];
+        const fullpath = [...path30, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -1723,17 +1723,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result = { errors: [] };
-  const processError = (error63, path17 = []) => {
+  const processError = (error63, path30 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path17, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path30, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path17, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path30, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path17, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path30, ...issue2.path]);
       } else {
-        const fullpath = [...path17, ...issue2.path];
+        const fullpath = [...path30, ...issue2.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue2));
           continue;
@@ -1772,8 +1772,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path17 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path17) {
+  const path30 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path30) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -18911,13 +18911,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path17 = ref.slice(1).split("/").filter(Boolean);
-  if (path17.length === 0) {
+  const path30 = ref.slice(1).split("/").filter(Boolean);
+  if (path30.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path17[0] === defsKey) {
-    const key = path17[1] === void 0 ? void 0 : decodeJSONPointerSegment(path17[1]);
+  if (path30[0] === defsKey) {
+    const key = path30[1] === void 0 ? void 0 : decodeJSONPointerSegment(path30[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -24236,9 +24236,9 @@ var rev2026Codec = {
     });
     const parsed = buildSchemas2026().RequestMetaEnvelopeSchema.safeParse(meta3);
     if (!parsed.success) for (const issue2 of parsed.error.issues) {
-      const path17 = issue2.path.map(String);
-      const key = path17.length > 0 ? path17.join(".") : "_meta";
-      if (path17.length === 1 && issues.some((existing) => existing.key === key && existing.problem === "missing")) continue;
+      const path30 = issue2.path.map(String);
+      const key = path30.length > 0 ? path30.join(".") : "_meta";
+      if (path30.length === 1 && issues.some((existing) => existing.key === key && existing.problem === "missing")) continue;
       issues.push({
         key,
         problem: issue2.message
@@ -24485,17 +24485,17 @@ function scanXMcpHeaderDeclarations(inputSchema) {
   const declarations = [];
   const seenLower = /* @__PURE__ */ new Map();
   let numberFault;
-  const visit2 = (node2, path17, reachable) => {
+  const visit2 = (node2, path30, reachable) => {
     if (node2 === null || typeof node2 !== "object") return void 0;
     const schema = node2;
     if (X_MCP_HEADER_KEY in schema) {
-      if (!reachable || path17.length === 0) return `${pathName(path17)}: x-mcp-header is only permitted on properties statically reachable via a chain of 'properties' keys (not under items, additionalProperties, oneOf/anyOf/allOf/not, if/then/else, or $ref)`;
+      if (!reachable || path30.length === 0) return `${pathName(path30)}: x-mcp-header is only permitted on properties statically reachable via a chain of 'properties' keys (not under items, additionalProperties, oneOf/anyOf/allOf/not, if/then/else, or $ref)`;
       const raw = schema[X_MCP_HEADER_KEY];
-      if (typeof raw !== "string" || raw.length === 0) return `${pathName(path17)}: x-mcp-header MUST be a non-empty string`;
-      if (!RFC9110_TOKEN.test(raw)) return `${pathName(path17)}: x-mcp-header '${raw}' is not a valid RFC 9110 token (no spaces, control characters or HTTP delimiters)`;
+      if (typeof raw !== "string" || raw.length === 0) return `${pathName(path30)}: x-mcp-header MUST be a non-empty string`;
+      if (!RFC9110_TOKEN.test(raw)) return `${pathName(path30)}: x-mcp-header '${raw}' is not a valid RFC 9110 token (no spaces, control characters or HTTP delimiters)`;
       const type = typeof schema.type === "string" ? schema.type : void 0;
       if (type === void 0 || !PERMITTED_X_MCP_HEADER_TYPES.has(type)) {
-        const fault$1 = `${pathName(path17)}: x-mcp-header is only permitted on primitive-typed properties (string, integer, boolean); got ${type ?? "<none>"}`;
+        const fault$1 = `${pathName(path30)}: x-mcp-header is only permitted on primitive-typed properties (string, integer, boolean); got ${type ?? "<none>"}`;
         if (type !== "number") return fault$1;
         numberFault ??= fault$1;
       }
@@ -24504,14 +24504,14 @@ function scanXMcpHeaderDeclarations(inputSchema) {
       if (prior !== void 0) return `x-mcp-header '${raw}' is not case-insensitively unique (also declared as '${prior}')`;
       seenLower.set(lower, raw);
       declarations.push({
-        path: path17,
+        path: path30,
         headerName: raw,
         type
       });
     }
     const properties = schema.properties;
     if (properties !== null && typeof properties === "object") for (const [key, child] of Object.entries(properties)) {
-      const fault$1 = visit2(child, [...path17, key], reachable);
+      const fault$1 = visit2(child, [...path30, key], reachable);
       if (fault$1 !== void 0) return fault$1;
     }
     for (const k of NON_REACHABLE_SUBSCHEMA_KEYWORDS) {
@@ -24519,7 +24519,7 @@ function scanXMcpHeaderDeclarations(inputSchema) {
       if (sub === void 0) continue;
       const branches = Array.isArray(sub) ? sub : sub !== null && typeof sub === "object" && OBJECT_VALUED_SUBSCHEMA_KEYWORDS.has(k) ? Object.values(sub) : [sub];
       for (const branch of branches) {
-        const fault$1 = visit2(branch, [...path17, `<${k}>`], false);
+        const fault$1 = visit2(branch, [...path30, `<${k}>`], false);
         if (fault$1 !== void 0) return fault$1;
       }
     }
@@ -24564,8 +24564,8 @@ var OBJECT_VALUED_SUBSCHEMA_KEYWORDS = /* @__PURE__ */ new Set([
   "$defs",
   "definitions"
 ]);
-function pathName(path17) {
-  return path17.length === 0 ? "<root>" : path17.join(".");
+function pathName(path30) {
+  return path30.length === 0 ? "<root>" : path30.join(".");
 }
 var HEADER_MISMATCH_ERROR_CODE = -32020;
 var LADDER_ERROR_HTTP_STATUS = {
@@ -26790,9 +26790,9 @@ var require_codegen = /* @__PURE__ */ __commonJSMin(((exports) => {
       const rhs = this.rhs === void 0 ? "" : ` = ${this.rhs}`;
       return `${varKind} ${this.name}${rhs};` + _n;
     }
-    optimizeNames(names, constants) {
+    optimizeNames(names, constants2) {
       if (!names[this.name.str]) return;
-      if (this.rhs) this.rhs = optimizeExpr(this.rhs, names, constants);
+      if (this.rhs) this.rhs = optimizeExpr(this.rhs, names, constants2);
       return this;
     }
     get names() {
@@ -26809,9 +26809,9 @@ var require_codegen = /* @__PURE__ */ __commonJSMin(((exports) => {
     render({ _n }) {
       return `${this.lhs} = ${this.rhs};` + _n;
     }
-    optimizeNames(names, constants) {
+    optimizeNames(names, constants2) {
       if (this.lhs instanceof code_1.Name && !names[this.lhs.str] && !this.sideEffects) return;
-      this.rhs = optimizeExpr(this.rhs, names, constants);
+      this.rhs = optimizeExpr(this.rhs, names, constants2);
       return this;
     }
     get names() {
@@ -26870,8 +26870,8 @@ var require_codegen = /* @__PURE__ */ __commonJSMin(((exports) => {
     optimizeNodes() {
       return `${this.code}` ? this : void 0;
     }
-    optimizeNames(names, constants) {
-      this.code = optimizeExpr(this.code, names, constants);
+    optimizeNames(names, constants2) {
+      this.code = optimizeExpr(this.code, names, constants2);
       return this;
     }
     get names() {
@@ -26897,12 +26897,12 @@ var require_codegen = /* @__PURE__ */ __commonJSMin(((exports) => {
       }
       return nodes.length > 0 ? this : void 0;
     }
-    optimizeNames(names, constants) {
+    optimizeNames(names, constants2) {
       const { nodes } = this;
       let i = nodes.length;
       while (i--) {
         const n = nodes[i];
-        if (n.optimizeNames(names, constants)) continue;
+        if (n.optimizeNames(names, constants2)) continue;
         subtractNames(names, n.names);
         nodes.splice(i, 1);
       }
@@ -26949,11 +26949,11 @@ var require_codegen = /* @__PURE__ */ __commonJSMin(((exports) => {
       if (cond === false || !this.nodes.length) return void 0;
       return this;
     }
-    optimizeNames(names, constants) {
+    optimizeNames(names, constants2) {
       var _a3;
-      this.else = (_a3 = this.else) === null || _a3 === void 0 ? void 0 : _a3.optimizeNames(names, constants);
-      if (!(super.optimizeNames(names, constants) || this.else)) return;
-      this.condition = optimizeExpr(this.condition, names, constants);
+      this.else = (_a3 = this.else) === null || _a3 === void 0 ? void 0 : _a3.optimizeNames(names, constants2);
+      if (!(super.optimizeNames(names, constants2) || this.else)) return;
+      this.condition = optimizeExpr(this.condition, names, constants2);
       return this;
     }
     get names() {
@@ -26975,9 +26975,9 @@ var require_codegen = /* @__PURE__ */ __commonJSMin(((exports) => {
     render(opts) {
       return `for(${this.iteration})` + super.render(opts);
     }
-    optimizeNames(names, constants) {
-      if (!super.optimizeNames(names, constants)) return;
-      this.iteration = optimizeExpr(this.iteration, names, constants);
+    optimizeNames(names, constants2) {
+      if (!super.optimizeNames(names, constants2)) return;
+      this.iteration = optimizeExpr(this.iteration, names, constants2);
       return this;
     }
     get names() {
@@ -27012,9 +27012,9 @@ var require_codegen = /* @__PURE__ */ __commonJSMin(((exports) => {
     render(opts) {
       return `for(${this.varKind} ${this.name} ${this.loop} ${this.iterable})` + super.render(opts);
     }
-    optimizeNames(names, constants) {
-      if (!super.optimizeNames(names, constants)) return;
-      this.iterable = optimizeExpr(this.iterable, names, constants);
+    optimizeNames(names, constants2) {
+      if (!super.optimizeNames(names, constants2)) return;
+      this.iterable = optimizeExpr(this.iterable, names, constants2);
       return this;
     }
     get names() {
@@ -27053,11 +27053,11 @@ var require_codegen = /* @__PURE__ */ __commonJSMin(((exports) => {
       (_b = this.finally) === null || _b === void 0 || _b.optimizeNodes();
       return this;
     }
-    optimizeNames(names, constants) {
+    optimizeNames(names, constants2) {
       var _a3, _b;
-      super.optimizeNames(names, constants);
-      (_a3 = this.catch) === null || _a3 === void 0 || _a3.optimizeNames(names, constants);
-      (_b = this.finally) === null || _b === void 0 || _b.optimizeNames(names, constants);
+      super.optimizeNames(names, constants2);
+      (_a3 = this.catch) === null || _a3 === void 0 || _a3.optimizeNames(names, constants2);
+      (_b = this.finally) === null || _b === void 0 || _b.optimizeNames(names, constants2);
       return this;
     }
     get names() {
@@ -27306,7 +27306,7 @@ var require_codegen = /* @__PURE__ */ __commonJSMin(((exports) => {
   function addExprNames(names, from) {
     return from instanceof code_1._CodeOrName ? addNames(names, from.names) : names;
   }
-  function optimizeExpr(expr, names, constants) {
+  function optimizeExpr(expr, names, constants2) {
     if (expr instanceof code_1.Name) return replaceName(expr);
     if (!canOptimize(expr)) return expr;
     return new code_1._Code(expr._items.reduce((items, c) => {
@@ -27316,13 +27316,13 @@ var require_codegen = /* @__PURE__ */ __commonJSMin(((exports) => {
       return items;
     }, []));
     function replaceName(n) {
-      const c = constants[n.str];
+      const c = constants2[n.str];
       if (c === void 0 || names[n.str] !== 1) return n;
       delete names[n.str];
       return c;
     }
     function canOptimize(e) {
-      return e instanceof code_1._Code && e._items.some((c) => c instanceof code_1.Name && names[c.str] === 1 && constants[c.str] !== void 0);
+      return e instanceof code_1._Code && e._items.some((c) => c instanceof code_1.Name && names[c.str] === 1 && constants2[c.str] !== void 0);
     }
   }
   function subtractNames(names, from) {
@@ -29246,8 +29246,8 @@ var require_utils = /* @__PURE__ */ __commonJSMin(((exports, module) => {
     for (let i = 0; i < str.length; i++) if (str[i] === token) ind++;
     return ind;
   }
-  function removeDotSegments(path17) {
-    let input2 = path17;
+  function removeDotSegments(path30) {
+    let input2 = path30;
     const output2 = [];
     let nextSlash = -1;
     let len = 0;
@@ -29314,9 +29314,9 @@ var require_utils = /* @__PURE__ */ __commonJSMin(((exports, module) => {
     }
     return output2.join("");
   }
-  function removeDotSegmentsRelative(path17) {
-    if (path17 === "" || path17[0] === "/") return removeDotSegments(path17);
-    const segments = path17.split("/");
+  function removeDotSegmentsRelative(path30) {
+    if (path30 === "" || path30[0] === "/") return removeDotSegments(path30);
+    const segments = path30.split("/");
     const last = segments.length - 1;
     const output2 = [];
     let trailingDirectory = false;
@@ -29604,8 +29604,8 @@ var require_schemes = /* @__PURE__ */ __commonJSMin(((exports, module) => {
     }
     if (wsComponent.resourceName) {
       const queryIndex = wsComponent.resourceName.indexOf("?");
-      const path17 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-      wsComponent.path = path17 && path17 !== "/" ? path17 : void 0;
+      const path30 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+      wsComponent.path = path30 && path30 !== "/" ? path30 : void 0;
       wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
       wsComponent.resourceName = void 0;
     }
@@ -36560,6 +36560,24 @@ var ProgramNotFoundError = class extends SiteError {
     );
   }
 };
+var NpmInstallFailedError = class extends SiteError {
+  code = "NPM_INSTALL_FAILED";
+  constructor(folder, exitCode, outputTail) {
+    super(
+      "Installing the website's building tools didn't work. This usually means the internet connection dropped; please check it and try again. If it keeps failing, I'll look at the details.",
+      `npm in ${folder} exited with ${String(exitCode)}: ${outputTail}`
+    );
+  }
+};
+var NpmInstallTimedOutError = class extends SiteError {
+  code = "NPM_INSTALL_TIMED_OUT";
+  constructor(folder, timeoutMs) {
+    super(
+      "Installing the website's building tools took too long and was stopped. Please check the internet connection and try again.",
+      `npm in ${folder} did not finish within ${String(timeoutMs)} ms`
+    );
+  }
+};
 
 // src/setup/editor.ts
 function editorCommandFor(platform, filePath) {
@@ -36595,6 +36613,16 @@ function launchDetachedProcess(launch) {
   });
 }
 
+// src/system/npmCommand.ts
+import { existsSync } from "node:fs";
+import path2 from "node:path";
+function defaultNpmCommand(nodeExecutable, platform, flavor = path2) {
+  const nodeFolder = flavor.dirname(nodeExecutable);
+  const candidates = platform === "win32" ? [flavor.join(nodeFolder, "node_modules", "npm", "bin", "npm-cli.js")] : [flavor.join(nodeFolder, "..", "lib", "node_modules", "npm", "bin", "npm-cli.js"), flavor.join(nodeFolder, "node_modules", "npm", "bin", "npm-cli.js")];
+  const cliScript = candidates.find((candidate) => existsSync(candidate));
+  return cliScript === void 0 ? { executable: "npm", prefixArgs: [] } : { executable: nodeExecutable, prefixArgs: [cliScript] };
+}
+
 // src/serverDependencies.ts
 var DEFAULT_SERVICE_ENDPOINTS = {
   cloudflareApi: "https://api.cloudflare.com/client/v4",
@@ -36617,44 +36645,73 @@ function defaultServerDependencies() {
     nodeVersion: process.versions.node,
     fetch: globalThis.fetch,
     endpoints: DEFAULT_SERVICE_ENDPOINTS,
-    launchProcess: launchDetachedProcess
+    launchProcess: launchDetachedProcess,
+    npm: defaultNpmCommand(process.execPath, process.platform)
   };
 }
 
 // src/serverIdentity.ts
 var SERVER_NAME = "cf-website-creator";
-var SERVER_VERSION = "0.3.0";
+var SERVER_VERSION = "0.4.0";
 var SERVER_INSTRUCTIONS = [
   "This server creates and maintains one person's static website, hosted on Cloudflare.",
   "The site owner may not be technical: talk in plain language and keep technical detail out of replies.",
   "Never ask for passwords or API tokens in chat; they live only in the per-site settings file on this computer.",
   "Changes always go to a draft first; nothing goes live until the owner has seen the draft and asked to publish it.",
   "At the start of a session, call detect_site with the session's working folder (or without one in plain chat) to find out which website this is.",
+  "To create a new website, follow the new-site prompt: start_site_interview, ask a few questions at a time, then create_site once the owner agrees.",
   "When something is missing or a tool reports a setup problem, call check_setup; for each failing item, load only the guide it names (website-setup skill, or get_setup_guide) and use setup_wizard to fix it step by step.",
   "If the owner pastes a token or password into the chat, do not use or repeat it: tell them to put it in the settings file instead (setup_wizard step open-env) and to replace that key, since it was exposed."
 ].join("\n");
 
-// src/config/siteDetection.ts
-import { readFile as readFile4 } from "node:fs/promises";
-import path10 from "node:path";
+// src/prompts/newSitePrompt.ts
+var NewSiteArguments = external_exports.object({
+  request: external_exports.string().optional().describe(`What the website is for, in the owner's words (e.g. "my yoga studio").`),
+  folder: external_exports.string().optional().describe("Full path of the folder for the new website.")
+});
+function newSiteInstructions(request, folder) {
+  const asked = request === void 0 || request.trim() === "" ? "The owner wants a new website." : `The owner wants a new website: "${request.trim()}".`;
+  const where = folder === void 0 || folder.trim() === "" ? "Use the session's working folder, or ask where the website should live." : `Folder: ${folder.trim()}.`;
+  return [
+    `${asked} ${where}`,
+    "1. Call detect_site with the folder. Continue only if it is empty or new (if it holds other files, ask before using it; never the home folder or a whole drive).",
+    "2. Call start_site_interview with the folder, the request, and any answers already clear from it (known).",
+    "3. Ask the remaining questions in plain language, a few at a time; suggest the preset and show its menu. Placeholder text is fine.",
+    "4. Summarize the plan (name, purpose, menu, looks to try) and ask the owner to confirm.",
+    "5. Call create_site with the answers. If it asks for a name and email for the history, ask the owner and call it again with gitName and gitEmail.",
+    "6. Tell the owner what was created, then work through check_setup's next item (setup_wizard; install-dependencies needs the internet). Never ask for access keys in the chat."
+  ].join("\n");
+}
+function registerNewSitePrompt(server) {
+  server.registerPrompt("new-site", {
+    title: "Create a new website",
+    description: "Interview the owner about a new website, then create it from the starter template.",
+    argsSchema: NewSiteArguments
+  }, ({ request, folder }) => ({
+    messages: [{ role: "user", content: { type: "text", text: newSiteInstructions(request, folder) } }]
+  }));
+}
 
-// src/history/gitRepository.ts
-import { existsSync } from "node:fs";
-import path3 from "node:path";
+// src/create/createSite.ts
+import path25 from "node:path";
+
+// src/config/siteRegistry.ts
+import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import path4 from "node:path";
 
 // src/config/folderPaths.ts
 import { stat } from "node:fs/promises";
-import path2 from "node:path";
-function isSamePath(first, second, flavor = path2) {
+import path3 from "node:path";
+function isSamePath(first, second, flavor = path3) {
   const normalize = (value) => stripTrailingSeparator(flavor.resolve(value), flavor);
   const [a, b] = [normalize(first), normalize(second)];
-  return flavor === path2.win32 ? a.toLowerCase() === b.toLowerCase() : a === b;
+  return flavor === path3.win32 ? a.toLowerCase() === b.toLowerCase() : a === b;
 }
 function stripTrailingSeparator(resolved, flavor) {
   const isRoot = flavor.parse(resolved).root === resolved;
   return isRoot ? resolved : resolved.replace(/[\\/]+$/, "");
 }
-function findUnsafeFolderReason(folder, homeDir, flavor = path2) {
+function findUnsafeFolderReason(folder, homeDir, flavor = path3) {
   const resolved = flavor.resolve(folder);
   if (flavor.parse(resolved).root === resolved) {
     return "drive-root";
@@ -36662,10 +36719,10 @@ function findUnsafeFolderReason(folder, homeDir, flavor = path2) {
   return isSamePath(resolved, homeDir, flavor) ? "home-folder" : void 0;
 }
 async function assertExistingFolder(folder) {
-  if (!path2.isAbsolute(folder)) {
+  if (!path3.isAbsolute(folder)) {
     throw new RelativeFolderError(folder);
   }
-  const resolved = path2.resolve(folder);
+  const resolved = path3.resolve(folder);
   const stats = await statOrNotFound(resolved);
   if (!stats.isDirectory()) {
     throw new NotAFolderError(resolved);
@@ -36682,6 +36739,518 @@ async function statOrNotFound(folder) {
     throw error62;
   }
 }
+
+// src/config/siteRegistry.ts
+var REGISTRY_FORMAT_VERSION = 1;
+var RegisteredSiteSchema = external_exports.object({
+  siteId: external_exports.string().regex(SITE_ID_PATTERN),
+  displayName: external_exports.string().min(1),
+  folder: external_exports.string().min(1),
+  registeredAt: external_exports.iso.datetime()
+});
+var SiteRegistrySchema = external_exports.object({
+  version: external_exports.literal(REGISTRY_FORMAT_VERSION),
+  sites: external_exports.array(RegisteredSiteSchema)
+});
+async function readSiteRegistry(locations) {
+  const registryPath = registryFilePath(locations);
+  const text = await readRegistryText(registryPath);
+  return text === void 0 ? emptyRegistry() : parseRegistryText(text, registryPath);
+}
+async function readRegistryText(registryPath) {
+  try {
+    return await readFile(registryPath, "utf8");
+  } catch (error62) {
+    if (hasErrorCode(error62, "ENOENT")) {
+      return void 0;
+    }
+    throw new RegistryUnreadableError(registryPath, error62);
+  }
+}
+function parseRegistryText(text, registryPath) {
+  const result = SiteRegistrySchema.safeParse(parseJsonOrCorrupt(text, registryPath));
+  if (!result.success) {
+    const fields = result.error.issues.map((issue2) => issue2.path.join(".") || "(root)");
+    throw new RegistryCorruptError(registryPath, `unexpected content at ${fields.join(", ")}`);
+  }
+  return result.data;
+}
+function parseJsonOrCorrupt(text, registryPath) {
+  try {
+    return JSON.parse(text);
+  } catch (error62) {
+    if (error62 instanceof SyntaxError) {
+      throw new RegistryCorruptError(registryPath, "not valid JSON");
+    }
+    throw error62;
+  }
+}
+function emptyRegistry() {
+  return { version: REGISTRY_FORMAT_VERSION, sites: [] };
+}
+async function registerSite(locations, registration, now = /* @__PURE__ */ new Date()) {
+  assertValidSiteId(registration.siteId);
+  const registry2 = await readSiteRegistry(locations);
+  const previous = registry2.sites.find((site) => site.siteId === registration.siteId);
+  const entry = { ...registration, registeredAt: previous?.registeredAt ?? now.toISOString() };
+  const others = registry2.sites.filter((site) => site.siteId !== registration.siteId);
+  await writeSiteRegistry(locations, { ...registry2, sites: [...others, entry] });
+  return entry;
+}
+async function findRegisteredSite(locations, siteId) {
+  assertValidSiteId(siteId);
+  const registry2 = await readSiteRegistry(locations);
+  const site = registry2.sites.find((candidate) => candidate.siteId === siteId);
+  if (!site) {
+    throw new SiteNotFoundError(siteId);
+  }
+  return site;
+}
+function isRegisteredAt(registry2, registration) {
+  return registry2.sites.some((site) => site.siteId === registration.siteId && site.displayName === registration.displayName && isSamePath(site.folder, registration.folder));
+}
+async function writeSiteRegistry(locations, registry2) {
+  const registryPath = registryFilePath(locations);
+  const temporaryPath = `${registryPath}.${String(process.pid)}.tmp`;
+  try {
+    await mkdir(path4.dirname(registryPath), { recursive: true });
+    await writeFile(temporaryPath, `${JSON.stringify(registry2, null, 2)}
+`, "utf8");
+    await rename(temporaryPath, registryPath);
+  } catch (error62) {
+    throw new RegistryWriteError(registryPath, error62);
+  }
+}
+
+// src/config/siteSummary.ts
+import { mkdir as mkdir2, writeFile as writeFile2 } from "node:fs/promises";
+import path11 from "node:path";
+
+// src/config/siteLayout.ts
+import path5 from "node:path";
+var SITE_SUMMARY_RELATIVE_PATH = path5.join("spec", "site-summary.md");
+var SITE_BRIEF_RELATIVE_PATH = path5.join("spec", "brief.md");
+var CHANGELOG_RELATIVE_PATH = "CHANGELOG.md";
+var NAVIGATION_RELATIVE_PATH = path5.join("src", "data", "navigation.json");
+
+// src/config/siteManifest.ts
+import { existsSync as existsSync2 } from "node:fs";
+import { readFile as readFile2 } from "node:fs/promises";
+import path6 from "node:path";
+var MANIFEST_FILE_NAME = "site.manifest.json";
+var SiteManifestSchema = external_exports.object({
+  siteId: external_exports.string().regex(SITE_ID_PATTERN),
+  displayName: external_exports.string().min(1),
+  templateVersion: external_exports.string().regex(/^\d+\.\d+\.\d+$/),
+  createdAt: external_exports.iso.date(),
+  deployMode: external_exports.enum(["direct", "git"]),
+  activeTheme: external_exports.string().min(1)
+});
+function manifestPath(siteFolder) {
+  return path6.join(siteFolder, MANIFEST_FILE_NAME);
+}
+function hasSiteManifest(siteFolder) {
+  return existsSync2(manifestPath(siteFolder));
+}
+async function readSiteManifest(siteFolder) {
+  const filePath = manifestPath(siteFolder);
+  const result = SiteManifestSchema.safeParse(parseManifestJson(await readManifestText(filePath), filePath));
+  if (!result.success) {
+    const fields = result.error.issues.map((issue2) => `${issue2.path.join(".") || "(root)"}: ${issue2.message}`);
+    throw new ManifestInvalidError(filePath, fields);
+  }
+  return result.data;
+}
+async function readManifestText(filePath) {
+  try {
+    return await readFile2(filePath, "utf8");
+  } catch (error62) {
+    throw new ManifestUnreadableError(filePath, error62);
+  }
+}
+function parseManifestJson(text, filePath) {
+  try {
+    return JSON.parse(text);
+  } catch (error62) {
+    if (error62 instanceof SyntaxError) {
+      throw new ManifestInvalidError(filePath, ["not valid JSON"]);
+    }
+    throw error62;
+  }
+}
+
+// src/config/siteSummaryFacts.ts
+import { readFile as readFile5 } from "node:fs/promises";
+import path10 from "node:path";
+
+// src/config/siteContentFacts.ts
+import { readdir, readFile as readFile4 } from "node:fs/promises";
+import path9 from "node:path";
+
+// src/site/themeLibrary.ts
+import { readFile as readFile3 } from "node:fs/promises";
+import path8 from "node:path";
+
+// src/site/templateLocation.ts
+import path7 from "node:path";
+var STARTER_TEMPLATE_FOLDER = path7.join("templates", "astro-starter");
+function starterTemplatePath(pluginRoot) {
+  return path7.join(pluginRoot, STARTER_TEMPLATE_FOLDER);
+}
+
+// src/site/errors.ts
+var ThemeLibraryUnreadableError = class extends SiteError {
+  code = "THEME_LIBRARY_UNREADABLE";
+  constructor(libraryPath, cause) {
+    super(
+      "The collection of looks (themes) that comes with the plugin couldn't be read, so it may not be fully installed. Reinstalling or updating the plugin should fix this.",
+      `Cannot read or parse the theme library ${libraryPath}`,
+      { cause }
+    );
+  }
+};
+var UnknownThemeError = class extends SiteError {
+  code = "UNKNOWN_THEME";
+  constructor(themeIds, available) {
+    super(
+      `I don't have a look called ${themeIds.map((id) => `"${id}"`).join(", ")}. The looks available are: ${available.join(", ")}.`,
+      `Unknown theme id(s) ${themeIds.join(", ")}; library has ${available.join(", ")}`
+    );
+  }
+};
+var MenuInvalidError = class extends SiteError {
+  code = "MENU_INVALID";
+  constructor(problems) {
+    super(
+      `The menu can't be built like that: ${problems.join("; ")}.`,
+      `Menu rules broken: ${problems.join("; ")}`
+    );
+  }
+};
+var WranglerConfigUnreadableError = class extends SiteError {
+  code = "WRANGLER_CONFIG_UNREADABLE";
+  constructor(configPath, cause) {
+    super(
+      "The website's Cloudflare settings file (wrangler.jsonc) is damaged, so I didn't change it. I can restore it from the site's history.",
+      `Cannot parse ${configPath}`,
+      { cause }
+    );
+  }
+};
+
+// src/site/themeLibrary.ts
+var THEMES_RELATIVE_PATH = path8.join("src", "data", "themes.json");
+var ThemeSchema = external_exports.object({
+  id: external_exports.string().regex(/^[a-z0-9-]+$/),
+  name: external_exports.string().min(1),
+  description: external_exports.string().min(1),
+  fonts: external_exports.array(external_exports.string()),
+  tokens: external_exports.record(external_exports.string(), external_exports.string()),
+  layout: external_exports.object({
+    header: external_exports.enum(["centered", "left", "banner"]),
+    hero: external_exports.enum(["split", "full", "cover"]),
+    footer: external_exports.enum(["simple", "columns"])
+  })
+});
+var ThemesFileSchema = external_exports.object({ active: external_exports.string(), themes: external_exports.array(ThemeSchema).min(1) });
+async function readThemeLibrary(pluginRoot) {
+  const libraryPath = path8.join(pluginRoot, STARTER_TEMPLATE_FOLDER, THEMES_RELATIVE_PATH);
+  try {
+    return ThemesFileSchema.parse(JSON.parse(await readFile3(libraryPath, "utf8"))).themes;
+  } catch (error62) {
+    throw new ThemeLibraryUnreadableError(libraryPath, error62);
+  }
+}
+function themesFileFor(selected, activeThemeId) {
+  return { active: activeThemeId, themes: [...selected] };
+}
+
+// src/config/siteContentFacts.ts
+var PAGES_RELATIVE_PATH = path9.join("src", "content", "pages");
+var PLACEHOLDER_FLAG = /^---\r?\n[\s\S]*?^placeholder:\s*true\s*$[\s\S]*?^---/m;
+async function readAvailableThemeNames(folder) {
+  const text = await readOptionalText(path9.join(folder, THEMES_RELATIVE_PATH));
+  try {
+    const data = text === void 0 ? void 0 : JSON.parse(text);
+    const names = data?.themes?.map((theme) => theme.name).filter((name) => typeof name === "string");
+    return names?.length ? names : void 0;
+  } catch (error62) {
+    if (error62 instanceof SyntaxError) {
+      return void 0;
+    }
+    throw error62;
+  }
+}
+async function findPlaceholderPagePaths(folder) {
+  const files = await listMarkdownFiles(path9.join(folder, PAGES_RELATIVE_PATH), "");
+  const flagged = await Promise.all(files.map(async (file2) => {
+    const text = await readFile4(path9.join(folder, PAGES_RELATIVE_PATH, file2), "utf8");
+    return PLACEHOLDER_FLAG.test(text) ? [pagePathOfFile(file2)] : [];
+  }));
+  return flagged.flat().sort();
+}
+function pagePathOfFile(relativeFile) {
+  const withoutExtension = relativeFile.split(path9.sep).join("/").replace(/\.md$/, "").replace(/(^|\/)index$/, "");
+  return `/${withoutExtension}`;
+}
+async function listMarkdownFiles(root, relativeFolder) {
+  const entries = await readEntriesIfPresent(path9.join(root, relativeFolder));
+  const nested = await Promise.all(entries.map((entry) => {
+    const relativePath = path9.join(relativeFolder, entry.name);
+    if (entry.isDirectory()) {
+      return listMarkdownFiles(root, relativePath);
+    }
+    return Promise.resolve(entry.isFile() && entry.name.endsWith(".md") ? [relativePath] : []);
+  }));
+  return nested.flat();
+}
+async function readEntriesIfPresent(folder) {
+  try {
+    return await readdir(folder, { withFileTypes: true });
+  } catch (error62) {
+    if (hasErrorCode(error62, "ENOENT")) {
+      return [];
+    }
+    throw error62;
+  }
+}
+async function readOptionalText(filePath) {
+  try {
+    return await readFile4(filePath, "utf8");
+  } catch (error62) {
+    if (hasErrorCode(error62, "ENOENT")) {
+      return void 0;
+    }
+    throw error62;
+  }
+}
+
+// src/site/navigation.ts
+var MAX_MENU_DEPTH = 2;
+var NavigationItemSchema = external_exports.lazy(() => external_exports.object({
+  title: external_exports.string().min(1),
+  type: external_exports.enum(["page", "external", "section"]),
+  path: external_exports.string().optional(),
+  url: external_exports.string().optional(),
+  children: external_exports.array(NavigationItemSchema).optional()
+}));
+var NavigationSchema = external_exports.object({ items: external_exports.array(NavigationItemSchema) });
+function menuProblems(navigation) {
+  const seenPaths = /* @__PURE__ */ new Set();
+  return navigation.items.flatMap((item) => itemProblems(item, 1, seenPaths));
+}
+function itemProblems(item, depth, seenPaths) {
+  const label = `"${item.title}"`;
+  switch (item.type) {
+    case "page":
+      return pageLinkProblems(item, label, seenPaths);
+    case "external":
+      return isHttpsUrl(item.url) ? [] : [`${label} needs a web address starting with https://`];
+    case "section":
+      return sectionProblems(item, label, depth, seenPaths);
+  }
+}
+function pageLinkProblems(item, label, seenPaths) {
+  if (item.path === void 0 || !isPagePath(item.path)) {
+    return [`${label} needs a page address like /about`];
+  }
+  if (seenPaths.has(item.path)) {
+    return [`${label} links to ${item.path}, which is already in the menu`];
+  }
+  seenPaths.add(item.path);
+  return [];
+}
+function sectionProblems(item, label, depth, seenPaths) {
+  if (depth >= MAX_MENU_DEPTH) {
+    return [`${label} is nested too deep: menus have at most ${String(MAX_MENU_DEPTH)} levels`];
+  }
+  const children = item.children ?? [];
+  const empty = children.length === 0 ? [`${label} is a menu section without any pages`] : [];
+  return [...empty, ...children.flatMap((child) => itemProblems(child, depth + 1, seenPaths))];
+}
+function isPagePath(value) {
+  return value === "/" || /^(?:\/[a-z0-9]+(?:-[a-z0-9]+)*){1,2}$/.test(value);
+}
+function isHttpsUrl(value) {
+  return value !== void 0 && URL.canParse(value) && new URL(value).protocol === "https:";
+}
+
+// src/config/siteSummaryFacts.ts
+var RECENT_CHANGE_COUNT = 10;
+var BRIEF_SNIPPET_LENGTH = 300;
+var BRIEF_FIELDS = ["purpose", "audience", "tone"];
+async function collectSiteSummaryFacts(folder, manifest, now) {
+  const [briefText, navigationText, changelogText, availableThemes, placeholderPages] = await Promise.all([
+    readSiteTextFile(folder, SITE_BRIEF_RELATIVE_PATH),
+    readSiteTextFile(folder, NAVIGATION_RELATIVE_PATH),
+    readSiteTextFile(folder, CHANGELOG_RELATIVE_PATH),
+    readAvailableThemeNames(folder),
+    findPlaceholderPagePaths(folder)
+  ]);
+  return {
+    manifest,
+    brief: briefText === void 0 ? void 0 : parseBriefFacts(briefText),
+    menu: parseMenuFacts(navigationText),
+    recentChanges: changelogText === void 0 ? [] : parseRecentChanges(changelogText),
+    generatedOn: now.toISOString().slice(0, 10),
+    ...availableThemes === void 0 ? {} : { availableThemes },
+    placeholderPages
+  };
+}
+async function readSiteTextFile(folder, relativePath) {
+  try {
+    return await readFile5(path10.join(folder, relativePath), "utf8");
+  } catch (error62) {
+    if (hasErrorCode(error62, "ENOENT")) {
+      return void 0;
+    }
+    throw error62;
+  }
+}
+function parseBriefFacts(briefText) {
+  const facts = {};
+  for (const field of BRIEF_FIELDS) {
+    const section = new RegExp(`^#{1,6}\\s*${field}\\s*$([\\s\\S]*?)(?=^#{1,6}\\s|(?![\\s\\S]))`, "im").exec(briefText);
+    const text = section?.[1]?.replace(/\s+/g, " ").trim();
+    if (text) {
+      facts[field] = text.slice(0, BRIEF_SNIPPET_LENGTH);
+    }
+  }
+  return facts;
+}
+function parseMenuFacts(navigationText) {
+  if (navigationText === void 0) {
+    return { status: "missing" };
+  }
+  const parsed = NavigationSchema.safeParse(parseJsonOrUndefined(navigationText));
+  return parsed.success ? { status: "present", items: parsed.data.items } : { status: "unreadable" };
+}
+function parseJsonOrUndefined(text) {
+  try {
+    return JSON.parse(text);
+  } catch (error62) {
+    if (error62 instanceof SyntaxError) {
+      return void 0;
+    }
+    throw error62;
+  }
+}
+function parseRecentChanges(changelogText) {
+  return changelogText.split(/\r?\n/).map((line) => /^\s*[-*]\s+(.*\S)\s*$/.exec(line)?.[1]).filter((entry) => entry !== void 0).slice(0, RECENT_CHANGE_COUNT);
+}
+
+// src/config/siteSummaryMarkdown.ts
+var NOT_WRITTEN_YET = "Not written yet (spec/brief.md)";
+var DEPLOY_MODE_DESCRIPTIONS = {
+  direct: "direct: drafts are uploaded from this computer",
+  git: "git: GitHub receives the changes and Cloudflare builds them"
+};
+function renderSiteSummary(facts) {
+  return [
+    `# Site summary: ${facts.manifest.displayName}`,
+    `_Written by cf-website-creator on ${facts.generatedOn}. It is rewritten after every change, so edits made here are lost._`,
+    renderIdentitySection(facts),
+    renderStructureSection(facts.menu),
+    renderLookSection(facts),
+    renderStatusSection(facts),
+    renderRecentChangesSection(facts.recentChanges),
+    renderOpenItemsSection(facts)
+  ].join("\n\n") + "\n";
+}
+function renderIdentitySection({ manifest, brief }) {
+  return renderTableSection("Identity", [
+    ["Name", manifest.displayName],
+    ["Site id", manifest.siteId],
+    ["Purpose", brief?.purpose ?? NOT_WRITTEN_YET],
+    ["Audience", brief?.audience ?? NOT_WRITTEN_YET],
+    ["Tone", brief?.tone ?? NOT_WRITTEN_YET],
+    ["Created", manifest.createdAt],
+    ["Template version", manifest.templateVersion]
+  ]);
+}
+function renderStructureSection(menu) {
+  const body = {
+    present: () => menu.status === "present" && menu.items.length > 0 ? renderMenuLines(menu.items, 0).join("\n") : "The menu is empty.",
+    missing: () => "No menu yet (src/data/navigation.json).",
+    unreadable: () => "The menu file (src/data/navigation.json) could not be read."
+  }[menu.status]();
+  return `## Structure
+
+${body}`;
+}
+function renderMenuLines(items, depth) {
+  return items.flatMap((item) => [`${"  ".repeat(depth)}- ${describeMenuItem(item)}`, ...renderMenuLines(item.children ?? [], depth + 1)]);
+}
+function describeMenuItem(item) {
+  if (item.type === "external") {
+    return `${item.title} (external link${item.url ? `: ${item.url}` : ""})`;
+  }
+  return item.type === "page" && item.path ? `${item.title}: \`${item.path}\`` : item.title;
+}
+function renderLookSection(facts) {
+  const { manifest } = facts;
+  return renderTableSection("Look", [
+    ["Active theme", manifest.activeTheme],
+    ["Available themes", facts.availableThemes?.join(", ") ?? "Not listed yet"]
+  ]);
+}
+function renderStatusSection({ manifest }) {
+  return renderTableSection("Status", [
+    ["Deploy mode", DEPLOY_MODE_DESCRIPTIONS[manifest.deployMode]],
+    ["Live version", "Not checked: the live state is always read from Cloudflare"],
+    ["Pending draft", "None recorded"]
+  ]);
+}
+function renderRecentChangesSection(recentChanges) {
+  const body = recentChanges.length === 0 ? "No changes recorded yet." : recentChanges.map((change) => `- ${change}`).join("\n");
+  return `## Recent changes
+
+${body}`;
+}
+function renderOpenItemsSection(facts) {
+  const placeholders = (facts.placeholderPages ?? []).map((pagePath) => `Replace the starter text on ${pagePath}`);
+  const items = [...missingBriefItems(facts.brief), ...facts.menu.status === "present" ? [] : ["Set up the menu"], ...placeholders];
+  const body = items.length === 0 ? "Nothing open." : items.map((item) => `- ${item}`).join("\n");
+  return `## Open items
+
+${body}`;
+}
+function missingBriefItems(brief) {
+  const fields = ["purpose", "audience", "tone"];
+  return fields.filter((field) => brief?.[field] === void 0).map((field) => `Describe the site's ${field} in spec/brief.md`);
+}
+function renderTableSection(heading, rows) {
+  const lines = rows.map(([label, value]) => `| ${escapeTableCell(label)} | ${escapeTableCell(value)} |`);
+  return [`## ${heading}`, "", "| | |", "|-|-|", ...lines].join("\n");
+}
+function escapeTableCell(value) {
+  return value.replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
+}
+
+// src/config/siteSummary.ts
+async function writeSiteSummary(folder, now = /* @__PURE__ */ new Date()) {
+  const resolved = await assertExistingFolder(folder);
+  if (!hasSiteManifest(resolved)) {
+    throw new NotAManagedSiteError(resolved);
+  }
+  const facts = await collectSiteSummaryFacts(resolved, await readSiteManifest(resolved), now);
+  const summaryPath = path11.join(resolved, SITE_SUMMARY_RELATIVE_PATH);
+  const markdown = renderSiteSummary(facts);
+  await saveSummaryFile(summaryPath, markdown);
+  return { summaryPath, markdown };
+}
+async function saveSummaryFile(summaryPath, markdown) {
+  try {
+    await mkdir2(path11.dirname(summaryPath), { recursive: true });
+    await writeFile2(summaryPath, markdown, "utf8");
+  } catch (error62) {
+    throw new SummaryWriteError(summaryPath, error62);
+  }
+}
+
+// src/history/gitRepository.ts
+import { existsSync as existsSync3 } from "node:fs";
+import path12 from "node:path";
 
 // src/history/errors.ts
 var GitNotInstalledError = class extends SiteError {
@@ -36761,7 +37330,7 @@ function toGitError(failure2, run) {
 var GIT_FOLDER_NAME = ".git";
 var INITIAL_BRANCH = "main";
 function hasGitRepository(folder) {
-  return existsSync(path3.join(folder, GIT_FOLDER_NAME));
+  return existsSync3(path12.join(folder, GIT_FOLDER_NAME));
 }
 async function initSiteRepository(folder, options) {
   const resolved = await assertExistingFolder(folder);
@@ -36776,11 +37345,67 @@ async function initSiteRepository(folder, options) {
   return { folder: resolved, created: true };
 }
 
-// src/config/siteConfigStatus.ts
-import path5 from "node:path";
+// src/history/snapshot.ts
+async function snapshotAllChanges(folder, message, gitExecutable) {
+  await runGit(["add", "--all"], { cwd: folder, gitExecutable });
+  await runGit(["commit", "--quiet", "--message", message], { cwd: folder, gitExecutable });
+  const { stdout } = await runGit(["rev-parse", "HEAD"], { cwd: folder, gitExecutable });
+  return { commit: stdout.trim(), message };
+}
+
+// src/setup/backupCheck.ts
+import { rm, stat as stat2, writeFile as writeFile3 } from "node:fs/promises";
+import path15 from "node:path";
+
+// src/setup/setupItems.ts
+var SETUP_CHECK_TITLES = {
+  "node": "Node.js",
+  "git": "Git",
+  "site": "Which website",
+  "env": "Settings file",
+  "env.site-folder": "Website folder in the settings file",
+  "site.git": "Website history",
+  "git.identity": "Name and email in the history",
+  "site.dependencies": "Website building tools (npm packages)",
+  "site.preview-urls": "Draft links (preview URLs)",
+  "cloudflare.token": "Cloudflare access key (API token)",
+  "cloudflare.account": "Cloudflare account",
+  "cloudflare.subdomain": "workers.dev address",
+  "github.auth": "GitHub access",
+  "github.repo": "GitHub repository",
+  "github.push": "Saving to GitHub",
+  "backup.dir": "Backup folder"
+};
+var WIZARD_STEPS = [
+  "next",
+  "detect-tools",
+  "create-env",
+  "open-env",
+  "git-identity",
+  "install-dependencies",
+  "enable-preview-urls",
+  "verify-cloudflare",
+  "register-subdomain",
+  "verify-github"
+];
+function passedCheck(id, explanation) {
+  return { id, status: "ok", title: SETUP_CHECK_TITLES[id], explanation, fix: "Nothing to do.", humanMustAct: false };
+}
+function failedCheck(id, status, details) {
+  return { id, status, title: SETUP_CHECK_TITLES[id], ...details };
+}
+function skipChecks(ids, waitingFor) {
+  return ids.map((id) => ({ id, waitingFor }));
+}
+function checkGroup(items, skipped = []) {
+  return { items, skipped };
+}
+function mergeCheckGroups(groups) {
+  return { items: groups.flatMap((group) => group.items), skipped: groups.flatMap((group) => group.skipped) };
+}
 
 // src/config/envFile.ts
-import { readFile } from "node:fs/promises";
+import { readFile as readFile6 } from "node:fs/promises";
 var BYTE_ORDER_MARK = "\uFEFF";
 var ASSIGNMENT_LINE = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=(.*)$/;
 var QUOTED_VALUE = /^(["'])(.*)\1\s*(?:#.*)?$/;
@@ -36831,7 +37456,7 @@ async function readEnvFile(envPath) {
 }
 async function readEnvFileText(envPath) {
   try {
-    return await readFile(envPath, "utf8");
+    return await readFile6(envPath, "utf8");
   } catch (error62) {
     if (hasErrorCode(error62, "ENOENT")) {
       throw new EnvFileNotFoundError(envPath);
@@ -36839,9 +37464,6 @@ async function readEnvFileText(envPath) {
     throw new EnvFileUnreadableError(envPath, error62);
   }
 }
-
-// src/config/siteConfig.ts
-import path4 from "node:path";
 
 // src/config/envKeyRules.ts
 var DEPLOY_MODES = ["direct", "git"];
@@ -36911,8 +37533,12 @@ var Secret = class {
   }
 };
 
+// src/config/siteConfigStatus.ts
+import path14 from "node:path";
+
 // src/config/siteConfig.ts
-function validateSiteEnv(values, flavor = path4) {
+import path13 from "node:path";
+function validateSiteEnv(values, flavor = path13) {
   const report = { missingKeys: [], invalidKeys: [], unknownKeys: findUnknownKeys(values) };
   for (const rule of ENV_KEY_RULES) {
     const value = effectiveEnvValue(values, rule);
@@ -36934,7 +37560,7 @@ function isUsableReport(report) {
 }
 
 // src/config/siteConfigStatus.ts
-async function checkSiteConfig(locations, siteId, flavor = path5) {
+async function checkSiteConfig(locations, siteId, flavor = path14) {
   const envFile = siteEnvFilePath(locations, siteId);
   try {
     const report = validateSiteEnv(await readEnvFile(envFile), flavor);
@@ -36954,416 +37580,6 @@ function configStatusForReadError(error62, envFile) {
     return { status: "syntax-error", envFile, lineNumbers: error62.lineNumbers };
   }
   throw error62;
-}
-
-// src/config/siteLayout.ts
-import path6 from "node:path";
-var SITE_SUMMARY_RELATIVE_PATH = path6.join("spec", "site-summary.md");
-var SITE_BRIEF_RELATIVE_PATH = path6.join("spec", "brief.md");
-var CHANGELOG_RELATIVE_PATH = "CHANGELOG.md";
-var NAVIGATION_RELATIVE_PATH = path6.join("src", "data", "navigation.json");
-
-// src/config/siteManifest.ts
-import { existsSync as existsSync2 } from "node:fs";
-import { readFile as readFile2 } from "node:fs/promises";
-import path7 from "node:path";
-var MANIFEST_FILE_NAME = "site.manifest.json";
-var SiteManifestSchema = external_exports.object({
-  siteId: external_exports.string().regex(SITE_ID_PATTERN),
-  displayName: external_exports.string().min(1),
-  templateVersion: external_exports.string().regex(/^\d+\.\d+\.\d+$/),
-  createdAt: external_exports.iso.date(),
-  deployMode: external_exports.enum(["direct", "git"]),
-  activeTheme: external_exports.string().min(1)
-});
-function manifestPath(siteFolder) {
-  return path7.join(siteFolder, MANIFEST_FILE_NAME);
-}
-function hasSiteManifest(siteFolder) {
-  return existsSync2(manifestPath(siteFolder));
-}
-async function readSiteManifest(siteFolder) {
-  const filePath = manifestPath(siteFolder);
-  const result = SiteManifestSchema.safeParse(parseManifestJson(await readManifestText(filePath), filePath));
-  if (!result.success) {
-    const fields = result.error.issues.map((issue2) => `${issue2.path.join(".") || "(root)"}: ${issue2.message}`);
-    throw new ManifestInvalidError(filePath, fields);
-  }
-  return result.data;
-}
-async function readManifestText(filePath) {
-  try {
-    return await readFile2(filePath, "utf8");
-  } catch (error62) {
-    throw new ManifestUnreadableError(filePath, error62);
-  }
-}
-function parseManifestJson(text, filePath) {
-  try {
-    return JSON.parse(text);
-  } catch (error62) {
-    if (error62 instanceof SyntaxError) {
-      throw new ManifestInvalidError(filePath, ["not valid JSON"]);
-    }
-    throw error62;
-  }
-}
-
-// src/config/siteRegistry.ts
-import { mkdir, readFile as readFile3, rename, writeFile } from "node:fs/promises";
-import path8 from "node:path";
-var REGISTRY_FORMAT_VERSION = 1;
-var RegisteredSiteSchema = external_exports.object({
-  siteId: external_exports.string().regex(SITE_ID_PATTERN),
-  displayName: external_exports.string().min(1),
-  folder: external_exports.string().min(1),
-  registeredAt: external_exports.iso.datetime()
-});
-var SiteRegistrySchema = external_exports.object({
-  version: external_exports.literal(REGISTRY_FORMAT_VERSION),
-  sites: external_exports.array(RegisteredSiteSchema)
-});
-async function readSiteRegistry(locations) {
-  const registryPath = registryFilePath(locations);
-  const text = await readRegistryText(registryPath);
-  return text === void 0 ? emptyRegistry() : parseRegistryText(text, registryPath);
-}
-async function readRegistryText(registryPath) {
-  try {
-    return await readFile3(registryPath, "utf8");
-  } catch (error62) {
-    if (hasErrorCode(error62, "ENOENT")) {
-      return void 0;
-    }
-    throw new RegistryUnreadableError(registryPath, error62);
-  }
-}
-function parseRegistryText(text, registryPath) {
-  const result = SiteRegistrySchema.safeParse(parseJsonOrCorrupt(text, registryPath));
-  if (!result.success) {
-    const fields = result.error.issues.map((issue2) => issue2.path.join(".") || "(root)");
-    throw new RegistryCorruptError(registryPath, `unexpected content at ${fields.join(", ")}`);
-  }
-  return result.data;
-}
-function parseJsonOrCorrupt(text, registryPath) {
-  try {
-    return JSON.parse(text);
-  } catch (error62) {
-    if (error62 instanceof SyntaxError) {
-      throw new RegistryCorruptError(registryPath, "not valid JSON");
-    }
-    throw error62;
-  }
-}
-function emptyRegistry() {
-  return { version: REGISTRY_FORMAT_VERSION, sites: [] };
-}
-async function registerSite(locations, registration, now = /* @__PURE__ */ new Date()) {
-  assertValidSiteId(registration.siteId);
-  const registry2 = await readSiteRegistry(locations);
-  const previous = registry2.sites.find((site) => site.siteId === registration.siteId);
-  const entry = { ...registration, registeredAt: previous?.registeredAt ?? now.toISOString() };
-  const others = registry2.sites.filter((site) => site.siteId !== registration.siteId);
-  await writeSiteRegistry(locations, { ...registry2, sites: [...others, entry] });
-  return entry;
-}
-async function findRegisteredSite(locations, siteId) {
-  assertValidSiteId(siteId);
-  const registry2 = await readSiteRegistry(locations);
-  const site = registry2.sites.find((candidate) => candidate.siteId === siteId);
-  if (!site) {
-    throw new SiteNotFoundError(siteId);
-  }
-  return site;
-}
-function isRegisteredAt(registry2, registration) {
-  return registry2.sites.some((site) => site.siteId === registration.siteId && site.displayName === registration.displayName && isSamePath(site.folder, registration.folder));
-}
-async function writeSiteRegistry(locations, registry2) {
-  const registryPath = registryFilePath(locations);
-  const temporaryPath = `${registryPath}.${String(process.pid)}.tmp`;
-  try {
-    await mkdir(path8.dirname(registryPath), { recursive: true });
-    await writeFile(temporaryPath, `${JSON.stringify(registry2, null, 2)}
-`, "utf8");
-    await rename(temporaryPath, registryPath);
-  } catch (error62) {
-    throw new RegistryWriteError(registryPath, error62);
-  }
-}
-
-// src/config/websiteMarkers.ts
-import { readdir } from "node:fs/promises";
-import path9 from "node:path";
-var GENERATOR_MARKER_FILES = [
-  { generator: "astro", fileNames: ["astro.config.mjs", "astro.config.js", "astro.config.ts", "astro.config.mts", "astro.config.cjs"] },
-  { generator: "eleventy", fileNames: ["eleventy.config.js", "eleventy.config.mjs", "eleventy.config.cjs", ".eleventy.js"] },
-  { generator: "hugo", fileNames: ["hugo.toml", "hugo.yaml", "hugo.json"] },
-  { generator: "jekyll", fileNames: ["_config.yml", "_config.yaml"] },
-  { generator: "next", fileNames: ["next.config.js", "next.config.mjs", "next.config.ts"] },
-  { generator: "gatsby", fileNames: ["gatsby-config.js", "gatsby-config.ts"] }
-];
-var SYSTEM_ENTRY_NAMES = /* @__PURE__ */ new Set([".git", ".DS_Store", ".localized", "Thumbs.db", "desktop.ini"]);
-var SKIPPED_FOLDER_NAMES = /* @__PURE__ */ new Set(["node_modules", ".git"]);
-var HTML_EXTENSIONS = /* @__PURE__ */ new Set([".html", ".htm"]);
-var HTML_SEARCH_DEPTH = 3;
-var HTML_COUNT_LIMIT = 1e3;
-async function inspectFolderContents(folder) {
-  const entries = await readdir(folder, { withFileTypes: true });
-  const fileNames = new Set(entries.filter((entry) => entry.isFile()).map((entry) => entry.name));
-  const htmlPageCount = await countHtmlPages(folder, entries, HTML_SEARCH_DEPTH);
-  const marker = GENERATOR_MARKER_FILES.find(({ fileNames: markers }) => markers.some((name) => fileNames.has(name)));
-  return {
-    visibleEntryNames: visibleNames(entries),
-    generator: marker?.generator ?? (htmlPageCount > 0 ? "html" : void 0),
-    htmlPageCount
-  };
-}
-async function listVisibleEntryNames(folder) {
-  return visibleNames(await readdir(folder, { withFileTypes: true }));
-}
-function visibleNames(entries) {
-  return entries.map((entry) => entry.name).filter((name) => !SYSTEM_ENTRY_NAMES.has(name));
-}
-async function countHtmlPages(folder, entries, depthLeft) {
-  let count = entries.filter((entry) => entry.isFile() && HTML_EXTENSIONS.has(path9.extname(entry.name).toLowerCase())).length;
-  const subfolders = entries.filter((entry) => entry.isDirectory() && !SKIPPED_FOLDER_NAMES.has(entry.name));
-  for (const subfolder of depthLeft > 1 ? subfolders : []) {
-    if (count >= HTML_COUNT_LIMIT) {
-      break;
-    }
-    const subfolderPath = path9.join(folder, subfolder.name);
-    count += await countHtmlPages(subfolderPath, await readSubfolderEntries(subfolderPath), depthLeft - 1);
-  }
-  return Math.min(count, HTML_COUNT_LIMIT);
-}
-async function readSubfolderEntries(subfolderPath) {
-  try {
-    return await readdir(subfolderPath, { withFileTypes: true });
-  } catch (error62) {
-    if (hasErrorCode(error62, "EACCES") || hasErrorCode(error62, "EPERM")) {
-      return [];
-    }
-    throw error62;
-  }
-}
-
-// src/config/siteDetection.ts
-async function detectSite(folder, context2) {
-  if (folder === void 0) {
-    return detectFromRegistry(context2.locations);
-  }
-  const resolved = await assertExistingFolder(folder);
-  if (hasSiteManifest(resolved)) {
-    return detectManagedSite(resolved, context2);
-  }
-  return detectUnmanagedFolder(resolved, context2.homeDir);
-}
-async function detectFromRegistry(locations) {
-  const { sites } = await readSiteRegistry(locations);
-  const nextStep = sites.length === 0 ? "ask-where-to-create" : sites.length === 1 ? "use-only-site" : "ask-which-site";
-  return { state: "no-folder", sites, nextStep };
-}
-async function detectManagedSite(folder, context2) {
-  const manifest = await readSiteManifest(folder);
-  const registryUpdated = await registerIfChanged(folder, manifest, context2);
-  const [summary, config2] = await Promise.all([readSummaryIfPresent(folder), checkSiteConfig(context2.locations, manifest.siteId)]);
-  const detection = { state: "managed-site", folder, manifest, hasGitRepository: hasGitRepository(folder), config: config2, registryUpdated };
-  return summary === void 0 ? detection : { ...detection, summary };
-}
-async function registerIfChanged(folder, manifest, context2) {
-  const registration = { siteId: manifest.siteId, displayName: manifest.displayName, folder };
-  if (isRegisteredAt(await readSiteRegistry(context2.locations), registration)) {
-    return false;
-  }
-  await registerSite(context2.locations, registration, context2.now?.());
-  return true;
-}
-async function readSummaryIfPresent(folder) {
-  try {
-    return await readFile4(path10.join(folder, SITE_SUMMARY_RELATIVE_PATH), "utf8");
-  } catch (error62) {
-    if (hasErrorCode(error62, "ENOENT")) {
-      return void 0;
-    }
-    throw error62;
-  }
-}
-async function detectUnmanagedFolder(folder, homeDir) {
-  const unsafeReason = findUnsafeFolderReason(folder, homeDir);
-  if (unsafeReason) {
-    return { ...newFolderDetection(folder, await listVisibleEntryNames(folder)), unsafeReason };
-  }
-  const contents = await inspectFolderContents(folder);
-  if (contents.generator) {
-    const { generator, htmlPageCount } = contents;
-    return { state: "existing-website", folder, generator, htmlPageCount, hasGitRepository: hasGitRepository(folder) };
-  }
-  return newFolderDetection(folder, contents.visibleEntryNames);
-}
-function newFolderDetection(folder, visibleEntryNames) {
-  const visibleEntryCount = visibleEntryNames.length;
-  return { state: "new-folder", folder, isEmpty: visibleEntryCount === 0, visibleEntryCount, hasGitRepository: hasGitRepository(folder) };
-}
-
-// src/tools/detectionMessages.ts
-function describeDetection(detection) {
-  switch (detection.state) {
-    case "managed-site":
-      return describeManagedSite(detection);
-    case "existing-website":
-      return describeExistingWebsite(detection);
-    case "new-folder":
-      return describeNewFolder(detection);
-    case "no-folder":
-      return describeNoFolder(detection);
-  }
-}
-function describeManagedSite(detection) {
-  const found = `Found the website "${detection.manifest.displayName}" (theme ${detection.manifest.activeTheme}).`;
-  return `${found} ${describeConfigStatus(detection.config)}`;
-}
-function describeConfigStatus(config2) {
-  const messages = {
-    "ready": "Its settings file is complete.",
-    "needs-attention": "Its settings file needs a few values before drafts can be uploaded; the setup check will help.",
-    "missing": "Its settings file doesn't exist yet; the setup check will create it.",
-    "unreadable": "Its settings file couldn't be opened; it may be locked by another program.",
-    "syntax-error": "Some lines in its settings file need fixing; the setup check will point to them."
-  };
-  return messages[config2.status];
-}
-function describeExistingWebsite(detection) {
-  const pages = detection.htmlPageCount > 0 ? ` with ${String(detection.htmlPageCount)} HTML pages` : "";
-  return `This folder has a website${pages} that I haven't looked after before. Ask the owner whether I should take it over; nothing changes until they agree.`;
-}
-function describeNewFolder(detection) {
-  if (detection.unsafeReason) {
-    return "This is the owner's personal folder or a whole drive, so a website can't be created right here. Suggest making a new folder for the site.";
-  }
-  return detection.isEmpty ? "This folder is empty. Offer to create a new website here, starting with a few questions about what it is for." : `This folder has ${String(detection.visibleEntryCount)} other files or folders but no website. Ask before creating a website here.`;
-}
-function describeNoFolder(detection) {
-  const names = detection.sites.map((site) => site.displayName).join(", ");
-  const messages = {
-    "use-only-site": `There is one website on this computer: ${names}.`,
-    "ask-which-site": `There are ${String(detection.sites.length)} websites on this computer: ${names}. Ask which one to work on.`,
-    "ask-where-to-create": "There are no websites on this computer yet. Ask where to create one."
-  };
-  return messages[detection.nextStep];
-}
-
-// src/logging/technicalLog.ts
-var LOG_PREFIX = "[cf-website-creator]";
-function logTechnicalDetail(error62) {
-  console.error(`${LOG_PREFIX} ${error62.code}: ${error62.technicalDetail}`);
-}
-
-// src/tools/toolResults.ts
-function successResult(message, details) {
-  const structuredContent = JSON.parse(JSON.stringify(details));
-  return {
-    content: [{ type: "text", text: message }, { type: "text", text: JSON.stringify(structuredContent, null, 2) }],
-    structuredContent
-  };
-}
-function siteErrorResult(error62) {
-  logTechnicalDetail(error62);
-  return {
-    isError: true,
-    content: [{ type: "text", text: error62.ownerMessage }],
-    structuredContent: { errorCode: error62.code }
-  };
-}
-async function runToolBody(body) {
-  try {
-    return await body();
-  } catch (error62) {
-    if (error62 instanceof SiteError) {
-      return siteErrorResult(error62);
-    }
-    throw error62;
-  }
-}
-
-// src/tools/siteDetectionTools.ts
-var FOLDER_DESCRIPTION = "Full path of the session's working folder (e.g. C:\\Users\\jane\\MyWebsite or /Users/jane/MyWebsite). Leave out in plain chat or when there is no folder.";
-var DetectSiteInput = external_exports.object({
-  folder: external_exports.string().min(1).optional().describe(FOLDER_DESCRIPTION)
-});
-function registerSiteDetectionTools(server, dependencies) {
-  registerDetectSiteTool(server, dependencies);
-  registerListSitesTool(server, dependencies);
-}
-function registerDetectSiteTool(server, dependencies) {
-  server.registerTool("detect_site", {
-    title: "Detect the website",
-    description: "Call first in every session. Classifies the working folder as a managed site, an existing website not managed yet, or a new/unrelated folder; without a folder, lists the known sites. Read-only, except that a managed site is added to the list of known sites.",
-    inputSchema: DetectSiteInput,
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true }
-  }, ({ folder }) => runToolBody(async () => {
-    const detection = await detectSite(folder, dependencies);
-    return successResult(describeDetection(detection), detection);
-  }));
-}
-function registerListSitesTool(server, dependencies) {
-  server.registerTool("list_sites", {
-    title: "List known websites",
-    description: "Lists the websites known on this computer (name, id, folder). Contains no secrets.",
-    annotations: { readOnlyHint: true }
-  }, () => runToolBody(async () => {
-    const { sites } = await readSiteRegistry(dependencies.locations);
-    const message = sites.length === 0 ? "No websites on this computer yet." : `Known websites: ${sites.map((site) => site.displayName).join(", ")}.`;
-    return successResult(message, { sites });
-  }));
-}
-
-// src/setup/backupCheck.ts
-import { rm, stat as stat2, writeFile as writeFile2 } from "node:fs/promises";
-import path11 from "node:path";
-
-// src/setup/setupItems.ts
-var SETUP_CHECK_TITLES = {
-  "node": "Node.js",
-  "git": "Git",
-  "site": "Which website",
-  "env": "Settings file",
-  "env.site-folder": "Website folder in the settings file",
-  "site.git": "Website history",
-  "git.identity": "Name and email in the history",
-  "cloudflare.token": "Cloudflare access key (API token)",
-  "cloudflare.account": "Cloudflare account",
-  "cloudflare.subdomain": "workers.dev address",
-  "github.auth": "GitHub access",
-  "github.repo": "GitHub repository",
-  "github.push": "Saving to GitHub",
-  "backup.dir": "Backup folder"
-};
-var WIZARD_STEPS = [
-  "next",
-  "detect-tools",
-  "create-env",
-  "open-env",
-  "git-identity",
-  "verify-cloudflare",
-  "register-subdomain",
-  "verify-github"
-];
-function passedCheck(id, explanation) {
-  return { id, status: "ok", title: SETUP_CHECK_TITLES[id], explanation, fix: "Nothing to do.", humanMustAct: false };
-}
-function failedCheck(id, status, details) {
-  return { id, status, title: SETUP_CHECK_TITLES[id], ...details };
-}
-function skipChecks(ids, waitingFor) {
-  return ids.map((id) => ({ id, waitingFor }));
-}
-function checkGroup(items, skipped = []) {
-  return { items, skipped };
-}
-function mergeCheckGroups(groups) {
-  return { items: groups.flatMap((group) => group.items), skipped: groups.flatMap((group) => group.skipped) };
 }
 
 // src/setup/setupEnv.ts
@@ -37439,9 +37655,9 @@ async function probeFolderAccess(folder) {
   return await canWriteInto(folder) ? "writable" : "read-only";
 }
 async function canWriteInto(folder) {
-  const probePath = path11.join(folder, `.cf-website-creator-write-test-${String(process.pid)}`);
+  const probePath = path15.join(folder, `.cf-website-creator-write-test-${String(process.pid)}`);
   try {
-    await writeFile2(probePath, "");
+    await writeFile3(probePath, "");
     await rm(probePath, { force: true });
     return true;
   } catch (error62) {
@@ -37731,7 +37947,7 @@ async function sendGitHubRequest(client, url2, headers) {
 import { execFile as execFile2 } from "node:child_process";
 function runProgram(executable, args, options) {
   return new Promise((resolve, reject) => {
-    const execOptions = { timeout: options.timeoutMs, windowsHide: true, env: { ...process.env, ...options.extraEnv } };
+    const execOptions = { cwd: options.cwd, timeout: options.timeoutMs, maxBuffer: 16 * 1024 * 1024, windowsHide: true, env: { ...process.env, ...options.extraEnv } };
     execFile2(executable, [...args], execOptions, (error62, stdout, stderr) => {
       const outcome = programOutcome(error62, { stdout, stderr });
       if (outcome.kind === "finished") {
@@ -37944,6 +38160,157 @@ function gitGuideFor(os5) {
   return os5 === "windows" ? "git-windows" : "git-macos";
 }
 
+// src/setup/siteFileChecks.ts
+import { existsSync as existsSync4, statSync } from "node:fs";
+import { readFile as readFile7 } from "node:fs/promises";
+import path16 from "node:path";
+
+// src/site/jsonc.ts
+function parseJsonc(text) {
+  return JSON.parse(removeTrailingCommas(removeComments(text)));
+}
+function removeComments(text) {
+  let output2 = "";
+  for (let index = 0; index < text.length; ) {
+    const token = readCommentOrChar(text, index);
+    output2 += token.text;
+    index = token.next;
+  }
+  return output2;
+}
+function readCommentOrChar(text, index) {
+  const pair = text.slice(index, index + 2);
+  if (text[index] === '"') {
+    const end = endOfString(text, index);
+    return { text: text.slice(index, end), next: end };
+  }
+  if (pair === "//") {
+    const end = text.indexOf("\n", index);
+    return { text: "", next: end === -1 ? text.length : end };
+  }
+  if (pair === "/*") {
+    const end = text.indexOf("*/", index + 2);
+    return { text: " ", next: end === -1 ? text.length : end + 2 };
+  }
+  return { text: text.charAt(index), next: index + 1 };
+}
+function removeTrailingCommas(text) {
+  let output2 = "";
+  for (let index = 0; index < text.length; ) {
+    const isString = text[index] === '"';
+    const end = isString ? endOfString(text, index) : index + 1;
+    const isTrailingComma = text[index] === "," && /^\s*[}\]]/.test(text.slice(end));
+    output2 += isTrailingComma ? "" : text.slice(index, end);
+    index = end;
+  }
+  return output2;
+}
+function endOfString(text, start) {
+  let index = start + 1;
+  while (index < text.length && text[index] !== '"') {
+    index += text[index] === "\\" ? 2 : 1;
+  }
+  return Math.min(index + 1, text.length);
+}
+
+// src/site/wranglerConfig.ts
+var WRANGLER_CONFIG_FILE_NAMES = ["wrangler.jsonc", "wrangler.json"];
+function readWranglerSettings(text) {
+  const parsed = parseJsonc(text);
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+    throw new SyntaxError("wrangler config is not an object");
+  }
+  return parsed;
+}
+function setWranglerValue(text, key, value) {
+  const json2 = JSON.stringify(value);
+  const existing = new RegExp(`("${key}"\\s*:\\s*)("(?:[^"\\\\]|\\\\.)*"|true|false|null|-?\\d+(?:\\.\\d+)?)`);
+  const edited = existing.test(text) ? text.replace(existing, (_match, prefix) => `${prefix}${json2}`) : insertAfterOpeningBrace(text, `"${key}": ${json2}`);
+  if (readWranglerSettings(edited)[key] !== value) {
+    throw new SyntaxError(`could not set ${key} in wrangler config`);
+  }
+  return edited;
+}
+function insertAfterOpeningBrace(text, entry) {
+  const brace = text.indexOf("{");
+  const hasOtherKeys = Object.keys(readWranglerSettings(text)).length > 0;
+  return `${text.slice(0, brace + 1)}
+  ${entry}${hasOtherKeys ? "," : "\n"}${text.slice(brace + 1)}`;
+}
+
+// src/setup/siteFileChecks.ts
+var LOCKFILE_NAME = "package-lock.json";
+var INSTALLED_MARKER = path16.join("node_modules", ".package-lock.json");
+async function runSiteFileChecks(siteFolder) {
+  const dependencies = checkSiteDependencies(siteFolder);
+  const previewUrls = await checkPreviewUrls(siteFolder);
+  return checkGroup(dependencies === void 0 ? [previewUrls] : [dependencies, previewUrls]);
+}
+function checkSiteDependencies(siteFolder) {
+  if (!existsSync4(path16.join(siteFolder, "package.json"))) {
+    return void 0;
+  }
+  const lockfile = path16.join(siteFolder, LOCKFILE_NAME);
+  const marker = path16.join(siteFolder, INSTALLED_MARKER);
+  if (!existsSync4(lockfile)) {
+    return dependenciesFailure("broken", "The list of exact package versions (package-lock.json) is missing, so the website can't be built the same way every time.");
+  }
+  if (!existsSync4(marker)) {
+    return dependenciesFailure("missing", "The tools that build the website aren't installed in its folder yet.");
+  }
+  if (statSync(lockfile).mtimeMs > statSync(marker).mtimeMs) {
+    return dependenciesFailure("broken", "The package list changed since the tools were installed, so they need updating.");
+  }
+  return passedCheck("site.dependencies", "The tools that build the website are installed.");
+}
+function dependenciesFailure(status, explanation) {
+  return failedCheck("site.dependencies", status, {
+    explanation,
+    fix: "Run setup_wizard step install-dependencies: it runs npm ci in the website folder (about a minute, needs the internet).",
+    humanMustAct: false,
+    wizardStep: "install-dependencies"
+  });
+}
+async function checkPreviewUrls(siteFolder) {
+  const configName = findWranglerConfigName(siteFolder);
+  if (configName === void 0) {
+    return previewUrlsFailure("missing", "The website's Cloudflare settings file (wrangler.jsonc) is missing.");
+  }
+  const settings = await readSettingsOrUndefined(path16.join(siteFolder, configName));
+  if (settings === void 0) {
+    return failedCheck("site.preview-urls", "broken", {
+      explanation: `The website's Cloudflare settings file (${configName}) is damaged.`,
+      fix: `Restore ${configName} from the site's history, or correct the file so it is valid JSON with comments.`,
+      humanMustAct: false
+    });
+  }
+  if (settings.preview_urls !== true) {
+    return previewUrlsFailure("broken", `Draft links are turned off in ${configName}, so a draft would have no link to look at.`);
+  }
+  return passedCheck("site.preview-urls", `Every uploaded draft gets its own link (${configName}).`);
+}
+function previewUrlsFailure(status, explanation) {
+  return failedCheck("site.preview-urls", status, {
+    explanation,
+    fix: "Run setup_wizard step enable-preview-urls: it turns on draft links in the Cloudflare settings file.",
+    humanMustAct: false,
+    wizardStep: "enable-preview-urls"
+  });
+}
+function findWranglerConfigName(siteFolder) {
+  return WRANGLER_CONFIG_FILE_NAMES.find((name) => existsSync4(path16.join(siteFolder, name)));
+}
+async function readSettingsOrUndefined(configPath) {
+  try {
+    return readWranglerSettings(await readFile7(configPath, "utf8"));
+  } catch (error62) {
+    if (error62 instanceof SyntaxError) {
+      return void 0;
+    }
+    throw error62;
+  }
+}
+
 // src/setup/gitIdentity.ts
 var EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 var CONFIG_KEY_NOT_SET_EXIT_CODE = 1;
@@ -38055,7 +38422,7 @@ async function checkGitIdentity(siteFolder, gitExecutable) {
 }
 
 // src/setup/setupTarget.ts
-import { existsSync as existsSync3 } from "node:fs";
+import { existsSync as existsSync5 } from "node:fs";
 async function resolveSetupTarget(request, locations) {
   if (request.folder !== void 0) {
     return resolveFromFolder(request.folder, locations);
@@ -38083,7 +38450,7 @@ async function resolveFromFolder(folder, locations) {
 }
 async function siteFromRegistration(registered) {
   const base = { siteId: registered.siteId, displayName: registered.displayName, folder: registered.folder };
-  const folderIsManagedSite = existsSync3(registered.folder) && hasSiteManifest(registered.folder);
+  const folderIsManagedSite = existsSync5(registered.folder) && hasSiteManifest(registered.folder);
   if (!folderIsManagedSite) {
     return { ...base, folderIsManagedSite };
   }
@@ -38124,7 +38491,8 @@ async function requireSetupSite(request, locations) {
 
 // src/setup/toolChecks.ts
 import os4 from "node:os";
-var MINIMUM_NODE_MAJOR = 22;
+var MINIMUM_NODE_VERSION = { major: 22, minor: 23, patch: 4 };
+var MINIMUM_NODE_TEXT = `${String(MINIMUM_NODE_VERSION.major)}.${String(MINIMUM_NODE_VERSION.minor)}.${String(MINIMUM_NODE_VERSION.patch)}`;
 var MINIMUM_GIT_VERSION = { major: 2, minor: 31 };
 var NODE_INSTALL_FIX = {
   macos: "In Terminal run `brew install node`, or download the macOS Installer (.pkg) from https://nodejs.org/en/download. Then quit Claude completely and open it again.",
@@ -38135,17 +38503,24 @@ var GIT_INSTALL_FIX = {
   windows: "In PowerShell run `winget install --id Git.Git -e --source winget` (or use the installer from https://git-scm.com/install/windows). Then quit Claude completely and open it again."
 };
 function checkNodeVersion(nodeVersion, osFamily) {
-  const major2 = Number.parseInt(nodeVersion, 10);
-  if (major2 >= MINIMUM_NODE_MAJOR) {
+  if (isNodeRecentEnough(nodeVersion)) {
     return passedCheck("node", `Node.js ${nodeVersion} is installed.`);
   }
   return failedCheck("node", "broken", {
-    explanation: `Node.js ${nodeVersion} is too old; the website tools need version ${String(MINIMUM_NODE_MAJOR)} or newer.`,
+    explanation: `Node.js ${nodeVersion} is too old; the website tools need version ${MINIMUM_NODE_TEXT} or newer.`,
     fix: NODE_INSTALL_FIX[osFamily],
     humanMustAct: true,
     guide: nodeGuideFor(osFamily),
     wizardStep: "detect-tools"
   });
+}
+function isNodeRecentEnough(nodeVersion) {
+  const [major2 = 0, minor = 0, patch = 0] = nodeVersion.replace(/^v/, "").split(/[.-]/).map((part) => Number.parseInt(part, 10) || 0);
+  const minimum = MINIMUM_NODE_VERSION;
+  if (major2 !== minimum.major) {
+    return major2 > minimum.major;
+  }
+  return minor !== minimum.minor ? minor > minimum.minor : patch >= minimum.patch;
 }
 async function checkGitInstalled(gitExecutable, osFamily) {
   const version2 = await readGitVersion(gitExecutable);
@@ -38215,8 +38590,11 @@ function envChecks(env, site) {
 }
 async function folderChecks(site, gitExecutable, gitReady) {
   if (!site.folderIsManagedSite) {
-    return checkGroup([], skipChecks(["site.git", "git.identity"], "site"));
+    return checkGroup([], skipChecks(["site.git", "git.identity", "site.dependencies", "site.preview-urls"], "site"));
   }
+  return mergeCheckGroups([await historyChecks(site, gitExecutable, gitReady), await runSiteFileChecks(site.folder)]);
+}
+async function historyChecks(site, gitExecutable, gitReady) {
   const repositoryItem = checkSiteGitRepository(site.folder);
   if (!gitReady || repositoryItem.status !== "ok") {
     return checkGroup([repositoryItem], skipChecks(["git.identity"], gitReady ? "site.git" : "git"));
@@ -38242,23 +38620,46 @@ function assembleSetupReport(osFamily, target, group) {
   return { ...withNext, site: { siteId, displayName, folder } };
 }
 
-// src/setup/setupGuides.ts
-import { readFile as readFile5 } from "node:fs/promises";
-import path12 from "node:path";
-var GUIDES_FOLDER = path12.join("skills", "website-setup", "guides");
-function setupGuidePath(pluginRoot, id) {
-  return path12.join(pluginRoot, GUIDES_FOLDER, `${id}.md`);
-}
-async function readSetupGuide(pluginRoot, id) {
-  if (!isSetupGuideId(id)) {
-    throw new UnknownSetupGuideError(id);
-  }
-  const guidePath = setupGuidePath(pluginRoot, id);
+// src/setup/envFileCreation.ts
+import { mkdir as mkdir3, readFile as readFile8, writeFile as writeFile4 } from "node:fs/promises";
+import path17 from "node:path";
+var ENV_TEMPLATE_FILE_NAME = ".env.example";
+var OWNER_ONLY_FILE = 384;
+var OWNER_ONLY_FOLDER = 448;
+async function createSiteEnvFile(request) {
+  const text = fillEnvTemplate(await readEnvTemplate(request.templatePath), request.prefill);
   try {
-    return { id, text: await readFile5(guidePath, "utf8") };
+    await mkdir3(path17.dirname(request.envPath), { recursive: true, mode: OWNER_ONLY_FOLDER });
+    await writeFile4(request.envPath, text, { encoding: "utf8", flag: "wx", mode: OWNER_ONLY_FILE });
+    return true;
   } catch (error62) {
-    throw new SetupGuideMissingError(guidePath, error62);
+    if (hasErrorCode(error62, "EEXIST")) {
+      return false;
+    }
+    throw new EnvFileWriteError(request.envPath, error62);
   }
+}
+async function readEnvTemplate(templatePath) {
+  try {
+    return await readFile8(templatePath, "utf8");
+  } catch (error62) {
+    throw new EnvTemplateMissingError(templatePath, error62);
+  }
+}
+function fillEnvTemplate(template, prefill) {
+  return Object.entries(prefill).reduce((text, [key, value]) => {
+    if (SECRET_ENV_KEYS.includes(key)) {
+      throw new RangeError(`Refusing to prefill the secret key ${key}`);
+    }
+    const line = new RegExp(`^${key}=.*$`, "m");
+    return text.replace(line, () => `${key}=${quoteEnvValue(value)}`);
+  }, template);
+}
+function quoteEnvValue(value) {
+  if (/[\r\n]/.test(value)) {
+    throw new RangeError("A .env value must be one line");
+  }
+  return `"${value}"`;
 }
 
 // src/setup/secretGuard.ts
@@ -38281,57 +38682,13 @@ function assertNoSecretInInput(fields) {
 }
 
 // src/setup/wizardEnvSteps.ts
-import { existsSync as existsSync4 } from "node:fs";
-import path14 from "node:path";
-
-// src/setup/envFileCreation.ts
-import { mkdir as mkdir2, readFile as readFile6, writeFile as writeFile3 } from "node:fs/promises";
-import path13 from "node:path";
-var ENV_TEMPLATE_FILE_NAME = ".env.example";
-var OWNER_ONLY_FILE = 384;
-var OWNER_ONLY_FOLDER = 448;
-async function createSiteEnvFile(request) {
-  const text = fillEnvTemplate(await readEnvTemplate(request.templatePath), request.prefill);
-  try {
-    await mkdir2(path13.dirname(request.envPath), { recursive: true, mode: OWNER_ONLY_FOLDER });
-    await writeFile3(request.envPath, text, { encoding: "utf8", flag: "wx", mode: OWNER_ONLY_FILE });
-    return true;
-  } catch (error62) {
-    if (hasErrorCode(error62, "EEXIST")) {
-      return false;
-    }
-    throw new EnvFileWriteError(request.envPath, error62);
-  }
-}
-async function readEnvTemplate(templatePath) {
-  try {
-    return await readFile6(templatePath, "utf8");
-  } catch (error62) {
-    throw new EnvTemplateMissingError(templatePath, error62);
-  }
-}
-function fillEnvTemplate(template, prefill) {
-  return Object.entries(prefill).reduce((text, [key, value]) => {
-    if (SECRET_ENV_KEYS.includes(key)) {
-      throw new RangeError(`Refusing to prefill the secret key ${key}`);
-    }
-    const line = new RegExp(`^${key}=.*$`, "m");
-    return text.replace(line, () => `${key}=${quoteEnvValue(value)}`);
-  }, template);
-}
-function quoteEnvValue(value) {
-  if (/[\r\n]/.test(value)) {
-    throw new RangeError("A .env value must be one line");
-  }
-  return `"${value}"`;
-}
-
-// src/setup/wizardEnvSteps.ts
+import { existsSync as existsSync6 } from "node:fs";
+import path18 from "node:path";
 var SAVE_SHORTCUT = { darwin: "Command+S", win32: "Ctrl+S" };
 async function createEnvStep(request, dependencies) {
   const site = await requireSetupSite(request, dependencies.locations);
   const envPath = siteEnvFilePath(dependencies.locations, site.siteId);
-  const templatePath = path14.join(dependencies.pluginRoot, ENV_TEMPLATE_FILE_NAME);
+  const templatePath = path18.join(dependencies.pluginRoot, ENV_TEMPLATE_FILE_NAME);
   const created = await createSiteEnvFile({ envPath, templatePath, prefill: envPrefillFor(site) });
   await dependencies.launchProcess(editorCommandFor(dependencies.platform, envPath));
   const opened = openedMessage(dependencies.platform);
@@ -38341,7 +38698,7 @@ async function createEnvStep(request, dependencies) {
 async function openEnvStep(request, dependencies) {
   const site = await requireSetupSite(request, dependencies.locations);
   const envPath = siteEnvFilePath(dependencies.locations, site.siteId);
-  if (!existsSync4(envPath)) {
+  if (!existsSync6(envPath)) {
     return createEnvStep(request, dependencies);
   }
   await dependencies.launchProcess(editorCommandFor(dependencies.platform, envPath));
@@ -38360,6 +38717,1235 @@ function envPrefillFor(site) {
     prefill.DEPLOY_MODE = site.deployMode;
   }
   return prefill;
+}
+
+// src/create/createSiteRequest.ts
+function freeTextFieldsOf(request) {
+  const { siteName, siteId, tagline, purpose, audience, tone, mood, colors, likedSites, contentNotes, contactEmail, hostingNotes, gitName, gitEmail } = request;
+  return { siteName, siteId, tagline, purpose, audience, tone, mood, colors, likedSites, contentNotes, contactEmail, hostingNotes, gitName, gitEmail };
+}
+
+// src/create/unfinishedSite.ts
+import { readdir as readdir2, rm as rm2 } from "node:fs/promises";
+import path19 from "node:path";
+
+// src/create/errors.ts
+var SiteAlreadyManagedError = class extends SiteError {
+  code = "SITE_ALREADY_MANAGED";
+  constructor(folder) {
+    super(
+      "This folder already holds a website I look after, so I left it untouched. Ask me to change that website instead, or pick an empty folder for a new one.",
+      `site.manifest.json already exists in ${folder}`
+    );
+  }
+};
+var FolderNotEmptyError = class extends SiteError {
+  code = "FOLDER_NOT_EMPTY";
+  constructor(folder, entryCount) {
+    super(
+      `This folder already has ${String(entryCount)} other files or folders. To keep things tidy a new website goes into an empty folder. Pick or make an empty one, or confirm that the website should be added next to the existing files (nothing is overwritten).`,
+      `${folder} has ${String(entryCount)} visible entries and adopt was not set`
+    );
+  }
+};
+var TemplateConflictError = class extends SiteError {
+  code = "TEMPLATE_CONFLICT";
+  constructor(folder, conflicts) {
+    const shown = conflicts.slice(0, 5).join(", ");
+    super(
+      `Some files the new website needs already exist in this folder (${shown}${conflicts.length > 5 ? ", \u2026" : ""}), and I never overwrite files. Please use an empty folder.`,
+      `${String(conflicts.length)} template files already exist in ${folder}: ${conflicts.join(", ")}`
+    );
+  }
+};
+var StarterTemplateMissingError = class extends SiteError {
+  code = "STARTER_TEMPLATE_MISSING";
+  constructor(templatePath, cause) {
+    super(
+      "The website starter that comes with the plugin is missing, so it may not be fully installed. Reinstalling or updating the plugin should fix this.",
+      `Cannot read the starter template at ${templatePath}`,
+      { cause }
+    );
+  }
+};
+var ParentFolderNotFoundError = class extends SiteError {
+  code = "PARENT_FOLDER_NOT_FOUND";
+  constructor(folder) {
+    super(
+      `I can't create ${folder} because the folder it should go in doesn't exist. Please pick an existing place for the new website's folder.`,
+      `Parent of ${folder} does not exist`
+    );
+  }
+};
+var SiteIdTakenError = class extends SiteError {
+  code = "SITE_ID_TAKEN";
+  constructor(siteId, otherFolder) {
+    super(
+      `There is already a website called "${siteId}" on this computer (in ${otherFolder}). Please choose a slightly different name for the new one.`,
+      `Site id ${siteId} is registered for ${otherFolder}`
+    );
+  }
+};
+var GitIdentityNeededError = class extends SiteError {
+  code = "GIT_IDENTITY_NEEDED";
+  constructor() {
+    super(
+      'Before I create the website: which name and email should be saved with each change? The email is visible on GitHub; a GitHub "noreply" address keeps the real one private. Then I will try again with gitName and gitEmail.',
+      "No git identity: none in the request, no global git config, no contact email"
+    );
+  }
+};
+var SiteFilesWriteError = class extends SiteError {
+  code = "SITE_FILES_WRITE_FAILED";
+  constructor(folder, cause) {
+    super(
+      "I couldn't write the new website's files, so I removed what I had started. Please check the disk isn't full and that the folder isn't read-only, then try again.",
+      `Writing the site into ${folder} failed`,
+      { cause }
+    );
+  }
+};
+
+// src/create/unfinishedSite.ts
+async function writeSiteOrUndo(prepared, write) {
+  try {
+    return await write();
+  } catch (error62) {
+    await removeUnfinishedSite(prepared);
+    throw isFileSystemError(error62) ? new SiteFilesWriteError(prepared.folder, error62) : error62;
+  }
+}
+async function removeUnfinishedSite(prepared) {
+  if (prepared.createdFolder) {
+    await rm2(prepared.folder, { recursive: true, force: true });
+    return;
+  }
+  const before = new Set(prepared.existingEntries);
+  const now = await readdir2(prepared.folder);
+  const added = now.filter((name) => !before.has(name) && !PRESERVED_ENTRIES.has(name));
+  await Promise.all(added.map((name) => rm2(path19.join(prepared.folder, name), { recursive: true, force: true })));
+}
+var PRESERVED_ENTRIES = /* @__PURE__ */ new Set([".DS_Store", ".localized", "Thumbs.db", "desktop.ini"]);
+function isFileSystemError(error62) {
+  return !(error62 instanceof SiteError) && error62 instanceof Error && typeof error62.code === "string";
+}
+
+// src/create/gitIdentityChoice.ts
+async function chooseFirstCommitIdentity(request, homeDir, gitExecutable) {
+  if (request.gitName !== void 0 && request.gitEmail !== void 0) {
+    const identity = { name: request.gitName.trim(), email: request.gitEmail.trim() };
+    assertValidGitIdentity(identity);
+    return { source: "request", identity };
+  }
+  const known = await readGitIdentity(homeDir, gitExecutable);
+  if (known.name !== void 0 && known.email !== void 0) {
+    return { source: "global" };
+  }
+  if (request.contactEmail !== void 0) {
+    const identity = { name: request.siteName.trim(), email: request.contactEmail.trim() };
+    assertValidGitIdentity(identity);
+    return { source: "contact-email", identity };
+  }
+  throw new GitIdentityNeededError();
+}
+
+// src/site/sitePlan.ts
+import path20 from "node:path";
+
+// src/site/presets.ts
+var SITE_PRESETS = ["author", "small-business", "portfolio", "event", "blank"];
+var PRESET_DEFINITIONS = {
+  "author": {
+    label: "Author",
+    menu: [
+      { title: "Home", kind: "home" },
+      { title: "Books", children: [{ title: "My First Book", kind: "book" }] },
+      { title: "About", kind: "about" },
+      { title: "Events", kind: "events" },
+      { title: "Contact", kind: "contact" }
+    ],
+    hiddenPages: [{ title: "Book", kind: "book" }]
+  },
+  "small-business": {
+    label: "Small business",
+    menu: [{ title: "Home", kind: "home" }, { title: "Services", kind: "services" }, { title: "About", kind: "about" }, { title: "Gallery", kind: "gallery" }, { title: "Contact", kind: "contact" }],
+    hiddenPages: []
+  },
+  "portfolio": {
+    label: "Portfolio",
+    menu: [{ title: "Home", kind: "home" }, { title: "Work", kind: "work" }, { title: "About", kind: "about" }, { title: "Contact", kind: "contact" }],
+    hiddenPages: []
+  },
+  "event": {
+    label: "Event",
+    menu: [{ title: "Home", kind: "home" }, { title: "Schedule", kind: "events" }, { title: "Venue", kind: "venue" }, { title: "Register", kind: "register" }, { title: "FAQ", kind: "faq" }],
+    hiddenPages: []
+  },
+  "blank": { label: "Blank", menu: [{ title: "Home", kind: "home" }], hiddenPages: [] }
+};
+var KIND_KEYWORDS = [
+  [/^(home|start|welcome)$/i, "home"],
+  [/\b(about|bio|biography|story|who we are)\b/i, "about"],
+  [/\b(contact|get in touch|reach us)\b/i, "contact"],
+  [/\b(services|offer|offers|pricing|prices|classes)\b/i, "services"],
+  [/\b(gallery|photos|pictures)\b/i, "gallery"],
+  [/\b(events|schedule|dates|calendar|appearances|workshops|readings)\b/i, "events"],
+  [/\b(work|projects|portfolio)\b/i, "work"],
+  [/\b(venue|location|directions|find us)\b/i, "venue"],
+  [/\b(register|registration|tickets|sign up)\b/i, "register"],
+  [/\b(faq|questions)\b/i, "faq"],
+  [/^books$/i, "books"],
+  [/\bbook\b/i, "book"]
+];
+function guessPageKind(title) {
+  return KIND_KEYWORDS.find(([pattern]) => pattern.test(title.trim()))?.[1] ?? "generic";
+}
+
+// src/site/slugs.ts
+var MAX_SLUG_LENGTH = 60;
+function slugFromTitle(title) {
+  const slug = title.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, MAX_SLUG_LENGTH).replace(/-+$/, "");
+  return slug === "" ? "page" : slug;
+}
+function uniqueSlug(slug, taken) {
+  let candidate = slug;
+  for (let suffix = 2; taken.has(candidate); suffix += 1) {
+    candidate = `${slug}-${String(suffix)}`;
+  }
+  return candidate;
+}
+
+// src/site/sitePlan.ts
+function planSiteStructure(request) {
+  const preset = PRESET_DEFINITIONS[request.preset];
+  const menu = withHomePage(request.menu ?? preset.menu);
+  const hidden = request.hiddenPages?.map((title) => ({ title })) ?? preset.hiddenPages;
+  assertMenuDepth(menu);
+  const builder = new SitePlanBuilder();
+  const items = menu.map((item) => builder.addMenuItem(item));
+  hidden.forEach((item) => builder.addPage(item, "", false));
+  const navigation = { items };
+  const problems = menuProblems(navigation);
+  if (problems.length > 0) {
+    throw new MenuInvalidError(problems);
+  }
+  return { navigation, pages: builder.pages };
+}
+function withHomePage(menu) {
+  const hasHome = menu.some((item) => item.children === void 0 && item.url === void 0 && kindOf(item) === "home");
+  return hasHome ? [...menu] : [{ title: "Home", kind: "home" }, ...menu];
+}
+function assertMenuDepth(menu) {
+  const tooDeep = menu.flatMap((item) => item.children ?? []).filter((child) => (child.children?.length ?? 0) > 0);
+  if (tooDeep.length > 0) {
+    throw new MenuInvalidError(tooDeep.map((item) => `"${item.title}" is nested too deep: menus have at most 2 levels`));
+  }
+}
+function kindOf(item) {
+  return item.kind ?? guessPageKind(item.title);
+}
+var SitePlanBuilder = class {
+  pages = [];
+  #topLevelSlugs = /* @__PURE__ */ new Set();
+  #hasHome = false;
+  addMenuItem(item) {
+    if (item.url !== void 0) {
+      return { title: item.title, type: "external", url: item.url };
+    }
+    if (item.children !== void 0 && item.children.length > 0) {
+      return this.#addSection(item, item.children);
+    }
+    return { title: item.title, type: "page", path: this.addPage(item, "", true) };
+  }
+  /** Creates the page and returns its path; the first home page becomes "/". */
+  addPage(item, parentPath, inMenu) {
+    const kind = kindOf(item);
+    const isHome = kind === "home" && parentPath === "" && !this.#hasHome;
+    this.#hasHome ||= isHome;
+    const path30 = isHome ? "/" : `${parentPath}/${this.#claimSlug(item.title, parentPath)}`;
+    this.pages.push({ path: path30, title: item.title, kind: isHome || kind !== "home" ? kind : "generic", inMenu });
+    return path30;
+  }
+  #addSection(item, children) {
+    const sectionPath = `/${this.#claimSlug(item.title, "")}`;
+    const childItems = children.map((child) => child.url === void 0 ? { title: child.title, type: "page", path: this.addPage(child, sectionPath, true) } : { title: child.title, type: "external", url: child.url });
+    return { title: item.title, type: "section", children: childItems };
+  }
+  #sectionSlugs = /* @__PURE__ */ new Map();
+  #claimSlug(title, parentPath) {
+    const taken = parentPath === "" ? this.#topLevelSlugs : this.#slugsUnder(parentPath);
+    const slug = uniqueSlug(slugFromTitle(title), taken);
+    taken.add(slug);
+    return slug;
+  }
+  #slugsUnder(parentPath) {
+    const existing = this.#sectionSlugs.get(parentPath) ?? /* @__PURE__ */ new Set();
+    this.#sectionSlugs.set(parentPath, existing);
+    return existing;
+  }
+};
+function pageFileRelativePath(pagePath, flavor = path20) {
+  const segments = pagePath === "/" ? ["index"] : pagePath.split("/").filter((segment) => segment !== "");
+  const fileName = `${segments.pop() ?? "index"}.md`;
+  return flavor.join("src", "content", "pages", ...segments, fileName);
+}
+
+// src/create/siteDesign.ts
+var DEFAULT_THEME_COUNT = 3;
+var STARTER_TEMPLATE_VERSION = "1.0.0";
+function designSite(request, library, today) {
+  const siteId = request.siteId ?? slugFromTitle(request.siteName);
+  assertValidSiteId(siteId);
+  const themes = selectThemes(request, library);
+  const activeTheme = pickActiveTheme(request.activeTheme, themes, library);
+  const plan = planSiteStructure({ preset: request.preset, menu: request.menu, hiddenPages: request.hiddenPages });
+  const manifest = {
+    siteId,
+    displayName: request.siteName.trim(),
+    templateVersion: STARTER_TEMPLATE_VERSION,
+    createdAt: today,
+    deployMode: request.deployMode ?? "direct",
+    activeTheme: activeTheme.id
+  };
+  return { manifest, plan, themes, activeTheme };
+}
+function selectThemes(request, library) {
+  if (request.themes === void 0 || request.themes.length === 0) {
+    const count = Math.min(Math.max(request.themeCount ?? DEFAULT_THEME_COUNT, 1), library.length);
+    return library.slice(0, count);
+  }
+  const unknown2 = request.themes.filter((id) => !library.some((theme) => theme.id === id));
+  if (unknown2.length > 0) {
+    throw new UnknownThemeError(unknown2, library.map((theme) => theme.id));
+  }
+  return [...new Set(request.themes)].flatMap((id) => library.filter((theme) => theme.id === id));
+}
+function pickActiveTheme(activeThemeId, selected, library) {
+  const [first] = selected;
+  if (activeThemeId === void 0 && first !== void 0) {
+    return first;
+  }
+  const active = selected.find((theme) => theme.id === activeThemeId);
+  if (active === void 0) {
+    throw new UnknownThemeError([activeThemeId ?? ""], selected.length > 0 ? selected.map((theme) => theme.id) : library.map((theme) => theme.id));
+  }
+  return active;
+}
+async function assertSiteIdFree(locations, siteId, folder) {
+  const { sites } = await readSiteRegistry(locations);
+  const other = sites.find((site) => site.siteId === siteId && !isSamePath(site.folder, folder));
+  if (other !== void 0 && hasSiteManifest(other.folder)) {
+    throw new SiteIdTakenError(siteId, other.folder);
+  }
+}
+
+// src/create/siteFolder.ts
+import { mkdir as mkdir4, readdir as readdir4, stat as stat3 } from "node:fs/promises";
+import path22 from "node:path";
+
+// src/config/websiteMarkers.ts
+import { readdir as readdir3 } from "node:fs/promises";
+import path21 from "node:path";
+var GENERATOR_MARKER_FILES = [
+  { generator: "astro", fileNames: ["astro.config.mjs", "astro.config.js", "astro.config.ts", "astro.config.mts", "astro.config.cjs"] },
+  { generator: "eleventy", fileNames: ["eleventy.config.js", "eleventy.config.mjs", "eleventy.config.cjs", ".eleventy.js"] },
+  { generator: "hugo", fileNames: ["hugo.toml", "hugo.yaml", "hugo.json"] },
+  { generator: "jekyll", fileNames: ["_config.yml", "_config.yaml"] },
+  { generator: "next", fileNames: ["next.config.js", "next.config.mjs", "next.config.ts"] },
+  { generator: "gatsby", fileNames: ["gatsby-config.js", "gatsby-config.ts"] }
+];
+var SYSTEM_ENTRY_NAMES = /* @__PURE__ */ new Set([".git", ".DS_Store", ".localized", "Thumbs.db", "desktop.ini"]);
+var SKIPPED_FOLDER_NAMES = /* @__PURE__ */ new Set(["node_modules", ".git"]);
+var HTML_EXTENSIONS = /* @__PURE__ */ new Set([".html", ".htm"]);
+var HTML_SEARCH_DEPTH = 3;
+var HTML_COUNT_LIMIT = 1e3;
+async function inspectFolderContents(folder) {
+  const entries = await readdir3(folder, { withFileTypes: true });
+  const fileNames = new Set(entries.filter((entry) => entry.isFile()).map((entry) => entry.name));
+  const htmlPageCount = await countHtmlPages(folder, entries, HTML_SEARCH_DEPTH);
+  const marker = GENERATOR_MARKER_FILES.find(({ fileNames: markers }) => markers.some((name) => fileNames.has(name)));
+  return {
+    visibleEntryNames: visibleNames(entries),
+    generator: marker?.generator ?? (htmlPageCount > 0 ? "html" : void 0),
+    htmlPageCount
+  };
+}
+async function listVisibleEntryNames(folder) {
+  return visibleNames(await readdir3(folder, { withFileTypes: true }));
+}
+function visibleNames(entries) {
+  return entries.map((entry) => entry.name).filter((name) => !SYSTEM_ENTRY_NAMES.has(name));
+}
+async function countHtmlPages(folder, entries, depthLeft) {
+  let count = entries.filter((entry) => entry.isFile() && HTML_EXTENSIONS.has(path21.extname(entry.name).toLowerCase())).length;
+  const subfolders = entries.filter((entry) => entry.isDirectory() && !SKIPPED_FOLDER_NAMES.has(entry.name));
+  for (const subfolder of depthLeft > 1 ? subfolders : []) {
+    if (count >= HTML_COUNT_LIMIT) {
+      break;
+    }
+    const subfolderPath = path21.join(folder, subfolder.name);
+    count += await countHtmlPages(subfolderPath, await readSubfolderEntries(subfolderPath), depthLeft - 1);
+  }
+  return Math.min(count, HTML_COUNT_LIMIT);
+}
+async function readSubfolderEntries(subfolderPath) {
+  try {
+    return await readdir3(subfolderPath, { withFileTypes: true });
+  } catch (error62) {
+    if (hasErrorCode(error62, "EACCES") || hasErrorCode(error62, "EPERM")) {
+      return [];
+    }
+    throw error62;
+  }
+}
+
+// src/create/siteFolder.ts
+async function prepareSiteFolder(folder, homeDir, adopt) {
+  if (!path22.isAbsolute(folder)) {
+    throw new RelativeFolderError(folder);
+  }
+  const resolved = path22.resolve(folder);
+  const unsafeReason = findUnsafeFolderReason(resolved, homeDir);
+  if (unsafeReason) {
+    throw new UnsafeSiteFolderError(resolved, unsafeReason);
+  }
+  const createdFolder = await createFolderIfMissing(resolved);
+  if (hasSiteManifest(resolved)) {
+    throw new SiteAlreadyManagedError(resolved);
+  }
+  const visibleEntries = await listVisibleEntryNames(resolved);
+  if (visibleEntries.length > 0 && !adopt) {
+    throw new FolderNotEmptyError(resolved, visibleEntries.length);
+  }
+  return { folder: resolved, createdFolder, existingEntries: await readdir4(resolved) };
+}
+async function createFolderIfMissing(folder) {
+  const existing = await statOrUndefined(folder);
+  if (existing !== void 0) {
+    if (!existing.isDirectory()) {
+      throw new NotAFolderError(folder);
+    }
+    return false;
+  }
+  if ((await statOrUndefined(path22.dirname(folder)))?.isDirectory() !== true) {
+    throw new ParentFolderNotFoundError(folder);
+  }
+  await mkdir4(folder);
+  return true;
+}
+async function statOrUndefined(target) {
+  try {
+    return await stat3(target);
+  } catch (error62) {
+    if (hasErrorCode(error62, "ENOENT") || hasErrorCode(error62, "ENOTDIR")) {
+      return void 0;
+    }
+    throw error62;
+  }
+}
+
+// src/create/siteFiles.ts
+import { mkdir as mkdir5, readFile as readFile9, writeFile as writeFile5 } from "node:fs/promises";
+import path23 from "node:path";
+
+// src/site/frontmatter.ts
+function renderMarkdownPage(data, body) {
+  return `---
+${yamlMapping(data, "").join("\n")}
+---
+
+${body.trim()}
+`;
+}
+function yamlMapping(mapping, indent) {
+  return Object.entries(mapping).filter((entry) => entry[1] !== void 0).flatMap(([key, value]) => yamlEntry(`${indent}${key}:`, value, indent));
+}
+function yamlEntry(prefix, value, indent) {
+  if (Array.isArray(value)) {
+    return value.length === 0 ? [`${prefix} []`] : [prefix, ...value.flatMap((element) => yamlListItem(element, `${indent}  `))];
+  }
+  if (typeof value === "object") {
+    return [prefix, ...yamlMapping(value, `${indent}  `)];
+  }
+  return [`${prefix} ${yamlScalar(value)}`];
+}
+function yamlListItem(element, indent) {
+  if (Array.isArray(element) || typeof element !== "object") {
+    return yamlEntry(`${indent}-`, element, indent);
+  }
+  const [first, ...rest] = yamlMapping(element, `${indent}  `);
+  return first === void 0 ? [`${indent}- {}`] : [`${indent}- ${first.trimStart()}`, ...rest];
+}
+function yamlScalar(value) {
+  return typeof value === "string" ? JSON.stringify(value) : String(value);
+}
+
+// src/site/placeholderPages.ts
+var NOTE = "_This is starter text: tell Claude what to say here and it will rewrite this page._";
+var IMAGE = (n) => `/images/placeholder-${String(n)}.svg`;
+function renderPlaceholderPage(page, context2) {
+  const content = PAGE_CONTENT[page.kind](page, context2);
+  const description = page.kind === "home" ? context2.purpose : `${page.title} at ${context2.siteName}`;
+  const frontmatter = { title: page.title, description: oneLine(description), placeholder: true, ...content.frontmatter };
+  return renderMarkdownPage(frontmatter, `${content.body}
+
+${NOTE}`);
+}
+function oneLine(text) {
+  return text.replace(/\s+/g, " ").trim();
+}
+var PAGE_CONTENT = {
+  home: homeContent,
+  about: (_page, { siteName, audience }) => ({
+    frontmatter: { blocks: [{ type: "image", src: IMAGE(2), alt: "Placeholder picture", align: "wide" }] },
+    body: `## The story behind ${siteName}
+
+A few paragraphs about who is behind ${siteName}, how it started and why it matters to ${audience}.`
+  }),
+  contact: (_page, { siteName }) => ({
+    frontmatter: { blocks: [{ type: "contact", heading: "Get in touch", text: `Questions, invitations or just hello: ${siteName} would love to hear from you.` }] },
+    body: "How and when to get in touch, and how soon visitors can expect an answer."
+  }),
+  services: (_page, { audience }) => ({
+    frontmatter: { blocks: [cards("What we offer", ["First service", "Second service", "Third service"], "A sentence or two about this.")] },
+    body: `An overview of what is offered and who it is for: ${audience}.`
+  }),
+  gallery: () => ({
+    frontmatter: { blocks: [{ type: "gallery", images: [1, 2, 3].map((n) => ({ src: IMAGE(n), alt: `Placeholder picture ${String(n)}` })) }] },
+    body: "A few words about these photos."
+  }),
+  work: () => ({
+    frontmatter: { blocks: [cards("Selected work", ["First project", "Second project", "Third project"], "What it was and what came out of it.", true)] },
+    body: "A short introduction to the work shown here."
+  }),
+  events: (page) => ({
+    frontmatter: { blocks: [{ type: "events", heading: `Upcoming ${page.title.toLowerCase()}`, events: [] }] },
+    body: "Dates, places and how to take part. New dates appear here as soon as they are announced."
+  }),
+  venue: () => ({ frontmatter: {}, body: "## Getting there\n\nThe address, directions, parking and accessibility. Once the address is known, a map can be shown here." }),
+  register: registerContent,
+  faq: (_page, { siteName }) => ({
+    frontmatter: {},
+    body: `### What is ${siteName}?
+
+A short answer.
+
+### Who is it for?
+
+A short answer.
+
+### How do I get in touch?
+
+A short answer.`
+  }),
+  book: (page) => ({
+    frontmatter: { blocks: [{ type: "image", src: IMAGE(3), alt: "Placeholder for the book cover", align: "right" }, { type: "quote", text: "A line from a review or a reader goes here.", author: "Reviewer name" }] },
+    body: `What *${page.title}* is about, who it is for, and where to buy it.`
+  }),
+  books: () => ({ frontmatter: {}, body: "An overview of every book, newest first." }),
+  generic: (page, { siteName }) => ({ frontmatter: {}, body: `What visitors should know about ${page.title.toLowerCase()} at ${siteName}.` })
+};
+function homeContent(_page, context2) {
+  const buttons = context2.firstOtherPage === void 0 ? [] : [{ label: context2.firstOtherPage.title, url: context2.firstOtherPage.path }];
+  return {
+    frontmatter: { hero: { heading: context2.siteName, text: context2.purpose, image: IMAGE(1), imageAlt: "Placeholder picture", buttons } },
+    body: `## Welcome
+
+A warm welcome, and a few sentences about what visitors will find here.
+
+**Who it's for:** ${context2.audience}.`
+  };
+}
+function registerContent(_page, context2) {
+  const blocks = context2.publicEmail === void 0 ? [] : [{ type: "buttons", buttons: [{ label: "Register by email", url: `mailto:${context2.publicEmail}` }] }];
+  return { frontmatter: { blocks }, body: "How to register, what it costs and the deadline." };
+}
+function cards(heading, titles, text, withImages = false) {
+  const items = titles.map((title, index) => ({ title, text, ...withImages ? { image: IMAGE(index + 1), imageAlt: "Placeholder picture" } : {} }));
+  return { type: "cards", heading, columns: 3, cards: items };
+}
+
+// src/create/siteDocuments.ts
+function oneParagraph(text) {
+  return text.replace(/\s+/g, " ").replace(/^#+\s*/, "").trim();
+}
+function renderBrief(facts) {
+  const { request } = facts;
+  const sections = [
+    ["Purpose", request.purpose],
+    ["Audience", request.audience],
+    ["Tone", request.tone],
+    ["Structure", describeStructure(facts)],
+    ["Look", describeLook(facts)],
+    ["Content", request.contentNotes ?? "Placeholder text for now; photos and real text to follow."],
+    ["Contact", describeContact(request)],
+    ["Hosting", `Deploy mode: ${facts.deployMode}.${request.hostingNotes ? ` ${request.hostingNotes}` : ""}`]
+  ];
+  const body = sections.map(([heading, text]) => `## ${heading}
+
+${oneParagraph(text)}`).join("\n\n");
+  return `# ${oneParagraph(request.siteName)}
+
+_Answers from the first conversation about this website (${facts.today}). Keep it up to date: every session reads it._
+
+${body}
+`;
+}
+function describeStructure(facts) {
+  const preset = PRESET_DEFINITIONS[facts.request.preset].label;
+  const menu = facts.navigation.items.map(describeMenuItem2).join(" \xB7 ");
+  const hidden = facts.hiddenPaths.length > 0 ? ` Pages not in the menu: ${facts.hiddenPaths.join(", ")}.` : "";
+  return `Started from the ${preset} preset. Menu: ${menu}.${hidden}`;
+}
+function describeMenuItem2(item) {
+  const children = item.children?.map((child) => child.title).join(", ");
+  return children === void 0 ? item.title : `${item.title} (${children})`;
+}
+function describeLook(facts) {
+  const { mood, colors, likedSites } = facts.request;
+  const notes = [mood && `Mood: ${mood}.`, colors && `Colors: ${colors}.`, likedSites && `Sites they like: ${likedSites}.`].filter(Boolean).join(" ");
+  return `Themes to try: ${facts.themes.map((theme) => theme.name).join(", ")} (starting with ${facts.activeTheme.name}). ${notes}`;
+}
+function describeContact(request) {
+  if (request.contactEmail === void 0) {
+    return "Not decided yet.";
+  }
+  return `Messages go to ${request.contactEmail}; the address is ${request.showEmail === true ? "" : "not "}shown on the site.`;
+}
+function renderDecisions(facts) {
+  const rows = [
+    `Started from the ${PRESET_DEFINITIONS[facts.request.preset].label} preset with ${String(facts.pageCount)} pages`,
+    `Themes to try: ${facts.themes.map((theme) => theme.name).join(", ")}; ${facts.activeTheme.name} is active`,
+    `Deploy mode: ${facts.deployMode}`
+  ];
+  const lines = rows.map((row) => `| ${facts.today} | ${escapeTableCell(row)} |`);
+  return ["# Decisions", "", "Running log of choices about this website, newest last.", "", "| Date | Decision |", "|------|----------|", ...lines].join("\n") + "\n";
+}
+function renderChangelog(facts) {
+  const entry = `- ${facts.today}: Created the website with ${String(facts.pageCount)} pages (${PRESET_DEFINITIONS[facts.request.preset].label} preset, theme ${facts.activeTheme.name})`;
+  return `# Changes
+
+What changed on this website, newest first. Written by cf-website-creator.
+
+${entry}
+`;
+}
+
+// src/create/siteFiles.ts
+var SITE_DATA_RELATIVE_PATH = path23.join("src", "data", "site.json");
+var DECISIONS_RELATIVE_PATH = path23.join("spec", "decisions.md");
+var PACKAGE_FILES = ["package.json", "package-lock.json"];
+var WRANGLER_FILE = "wrangler.jsonc";
+var FILES_ONLY_CREATE_SITE_WRITES = [MANIFEST_FILE_NAME, SITE_BRIEF_RELATIVE_PATH, DECISIONS_RELATIVE_PATH, CHANGELOG_RELATIVE_PATH];
+function renderGeneratedFiles(inputs) {
+  const { manifest, facts, plan } = inputs;
+  const files = /* @__PURE__ */ new Map([
+    [MANIFEST_FILE_NAME, toJsonText(manifest)],
+    [SITE_BRIEF_RELATIVE_PATH, renderBrief(facts)],
+    [DECISIONS_RELATIVE_PATH, renderDecisions(facts)],
+    [CHANGELOG_RELATIVE_PATH, renderChangelog(facts)],
+    [NAVIGATION_RELATIVE_PATH, toJsonText(plan.navigation)],
+    [THEMES_RELATIVE_PATH, toJsonText(themesFileFor(facts.themes, facts.activeTheme.id))],
+    [SITE_DATA_RELATIVE_PATH, toJsonText(siteDataFor(inputs))]
+  ]);
+  const context2 = placeholderContextFor(inputs);
+  for (const page of plan.pages) {
+    files.set(pageFileRelativePath(page.path), renderPlaceholderPage(page, context2));
+  }
+  return files;
+}
+function siteDataFor({ manifest, facts, tagline, publicEmail }) {
+  const description = facts.request.purpose.replace(/\s+/g, " ").trim();
+  return { name: manifest.displayName, tagline, description, language: "en", workerName: manifest.siteId, contact: { email: publicEmail ?? "", showEmail: publicEmail !== void 0 } };
+}
+function placeholderContextFor({ manifest, facts, plan, publicEmail }) {
+  const firstOther = plan.pages.find((page) => page.inMenu && page.path !== "/");
+  const { purpose, audience } = facts.request;
+  return { siteName: manifest.displayName, purpose, audience, publicEmail, ...firstOther ? { firstOtherPage: firstOther } : {} };
+}
+async function writeGeneratedFiles(folder, files) {
+  for (const [relativePath, text] of files) {
+    const target = path23.join(folder, relativePath);
+    await mkdir5(path23.dirname(target), { recursive: true });
+    await writeFile5(target, text, "utf8");
+  }
+}
+async function nameTemplateCopy(folder, siteId) {
+  for (const fileName of PACKAGE_FILES) {
+    const filePath = path23.join(folder, fileName);
+    const data = JSON.parse(await readFile9(filePath, "utf8"));
+    data.name = siteId;
+    const root = data.packages?.[""];
+    if (root !== void 0) {
+      root.name = siteId;
+    }
+    await writeFile5(filePath, toJsonText(data), "utf8");
+  }
+  const wranglerPath = path23.join(folder, WRANGLER_FILE);
+  await writeFile5(wranglerPath, setWranglerValue(await readFile9(wranglerPath, "utf8"), "name", siteId), "utf8");
+}
+function toJsonText(value) {
+  return `${JSON.stringify(value, null, 2)}
+`;
+}
+
+// src/create/templateCopy.ts
+import { constants, existsSync as existsSync7 } from "node:fs";
+import { copyFile, mkdir as mkdir6, readdir as readdir5 } from "node:fs/promises";
+import path24 from "node:path";
+var SKIPPED_TEMPLATE_ENTRIES = /* @__PURE__ */ new Set(["node_modules", "dist", ".astro", ".wrangler", ".DS_Store"]);
+async function listTemplateFiles(templatePath) {
+  try {
+    return await listFilesBelow(templatePath, "");
+  } catch (error62) {
+    throw new StarterTemplateMissingError(templatePath, error62);
+  }
+}
+async function listFilesBelow(root, relativeFolder) {
+  const entries = await readdir5(path24.join(root, relativeFolder), { withFileTypes: true });
+  const kept = entries.filter((entry) => !SKIPPED_TEMPLATE_ENTRIES.has(entry.name));
+  const nested = await Promise.all(kept.map((entry) => {
+    const relativePath = path24.join(relativeFolder, entry.name);
+    return entry.isDirectory() ? listFilesBelow(root, relativePath) : Promise.resolve(entry.isFile() ? [relativePath] : []);
+  }));
+  return nested.flat().sort();
+}
+function assertNoExistingFiles(folder, relativePaths) {
+  const conflicts = relativePaths.filter((relativePath) => existsSync7(path24.join(folder, relativePath)));
+  if (conflicts.length > 0) {
+    throw new TemplateConflictError(folder, conflicts);
+  }
+}
+async function copyTemplateFiles(templatePath, folder, relativePaths) {
+  for (const relativePath of relativePaths) {
+    const target = path24.join(folder, relativePath);
+    await mkdir6(path24.dirname(target), { recursive: true });
+    await copyFile(path24.join(templatePath, relativePath), target, constants.COPYFILE_EXCL);
+  }
+}
+
+// src/create/createSite.ts
+var FIRST_SNAPSHOT_MESSAGE = "Created the website";
+async function createSite(request, dependencies) {
+  assertNoSecretInInput(freeTextFieldsOf(request));
+  const today = dependencies.now().toISOString().slice(0, 10);
+  const design = designSite(request, await readThemeLibrary(dependencies.pluginRoot), today);
+  const identity = await chooseFirstCommitIdentity(request, dependencies.homeDir, dependencies.gitExecutable);
+  await assertSiteIdFree(dependencies.locations, design.manifest.siteId, path25.resolve(request.folder));
+  const prepared = await prepareSiteFolder(request.folder, dependencies.homeDir, request.adopt === true);
+  const snapshot = await writeSiteOrUndo(prepared, () => buildSiteFiles(request, design, prepared, identity, dependencies));
+  await registerSite(dependencies.locations, { siteId: design.manifest.siteId, displayName: design.manifest.displayName, folder: prepared.folder }, dependencies.now());
+  const envFile = await createEnvFileFor(request, design, prepared.folder, dependencies);
+  const setup = await runSetupChecks({ folder: prepared.folder }, dependencies);
+  return describeCreatedSite({ prepared, design, envFile, snapshot, identity, setup });
+}
+async function buildSiteFiles(request, design, prepared, identity, dependencies) {
+  const { folder } = prepared;
+  const templatePath = starterTemplatePath(dependencies.pluginRoot);
+  const templateFiles = await listTemplateFiles(templatePath);
+  assertNoExistingFiles(folder, [...templateFiles, ...FILES_ONLY_CREATE_SITE_WRITES]);
+  await copyTemplateFiles(templatePath, folder, templateFiles);
+  await nameTemplateCopy(folder, design.manifest.siteId);
+  await writeGeneratedFiles(folder, renderGeneratedFiles(siteFileInputs(request, design)));
+  await writeSiteSummary(folder, dependencies.now());
+  await initSiteRepository(folder, { homeDir: dependencies.homeDir, gitExecutable: dependencies.gitExecutable });
+  if (identity.source !== "global") {
+    await setRepoGitIdentity(folder, identity.identity, dependencies.gitExecutable);
+  }
+  return snapshotAllChanges(folder, FIRST_SNAPSHOT_MESSAGE, dependencies.gitExecutable);
+}
+function siteFileInputs(request, design) {
+  const { manifest, plan, themes, activeTheme } = design;
+  const hiddenPaths = plan.pages.filter((page) => !page.inMenu).map((page) => page.path);
+  const facts = { request, navigation: plan.navigation, hiddenPaths, themes, activeTheme, deployMode: manifest.deployMode, pageCount: plan.pages.length, today: manifest.createdAt };
+  const publicEmail = request.showEmail === true ? request.contactEmail : void 0;
+  return { manifest, facts, plan, tagline: request.tagline?.trim() ?? "", ...publicEmail === void 0 ? {} : { publicEmail } };
+}
+async function createEnvFileFor(request, design, folder, dependencies) {
+  const { siteId, displayName, deployMode } = design.manifest;
+  const prefill = envPrefillFor({ siteId, displayName, folder, folderIsManagedSite: true, deployMode });
+  if (request.contactEmail !== void 0) {
+    prefill.CONTACT_EMAIL = request.contactEmail.trim();
+  }
+  const envPath = siteEnvFilePath(dependencies.locations, siteId);
+  const created = await createSiteEnvFile({ envPath, templatePath: path25.join(dependencies.pluginRoot, ENV_TEMPLATE_FILE_NAME), prefill });
+  return { path: envPath, created };
+}
+function describeCreatedSite({ prepared, design, envFile, snapshot, identity, setup }) {
+  return {
+    folder: prepared.folder,
+    manifest: design.manifest,
+    pages: design.plan.pages.map(({ path: pagePath, title, inMenu }) => ({ path: pagePath, title, inMenu })),
+    themes: design.themes.map((theme) => theme.id),
+    envFile,
+    snapshot,
+    gitIdentitySource: identity.source,
+    setup
+  };
+}
+
+// src/interview/siteInterview.ts
+import { readFile as readFile10 } from "node:fs/promises";
+import path26 from "node:path";
+
+// src/interview/interviewQuestions.ts
+var INTERVIEW_GROUPS = ["Basics", "Structure", "Look", "Content", "Contact", "Hosting"];
+var INTERVIEW_QUESTIONS = [
+  { id: "siteName", group: "Basics", question: "What is the name of the site, the person or the business?", required: true, createSiteField: "siteName" },
+  { id: "purpose", group: "Basics", question: "In one sentence, what is the website for?", required: true, createSiteField: "purpose" },
+  { id: "audience", group: "Basics", question: "Who will visit it, and why?", required: true, createSiteField: "audience" },
+  { id: "tone", group: "Basics", question: "What tone should it have?", choices: ["warm", "professional", "playful", "calm", "bold"], required: true, createSiteField: "tone" },
+  { id: "preset", group: "Structure", question: "Which starting point fits best?", hint: "Each comes with a ready-made menu that can be changed.", choices: ["author", "small-business", "portfolio", "event", "blank"], required: true, createSiteField: "preset" },
+  { id: "menu", group: "Structure", question: "Which menu sections and pages should it have?", hint: "Show the preset menu and ask what to add, rename or remove. At most two levels: a menu item can have pages under it.", required: false, createSiteField: "menu" },
+  { id: "hiddenPages", group: "Structure", question: "Any pages that should exist without being in the menu?", hint: "For example a short /book address for a QR code or a flyer.", required: false, createSiteField: "hiddenPages" },
+  { id: "themeCount", group: "Look", question: "How many looks (themes) would you like to try on the draft?", hint: "Default 3. The draft has a picker to switch between them; the live site gets the one chosen.", required: false, createSiteField: "themeCount" },
+  { id: "mood", group: "Look", question: "Which few words describe the feel you want?", hint: "For example: calm, natural, elegant.", required: false, createSiteField: "mood" },
+  { id: "colors", group: "Look", question: "Any colors to use, or to avoid?", required: false, createSiteField: "colors" },
+  { id: "likedSites", group: "Look", question: "Are there websites whose look you like?", required: false, createSiteField: "likedSites" },
+  { id: "photos", group: "Content", question: "Do you have photos or a logo ready now?", required: false, createSiteField: "contentNotes" },
+  { id: "existingText", group: "Content", question: "Is there existing text to reuse (a bio, a flyer, an old site)?", required: false, createSiteField: "contentNotes" },
+  { id: "placeholdersOk", group: "Content", question: "Is placeholder text fine for now, to be replaced page by page?", required: false, createSiteField: "contentNotes" },
+  { id: "contactEmail", group: "Contact", question: "Which email address should messages from visitors go to?", required: false, createSiteField: "contactEmail" },
+  { id: "showEmail", group: "Contact", question: "Should that email address be shown on the site?", hint: "Shown addresses attract spam; a contact form can be added later instead.", choices: ["yes", "no"], required: false, createSiteField: "showEmail" },
+  { id: "cloudflareReady", group: "Hosting", question: "Is there a Cloudflare account for the website yet?", hint: "If not, that's fine: the setup steps come after the site exists.", required: false, createSiteField: "hostingNotes" },
+  { id: "deployMode", group: "Hosting", question: "Upload drafts from this computer (direct), or through GitHub (git)?", hint: "Most people: direct. Only ask if the owner or developer brings it up.", choices: ["direct", "git"], required: false, createSiteField: "deployMode" },
+  { id: "domainLater", group: "Hosting", question: "Would you like your own web address (like janedoe.com) later?", hint: "It can be added at any time; the site starts on a free workers.dev address.", required: false, createSiteField: "hostingNotes" }
+];
+var INTERVIEW_QUESTION_IDS = INTERVIEW_QUESTIONS.map((question) => question.id);
+
+// src/interview/siteInterview.ts
+var QUESTIONS_PER_TURN = 3;
+async function startSiteInterview(request, themeLibrary) {
+  assertNoSecretInInput({ request: request.request, ...request.known });
+  const fromBrief = request.folder === void 0 ? {} : await answersFromBrief(request.folder);
+  const known = mergeKnownAnswers(fromBrief, request.known ?? {});
+  const unanswered = INTERVIEW_QUESTIONS.filter((question) => !(question.id in known));
+  const remaining = INTERVIEW_GROUPS.map((group) => ({ group, questions: unanswered.filter((question) => question.group === group) })).filter((group) => group.questions.length > 0);
+  const suggestedPreset = request.request === void 0 ? void 0 : suggestPreset(request.request);
+  return {
+    known,
+    remaining,
+    askNext: unanswered.slice(0, QUESTIONS_PER_TURN),
+    readyToCreate: !unanswered.some((question) => question.required),
+    presets: SITE_PRESETS.map((id) => ({ id, label: PRESET_DEFINITIONS[id].label, menu: describePresetMenu(id) })),
+    themes: themeLibrary.map(({ id, name, description }) => ({ id, name, description })),
+    ...suggestedPreset === void 0 ? {} : { suggestedPreset }
+  };
+}
+function mergeKnownAnswers(fromBrief, fromRequest) {
+  const known = {};
+  const validIds = new Set(INTERVIEW_QUESTIONS.map((question) => question.id));
+  for (const [source, answers] of [["brief", fromBrief], ["request", fromRequest]]) {
+    for (const [id, value] of Object.entries(answers)) {
+      if (validIds.has(id) && value.trim() !== "") {
+        known[id] = { value: value.trim(), source };
+      }
+    }
+  }
+  return known;
+}
+async function answersFromBrief(folder) {
+  const resolved = await assertExistingFolder(folder);
+  const text = await readBriefIfPresent(path26.join(resolved, SITE_BRIEF_RELATIVE_PATH));
+  if (text === void 0) {
+    return {};
+  }
+  const siteName = /^#\s+(.+?)\s*$/m.exec(text)?.[1];
+  return { ...parseBriefFacts(text), ...siteName === void 0 ? {} : { siteName } };
+}
+async function readBriefIfPresent(briefPath) {
+  try {
+    return await readFile10(briefPath, "utf8");
+  } catch (error62) {
+    if (hasErrorCode(error62, "ENOENT")) {
+      return void 0;
+    }
+    throw error62;
+  }
+}
+var PRESET_HINTS = [
+  [/\b(author|writer|novel|novelist|poet|poetry|book|memoir)\b/i, "author"],
+  [/\b(wedding|conference|festival|reunion|summit|gala|event)\b/i, "event"],
+  [/\b(portfolio|photographer|photography|artist|illustrator|designer|architect)\b/i, "portfolio"],
+  [/\b(studio|shop|store|business|bakery|caf[eé]|salon|yoga|clinic|restaurant|practice|consult\w*|services?|company)\b/i, "small-business"]
+];
+function suggestPreset(requestText) {
+  return PRESET_HINTS.find(([pattern]) => pattern.test(requestText))?.[1];
+}
+function describePresetMenu(preset) {
+  const { menu, hiddenPages } = PRESET_DEFINITIONS[preset];
+  const items = menu.map((item) => item.children ? `${item.title} (${item.children.map((child) => child.title).join(", ")})` : item.title);
+  const hidden = hiddenPages.length > 0 ? `, plus hidden ${hiddenPages.map((page) => `/${slugFromTitle(page.title)}`).join(", ")}` : "";
+  return `${items.join(" \xB7 ")}${hidden}`;
+}
+
+// src/tools/setupMessages.ts
+var GUIDE_RULE = "For a failing item with a guide, load only that guide: skills/website-setup/guides/<guide>.md, or get_setup_guide with that id. Never ask for access keys in the chat.";
+var STEP_FOCUS = {
+  "detect-tools": ["node", "git"],
+  "verify-cloudflare": ["cloudflare."],
+  "verify-github": ["github."],
+  "install-dependencies": ["site.dependencies"],
+  "enable-preview-urls": ["site.preview-urls"]
+};
+function describeSetupReport(report) {
+  const failing = report.items.filter((item) => item.status !== "ok");
+  if (report.ready) {
+    const optional3 = failing.length > 0 ? ` Recommended: ${failing.map((item) => item.title).join(", ")}.` : "";
+    return `Everything needed is set up${siteSuffix(report)}.${optional3}`;
+  }
+  const required2 = failing.filter((item) => item.optional !== true);
+  const next = report.nextItem === void 0 ? "" : ` ${describeNextItem(report.nextItem)}`;
+  return `${String(required2.length)} setup ${required2.length === 1 ? "item needs" : "items need"} attention${siteSuffix(report)}: ${required2.map((item) => item.title).join(", ")}.${next} ${GUIDE_RULE}`;
+}
+function siteSuffix(report) {
+  return report.site === void 0 ? "" : ` for "${report.site.displayName}"`;
+}
+function describeNextItem(item) {
+  const who = item.humanMustAct ? "The owner needs to do this one." : "I can do this one.";
+  const guide = item.guide === void 0 ? "" : ` Guide: ${item.guide}.`;
+  return `Next: ${item.title}. ${item.explanation} ${who} Fix: ${item.fix}${guide}`;
+}
+function describeWizardOutcome(outcome) {
+  const focus = STEP_FOCUS[outcome.step];
+  const focused = focus === void 0 ? "" : describeFocusedItems(outcome.report.items, focus);
+  return [outcome.done, focused, describeSetupReport(outcome.report)].filter((part) => part !== void 0 && part !== "").join(" ");
+}
+function describeFocusedItems(items, prefixes) {
+  const matches2 = (id) => prefixes.some((prefix) => id === prefix || id.startsWith(prefix));
+  const focused = items.filter((item) => matches2(item.id));
+  if (focused.length === 0) {
+    return "Those checks could not run yet; see the next item below.";
+  }
+  return focused.map((item) => `${item.title}: ${item.status === "ok" ? "OK" : item.status}. ${item.explanation}`).join(" ");
+}
+
+// src/tools/creationMessages.ts
+function describeInterviewPlan(plan) {
+  const known = Object.keys(plan.known);
+  const knownText = known.length === 0 ? "Nothing is known yet." : `Already known: ${known.join(", ")}.`;
+  const preset = plan.suggestedPreset === void 0 ? "" : ` The request sounds like the "${plan.suggestedPreset}" preset; confirm it with the owner.`;
+  if (plan.readyToCreate) {
+    return `${knownText}${preset} The required answers are in: ask any remaining optional questions the owner cares about, summarize the plan, and call create_site once they agree.`;
+  }
+  const next = plan.askNext.map((question) => question.question).join(" / ");
+  return `${knownText}${preset} Ask conversationally, a few questions at a time, starting with: ${next}`;
+}
+function describeCreatedSite2(site) {
+  const menuPages = site.pages.filter((page) => page.inMenu).length;
+  const hidden = site.pages.length - menuPages;
+  const pages = `${String(site.pages.length)} pages${hidden > 0 ? ` (${String(hidden)} not in the menu)` : ""}`;
+  const looks = site.themes.length > 1 ? `${String(site.themes.length)} looks to try (starting with ${site.manifest.activeTheme})` : `the ${site.manifest.activeTheme} look`;
+  const created = `Created the website "${site.manifest.displayName}" with ${pages} of starter text and ${looks}, and saved this first version in its history.`;
+  return `${created} ${describeSetupReport(site.setup)}`;
+}
+
+// src/logging/technicalLog.ts
+var LOG_PREFIX = "[cf-website-creator]";
+function logTechnicalDetail(error62) {
+  console.error(`${LOG_PREFIX} ${error62.code}: ${error62.technicalDetail}`);
+}
+
+// src/tools/toolResults.ts
+function successResult(message, details) {
+  const structuredContent = JSON.parse(JSON.stringify(details));
+  return {
+    content: [{ type: "text", text: message }, { type: "text", text: JSON.stringify(structuredContent, null, 2) }],
+    structuredContent
+  };
+}
+function siteErrorResult(error62) {
+  logTechnicalDetail(error62);
+  return {
+    isError: true,
+    content: [{ type: "text", text: error62.ownerMessage }],
+    structuredContent: { errorCode: error62.code }
+  };
+}
+async function runToolBody(body) {
+  try {
+    return await body();
+  } catch (error62) {
+    if (error62 instanceof SiteError) {
+      return siteErrorResult(error62);
+    }
+    throw error62;
+  }
+}
+
+// src/tools/siteCreationTools.ts
+var StartInterviewInput = external_exports.object({
+  folder: external_exports.string().min(1).optional().describe("Full path of the folder for the new website; its spec/brief.md (if any) counts as known answers."),
+  request: external_exports.string().min(1).optional().describe(`The owner's request in their own words, e.g. "a sample website for my yoga studio".`),
+  known: external_exports.record(external_exports.string(), external_exports.string()).optional().describe("Answers already clear from the request or the chat, by question id (siteName, purpose, audience, tone, preset, \u2026).")
+});
+var MenuLink = { title: external_exports.string().min(1), url: external_exports.string().optional().describe("Only for a link to another website (https://\u2026).") };
+var MenuGrandchild = external_exports.object(MenuLink);
+var MenuChild = external_exports.object({ ...MenuLink, children: external_exports.array(MenuGrandchild).optional().describe("Not allowed: menus have two levels. Refused with an explanation.") });
+var MenuItem = external_exports.object({ ...MenuLink, children: external_exports.array(MenuChild).optional().describe("Makes this a menu section with these pages under it.") });
+var CreateSiteInput = external_exports.object({
+  folder: external_exports.string().min(1).describe("Full path of the new website folder (empty, or created if only the last folder is missing)."),
+  siteName: external_exports.string().min(1).describe("Name of the site, person or business."),
+  siteId: external_exports.string().min(1).optional().describe("Short id: lowercase letters, numbers and dashes. Defaults to the name; also the Cloudflare Worker name."),
+  tagline: external_exports.string().optional(),
+  purpose: external_exports.string().min(1),
+  audience: external_exports.string().min(1),
+  tone: external_exports.string().min(1),
+  preset: external_exports.enum(SITE_PRESETS),
+  menu: external_exports.array(MenuItem).optional().describe("The owner's menu, replacing the preset's. A Home page is added first when missing."),
+  hiddenPages: external_exports.array(external_exports.string().min(1)).optional().describe(`Titles of pages that exist without a menu entry, e.g. ["Book"] for /book; replaces the preset's.`),
+  themes: external_exports.array(external_exports.string().min(1)).optional().describe("Theme ids to try (see start_site_interview); default: the first themeCount."),
+  themeCount: external_exports.number().int().min(1).max(10).optional(),
+  activeTheme: external_exports.string().min(1).optional(),
+  mood: external_exports.string().optional(),
+  colors: external_exports.string().optional(),
+  likedSites: external_exports.string().optional(),
+  contentNotes: external_exports.string().optional().describe("Photos, existing text, whether placeholders are fine."),
+  contactEmail: external_exports.string().optional(),
+  showEmail: external_exports.boolean().optional(),
+  deployMode: external_exports.enum(["direct", "git"]).optional(),
+  hostingNotes: external_exports.string().optional().describe("Cloudflare account ready? Own domain later?"),
+  gitName: external_exports.string().min(1).optional().describe("Name saved with each change, if the owner chose one (setup_wizard git-identity)."),
+  gitEmail: external_exports.string().min(1).optional().describe("Email saved with each change, if the owner chose one."),
+  adopt: external_exports.boolean().optional().describe("Only after the owner agreed: add the website to a folder that already has other files (nothing is overwritten).")
+});
+function registerSiteCreationTools(server, dependencies) {
+  registerStartInterviewTool(server, dependencies);
+  registerCreateSiteTool(server, dependencies);
+}
+function registerStartInterviewTool(server, dependencies) {
+  server.registerTool("start_site_interview", {
+    title: "Start the new-website interview",
+    description: "Returns the questions to ask before creating a website (basics, structure, look, content, contact, hosting), minus anything already known from spec/brief.md or the request, plus the presets and themes to offer. Ask a few at a time, then call create_site.",
+    inputSchema: StartInterviewInput,
+    annotations: { readOnlyHint: true }
+  }, (request) => runToolBody(async () => {
+    const plan = await startSiteInterview(request, await readThemeLibrary(dependencies.pluginRoot));
+    return successResult(describeInterviewPlan(plan), plan);
+  }));
+}
+function registerCreateSiteTool(server, dependencies) {
+  server.registerTool("create_site", {
+    title: "Create the website",
+    description: "Creates a new website from the starter template with the interview answers: menu and pages with starter text, the chosen looks, spec/brief.md, history (git) with a first saved version, the settings file (secrets left blank), then runs check_setup. Refuses home folders, drive roots and folders with files (unless adopt). Call after the owner agreed to the plan.",
+    inputSchema: CreateSiteInput,
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false }
+  }, (request) => runToolBody(async () => {
+    const site = await createSite(request, dependencies);
+    return successResult(describeCreatedSite2(site), site);
+  }));
+}
+
+// src/config/siteDetection.ts
+import { readFile as readFile11 } from "node:fs/promises";
+import path27 from "node:path";
+async function detectSite(folder, context2) {
+  if (folder === void 0) {
+    return detectFromRegistry(context2.locations);
+  }
+  const resolved = await assertExistingFolder(folder);
+  if (hasSiteManifest(resolved)) {
+    return detectManagedSite(resolved, context2);
+  }
+  return detectUnmanagedFolder(resolved, context2.homeDir);
+}
+async function detectFromRegistry(locations) {
+  const { sites } = await readSiteRegistry(locations);
+  const nextStep = sites.length === 0 ? "ask-where-to-create" : sites.length === 1 ? "use-only-site" : "ask-which-site";
+  return { state: "no-folder", sites, nextStep };
+}
+async function detectManagedSite(folder, context2) {
+  const manifest = await readSiteManifest(folder);
+  const registryUpdated = await registerIfChanged(folder, manifest, context2);
+  const [summary, config2] = await Promise.all([readSummaryIfPresent(folder), checkSiteConfig(context2.locations, manifest.siteId)]);
+  const detection = { state: "managed-site", folder, manifest, hasGitRepository: hasGitRepository(folder), config: config2, registryUpdated };
+  return summary === void 0 ? detection : { ...detection, summary };
+}
+async function registerIfChanged(folder, manifest, context2) {
+  const registration = { siteId: manifest.siteId, displayName: manifest.displayName, folder };
+  if (isRegisteredAt(await readSiteRegistry(context2.locations), registration)) {
+    return false;
+  }
+  await registerSite(context2.locations, registration, context2.now?.());
+  return true;
+}
+async function readSummaryIfPresent(folder) {
+  try {
+    return await readFile11(path27.join(folder, SITE_SUMMARY_RELATIVE_PATH), "utf8");
+  } catch (error62) {
+    if (hasErrorCode(error62, "ENOENT")) {
+      return void 0;
+    }
+    throw error62;
+  }
+}
+async function detectUnmanagedFolder(folder, homeDir) {
+  const unsafeReason = findUnsafeFolderReason(folder, homeDir);
+  if (unsafeReason) {
+    return { ...newFolderDetection(folder, await listVisibleEntryNames(folder)), unsafeReason };
+  }
+  const contents = await inspectFolderContents(folder);
+  if (contents.generator) {
+    const { generator, htmlPageCount } = contents;
+    return { state: "existing-website", folder, generator, htmlPageCount, hasGitRepository: hasGitRepository(folder) };
+  }
+  return newFolderDetection(folder, contents.visibleEntryNames);
+}
+function newFolderDetection(folder, visibleEntryNames) {
+  const visibleEntryCount = visibleEntryNames.length;
+  return { state: "new-folder", folder, isEmpty: visibleEntryCount === 0, visibleEntryCount, hasGitRepository: hasGitRepository(folder) };
+}
+
+// src/tools/detectionMessages.ts
+function describeDetection(detection) {
+  switch (detection.state) {
+    case "managed-site":
+      return describeManagedSite(detection);
+    case "existing-website":
+      return describeExistingWebsite(detection);
+    case "new-folder":
+      return describeNewFolder(detection);
+    case "no-folder":
+      return describeNoFolder(detection);
+  }
+}
+function describeManagedSite(detection) {
+  const found = `Found the website "${detection.manifest.displayName}" (theme ${detection.manifest.activeTheme}).`;
+  return `${found} ${describeConfigStatus(detection.config)}`;
+}
+function describeConfigStatus(config2) {
+  const messages = {
+    "ready": "Its settings file is complete.",
+    "needs-attention": "Its settings file needs a few values before drafts can be uploaded; the setup check will help.",
+    "missing": "Its settings file doesn't exist yet; the setup check will create it.",
+    "unreadable": "Its settings file couldn't be opened; it may be locked by another program.",
+    "syntax-error": "Some lines in its settings file need fixing; the setup check will point to them."
+  };
+  return messages[config2.status];
+}
+function describeExistingWebsite(detection) {
+  const pages = detection.htmlPageCount > 0 ? ` with ${String(detection.htmlPageCount)} HTML pages` : "";
+  return `This folder has a website${pages} that I haven't looked after before. Ask the owner whether I should take it over; nothing changes until they agree.`;
+}
+function describeNewFolder(detection) {
+  if (detection.unsafeReason) {
+    return "This is the owner's personal folder or a whole drive, so a website can't be created right here. Suggest making a new folder for the site.";
+  }
+  return detection.isEmpty ? "This folder is empty. Offer to create a new website here, starting with a few questions about what it is for." : `This folder has ${String(detection.visibleEntryCount)} other files or folders but no website. Ask before creating a website here.`;
+}
+function describeNoFolder(detection) {
+  const names = detection.sites.map((site) => site.displayName).join(", ");
+  const messages = {
+    "use-only-site": `There is one website on this computer: ${names}.`,
+    "ask-which-site": `There are ${String(detection.sites.length)} websites on this computer: ${names}. Ask which one to work on.`,
+    "ask-where-to-create": "There are no websites on this computer yet. Ask where to create one."
+  };
+  return messages[detection.nextStep];
+}
+
+// src/tools/siteDetectionTools.ts
+var FOLDER_DESCRIPTION = "Full path of the session's working folder (e.g. C:\\Users\\jane\\MyWebsite or /Users/jane/MyWebsite). Leave out in plain chat or when there is no folder.";
+var DetectSiteInput = external_exports.object({
+  folder: external_exports.string().min(1).optional().describe(FOLDER_DESCRIPTION)
+});
+function registerSiteDetectionTools(server, dependencies) {
+  registerDetectSiteTool(server, dependencies);
+  registerListSitesTool(server, dependencies);
+}
+function registerDetectSiteTool(server, dependencies) {
+  server.registerTool("detect_site", {
+    title: "Detect the website",
+    description: "Call first in every session. Classifies the working folder as a managed site, an existing website not managed yet, or a new/unrelated folder; without a folder, lists the known sites. Read-only, except that a managed site is added to the list of known sites.",
+    inputSchema: DetectSiteInput,
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true }
+  }, ({ folder }) => runToolBody(async () => {
+    const detection = await detectSite(folder, dependencies);
+    return successResult(describeDetection(detection), detection);
+  }));
+}
+function registerListSitesTool(server, dependencies) {
+  server.registerTool("list_sites", {
+    title: "List known websites",
+    description: "Lists the websites known on this computer (name, id, folder). Contains no secrets.",
+    annotations: { readOnlyHint: true }
+  }, () => runToolBody(async () => {
+    const { sites } = await readSiteRegistry(dependencies.locations);
+    const message = sites.length === 0 ? "No websites on this computer yet." : `Known websites: ${sites.map((site) => site.displayName).join(", ")}.`;
+    return successResult(message, { sites });
+  }));
+}
+
+// src/setup/setupGuides.ts
+import { readFile as readFile12 } from "node:fs/promises";
+import path28 from "node:path";
+var GUIDES_FOLDER = path28.join("skills", "website-setup", "guides");
+function setupGuidePath(pluginRoot, id) {
+  return path28.join(pluginRoot, GUIDES_FOLDER, `${id}.md`);
+}
+async function readSetupGuide(pluginRoot, id) {
+  if (!isSetupGuideId(id)) {
+    throw new UnknownSetupGuideError(id);
+  }
+  const guidePath = setupGuidePath(pluginRoot, id);
+  try {
+    return { id, text: await readFile12(guidePath, "utf8") };
+  } catch (error62) {
+    throw new SetupGuideMissingError(guidePath, error62);
+  }
+}
+
+// src/setup/wizardSiteFileSteps.ts
+import { existsSync as existsSync8 } from "node:fs";
+import { readFile as readFile13, writeFile as writeFile6 } from "node:fs/promises";
+import path29 from "node:path";
+var NPM_TIMEOUT_MS = 10 * 60 * 1e3;
+var OUTPUT_TAIL_LENGTH = 2e3;
+async function installDependenciesStep(request, dependencies) {
+  const site = await requireManagedSite(request, dependencies);
+  if (!existsSync8(path29.join(site.folder, "package.json"))) {
+    throw new WizardStepNotReadyError("This website needs no building tools, so there is nothing to install.", "no package.json in the site folder");
+  }
+  const command = existsSync8(path29.join(site.folder, LOCKFILE_NAME)) ? "ci" : "install";
+  const { executable, prefixArgs } = dependencies.npm;
+  const args = [...prefixArgs, command, "--no-audit", "--no-fund", "--loglevel=error"];
+  const result = await runProgram(executable, args, { cwd: site.folder, timeoutMs: NPM_TIMEOUT_MS });
+  if (result === "timed-out") {
+    throw new NpmInstallTimedOutError(site.folder, NPM_TIMEOUT_MS);
+  }
+  if (result.exitCode !== 0) {
+    throw new NpmInstallFailedError(site.folder, result.exitCode, `${result.stdout}
+${result.stderr}`.trim().slice(-OUTPUT_TAIL_LENGTH));
+  }
+  return { changed: true, done: "Installed the tools that build the website. They live in the website folder's node_modules and are never uploaded or saved in the history." };
+}
+async function enablePreviewUrlsStep(request, dependencies) {
+  const site = await requireManagedSite(request, dependencies);
+  const configName = findWranglerConfigName(site.folder);
+  if (configName === void 0) {
+    const starterConfig = await readFile13(path29.join(starterTemplatePath(dependencies.pluginRoot), "wrangler.jsonc"), "utf8");
+    await writeFile6(path29.join(site.folder, "wrangler.jsonc"), setWranglerValue(starterConfig, "name", site.siteId), "utf8");
+    return { changed: true, done: `Created the website's Cloudflare settings file (wrangler.jsonc) for the Worker "${site.siteId}", with draft links turned on.` };
+  }
+  const configPath = path29.join(site.folder, configName);
+  await writeFile6(configPath, turnOnPreviewUrls(await readFile13(configPath, "utf8"), configPath), "utf8");
+  return { changed: true, done: `Turned on draft links in ${configName}: every uploaded draft now gets its own link.` };
+}
+function turnOnPreviewUrls(text, configPath) {
+  try {
+    return setWranglerValue(text, "preview_urls", true);
+  } catch (error62) {
+    if (error62 instanceof SyntaxError) {
+      throw new WranglerConfigUnreadableError(configPath, error62);
+    }
+    throw error62;
+  }
+}
+async function requireManagedSite(request, dependencies) {
+  const site = await requireSetupSite(request, dependencies.locations);
+  if (!site.folderIsManagedSite) {
+    throw new WizardStepNotReadyError("I can't find this website's folder, so I can't change anything in it yet.", `site folder ${site.folder} is missing or has no manifest`);
+  }
+  return site;
 }
 
 // src/setup/wizardSiteSteps.ts
@@ -38424,61 +40010,21 @@ async function runSetupWizard(request, dependencies) {
   const report = await runSetupChecks({ folder, siteId }, dependencies);
   return { step: request.step, ...result, report };
 }
-async function performWizardStep(request, dependencies) {
-  switch (request.step) {
-    case "create-env":
-      return createEnvStep(request, dependencies);
-    case "open-env":
-      return openEnvStep(request, dependencies);
-    case "git-identity":
-      return gitIdentityStep(request, dependencies);
-    case "register-subdomain":
-      return registerSubdomainStep(request, dependencies);
-    case "next":
-    case "detect-tools":
-    case "verify-cloudflare":
-    case "verify-github":
-      return Promise.resolve({ changed: false });
-  }
-}
-
-// src/tools/setupMessages.ts
-var GUIDE_RULE = "For a failing item with a guide, load only that guide: skills/website-setup/guides/<guide>.md, or get_setup_guide with that id. Never ask for access keys in the chat.";
-var STEP_FOCUS = {
-  "detect-tools": ["node", "git"],
-  "verify-cloudflare": ["cloudflare."],
-  "verify-github": ["github."]
+var reportOnly = () => Promise.resolve({ changed: false });
+var STEP_HANDLERS = {
+  "next": reportOnly,
+  "detect-tools": reportOnly,
+  "create-env": createEnvStep,
+  "open-env": openEnvStep,
+  "git-identity": gitIdentityStep,
+  "install-dependencies": installDependenciesStep,
+  "enable-preview-urls": enablePreviewUrlsStep,
+  "verify-cloudflare": reportOnly,
+  "register-subdomain": registerSubdomainStep,
+  "verify-github": reportOnly
 };
-function describeSetupReport(report) {
-  const failing = report.items.filter((item) => item.status !== "ok");
-  if (report.ready) {
-    const optional3 = failing.length > 0 ? ` Recommended: ${failing.map((item) => item.title).join(", ")}.` : "";
-    return `Everything needed is set up${siteSuffix(report)}.${optional3}`;
-  }
-  const required2 = failing.filter((item) => item.optional !== true);
-  const next = report.nextItem === void 0 ? "" : ` ${describeNextItem(report.nextItem)}`;
-  return `${String(required2.length)} setup ${required2.length === 1 ? "item needs" : "items need"} attention${siteSuffix(report)}: ${required2.map((item) => item.title).join(", ")}.${next} ${GUIDE_RULE}`;
-}
-function siteSuffix(report) {
-  return report.site === void 0 ? "" : ` for "${report.site.displayName}"`;
-}
-function describeNextItem(item) {
-  const who = item.humanMustAct ? "The owner needs to do this one." : "I can do this one.";
-  const guide = item.guide === void 0 ? "" : ` Guide: ${item.guide}.`;
-  return `Next: ${item.title}. ${item.explanation} ${who} Fix: ${item.fix}${guide}`;
-}
-function describeWizardOutcome(outcome) {
-  const focus = STEP_FOCUS[outcome.step];
-  const focused = focus === void 0 ? "" : describeFocusedItems(outcome.report.items, focus);
-  return [outcome.done, focused, describeSetupReport(outcome.report)].filter((part) => part !== void 0 && part !== "").join(" ");
-}
-function describeFocusedItems(items, prefixes) {
-  const matches2 = (id) => prefixes.some((prefix) => id === prefix || id.startsWith(prefix));
-  const focused = items.filter((item) => matches2(item.id));
-  if (focused.length === 0) {
-    return "Those checks could not run yet; see the next item below.";
-  }
-  return focused.map((item) => `${item.title}: ${item.status === "ok" ? "OK" : item.status}. ${item.explanation}`).join(" ");
+function performWizardStep(request, dependencies) {
+  return STEP_HANDLERS[request.step](request, dependencies);
 }
 
 // src/tools/setupTools.ts
@@ -38492,7 +40038,7 @@ var GetSetupGuideInput = external_exports.object({
   id: external_exports.enum(SETUP_GUIDE_IDS).describe("The guide id a setup check returned, e.g. git-windows. Load only the guide for the failing check.")
 });
 var SetupWizardInput = CheckSetupInput.extend({
-  step: external_exports.enum(WIZARD_STEPS).default("next").describe("next = report what to do next. detect-tools / verify-cloudflare / verify-github = check those. create-env / open-env = open the settings file in the text editor. git-identity = set the history name/email. register-subdomain = register the workers.dev name."),
+  step: external_exports.enum(WIZARD_STEPS).default("next").describe("next = report what to do next. detect-tools / verify-cloudflare / verify-github = check those. create-env / open-env = open the settings file in the text editor. git-identity = set the history name/email. install-dependencies = run npm ci in the website folder. enable-preview-urls = turn on draft links in wrangler.jsonc. register-subdomain = register the workers.dev name."),
   gitName: external_exports.string().min(1).optional().describe("git-identity only: the name to show in the history, if the owner chose one."),
   gitEmail: external_exports.string().min(1).optional().describe("git-identity only: the email to show in the history, if the owner chose one."),
   subdomain: external_exports.string().min(1).optional().describe("register-subdomain only: the workers.dev name the owner chose.")
@@ -38505,7 +40051,7 @@ function registerSetupTools(server, dependencies) {
 function registerCheckSetupTool(server, dependencies) {
   server.registerTool("check_setup", {
     title: "Check the website setup",
-    description: "Runs every setup check (Node, Git, settings file, Cloudflare token/account/workers.dev, GitHub token/repo/push, backup folder) and returns a checklist. Each failing item has a plain-language fix, whether the owner must act, and a guide id: load only that guide (website-setup skill or get_setup_guide). Never shows secret values.",
+    description: "Runs every setup check (Node, Git, settings file, website history, building tools, draft links, Cloudflare token/account/workers.dev, GitHub token/repo/push, backup folder) and returns a checklist. Each failing item has a plain-language fix, whether the owner must act, and a guide id: load only that guide (website-setup skill or get_setup_guide). Never shows secret values.",
     inputSchema: CheckSetupInput,
     annotations: { readOnlyHint: true, openWorldHint: true }
   }, ({ folder, siteId }) => runToolBody(async () => {
@@ -38553,187 +40099,6 @@ function registerSiteHistoryTools(server, dependencies) {
   }));
 }
 
-// src/config/siteSummary.ts
-import { mkdir as mkdir3, writeFile as writeFile4 } from "node:fs/promises";
-import path16 from "node:path";
-
-// src/config/siteSummaryFacts.ts
-import { readFile as readFile7 } from "node:fs/promises";
-import path15 from "node:path";
-var RECENT_CHANGE_COUNT = 10;
-var BRIEF_SNIPPET_LENGTH = 300;
-var BRIEF_FIELDS = ["purpose", "audience", "tone"];
-var NavigationItemSchema = external_exports.lazy(() => external_exports.object({
-  title: external_exports.string().min(1),
-  type: external_exports.enum(["page", "external", "section"]),
-  path: external_exports.string().optional(),
-  url: external_exports.string().optional(),
-  children: external_exports.array(NavigationItemSchema).optional()
-}));
-var NavigationSchema = external_exports.object({ items: external_exports.array(NavigationItemSchema) });
-async function collectSiteSummaryFacts(folder, manifest, now) {
-  const [briefText, navigationText, changelogText] = await Promise.all([
-    readSiteTextFile(folder, SITE_BRIEF_RELATIVE_PATH),
-    readSiteTextFile(folder, NAVIGATION_RELATIVE_PATH),
-    readSiteTextFile(folder, CHANGELOG_RELATIVE_PATH)
-  ]);
-  return {
-    manifest,
-    brief: briefText === void 0 ? void 0 : parseBriefFacts(briefText),
-    menu: parseMenuFacts(navigationText),
-    recentChanges: changelogText === void 0 ? [] : parseRecentChanges(changelogText),
-    generatedOn: now.toISOString().slice(0, 10)
-  };
-}
-async function readSiteTextFile(folder, relativePath) {
-  try {
-    return await readFile7(path15.join(folder, relativePath), "utf8");
-  } catch (error62) {
-    if (hasErrorCode(error62, "ENOENT")) {
-      return void 0;
-    }
-    throw error62;
-  }
-}
-function parseBriefFacts(briefText) {
-  const facts = {};
-  for (const field of BRIEF_FIELDS) {
-    const section = new RegExp(`^#{1,6}\\s*${field}\\s*$([\\s\\S]*?)(?=^#{1,6}\\s|(?![\\s\\S]))`, "im").exec(briefText);
-    const text = section?.[1]?.replace(/\s+/g, " ").trim();
-    if (text) {
-      facts[field] = text.slice(0, BRIEF_SNIPPET_LENGTH);
-    }
-  }
-  return facts;
-}
-function parseMenuFacts(navigationText) {
-  if (navigationText === void 0) {
-    return { status: "missing" };
-  }
-  const parsed = NavigationSchema.safeParse(parseJsonOrUndefined(navigationText));
-  return parsed.success ? { status: "present", items: parsed.data.items } : { status: "unreadable" };
-}
-function parseJsonOrUndefined(text) {
-  try {
-    return JSON.parse(text);
-  } catch (error62) {
-    if (error62 instanceof SyntaxError) {
-      return void 0;
-    }
-    throw error62;
-  }
-}
-function parseRecentChanges(changelogText) {
-  return changelogText.split(/\r?\n/).map((line) => /^\s*[-*]\s+(.*\S)\s*$/.exec(line)?.[1]).filter((entry) => entry !== void 0).slice(0, RECENT_CHANGE_COUNT);
-}
-
-// src/config/siteSummaryMarkdown.ts
-var NOT_WRITTEN_YET = "Not written yet (spec/brief.md)";
-var DEPLOY_MODE_DESCRIPTIONS = {
-  direct: "direct: drafts are uploaded from this computer",
-  git: "git: GitHub receives the changes and Cloudflare builds them"
-};
-function renderSiteSummary(facts) {
-  return [
-    `# Site summary: ${facts.manifest.displayName}`,
-    `_Written by cf-website-creator on ${facts.generatedOn}. It is rewritten after every change, so edits made here are lost._`,
-    renderIdentitySection(facts),
-    renderStructureSection(facts.menu),
-    renderLookSection(facts),
-    renderStatusSection(facts),
-    renderRecentChangesSection(facts.recentChanges),
-    renderOpenItemsSection(facts)
-  ].join("\n\n") + "\n";
-}
-function renderIdentitySection({ manifest, brief }) {
-  return renderTableSection("Identity", [
-    ["Name", manifest.displayName],
-    ["Site id", manifest.siteId],
-    ["Purpose", brief?.purpose ?? NOT_WRITTEN_YET],
-    ["Audience", brief?.audience ?? NOT_WRITTEN_YET],
-    ["Tone", brief?.tone ?? NOT_WRITTEN_YET],
-    ["Created", manifest.createdAt],
-    ["Template version", manifest.templateVersion]
-  ]);
-}
-function renderStructureSection(menu) {
-  const body = {
-    present: () => menu.status === "present" && menu.items.length > 0 ? renderMenuLines(menu.items, 0).join("\n") : "The menu is empty.",
-    missing: () => "No menu yet (src/data/navigation.json).",
-    unreadable: () => "The menu file (src/data/navigation.json) could not be read."
-  }[menu.status]();
-  return `## Structure
-
-${body}`;
-}
-function renderMenuLines(items, depth) {
-  return items.flatMap((item) => [`${"  ".repeat(depth)}- ${describeMenuItem(item)}`, ...renderMenuLines(item.children ?? [], depth + 1)]);
-}
-function describeMenuItem(item) {
-  if (item.type === "external") {
-    return `${item.title} (external link${item.url ? `: ${item.url}` : ""})`;
-  }
-  return item.type === "page" && item.path ? `${item.title}: \`${item.path}\`` : item.title;
-}
-function renderLookSection({ manifest }) {
-  return renderTableSection("Look", [
-    ["Active theme", manifest.activeTheme],
-    ["Available themes", "Not listed yet"]
-  ]);
-}
-function renderStatusSection({ manifest }) {
-  return renderTableSection("Status", [
-    ["Deploy mode", DEPLOY_MODE_DESCRIPTIONS[manifest.deployMode]],
-    ["Live version", "Not checked: the live state is always read from Cloudflare"],
-    ["Pending draft", "None recorded"]
-  ]);
-}
-function renderRecentChangesSection(recentChanges) {
-  const body = recentChanges.length === 0 ? "No changes recorded yet." : recentChanges.map((change) => `- ${change}`).join("\n");
-  return `## Recent changes
-
-${body}`;
-}
-function renderOpenItemsSection(facts) {
-  const items = [...missingBriefItems(facts.brief), ...facts.menu.status === "present" ? [] : ["Set up the menu"]];
-  const body = items.length === 0 ? "Nothing open." : items.map((item) => `- ${item}`).join("\n");
-  return `## Open items
-
-${body}`;
-}
-function missingBriefItems(brief) {
-  const fields = ["purpose", "audience", "tone"];
-  return fields.filter((field) => brief?.[field] === void 0).map((field) => `Describe the site's ${field} in spec/brief.md`);
-}
-function renderTableSection(heading, rows) {
-  const lines = rows.map(([label, value]) => `| ${escapeTableCell(label)} | ${escapeTableCell(value)} |`);
-  return [`## ${heading}`, "", "| | |", "|-|-|", ...lines].join("\n");
-}
-function escapeTableCell(value) {
-  return value.replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
-}
-
-// src/config/siteSummary.ts
-async function writeSiteSummary(folder, now = /* @__PURE__ */ new Date()) {
-  const resolved = await assertExistingFolder(folder);
-  if (!hasSiteManifest(resolved)) {
-    throw new NotAManagedSiteError(resolved);
-  }
-  const facts = await collectSiteSummaryFacts(resolved, await readSiteManifest(resolved), now);
-  const summaryPath = path16.join(resolved, SITE_SUMMARY_RELATIVE_PATH);
-  const markdown = renderSiteSummary(facts);
-  await saveSummaryFile(summaryPath, markdown);
-  return { summaryPath, markdown };
-}
-async function saveSummaryFile(summaryPath, markdown) {
-  try {
-    await mkdir3(path16.dirname(summaryPath), { recursive: true });
-    await writeFile4(summaryPath, markdown, "utf8");
-  } catch (error62) {
-    throw new SummaryWriteError(summaryPath, error62);
-  }
-}
-
 // src/tools/siteSummaryTools.ts
 var WriteSiteSummaryInput = external_exports.object({
   folder: external_exports.string().min(1).describe("Full path of the managed site folder.")
@@ -38760,6 +40125,8 @@ function createServer(dependencies = defaultServerDependencies()) {
   registerSiteHistoryTools(server, dependencies);
   registerSiteSummaryTools(server, dependencies);
   registerSetupTools(server, dependencies);
+  registerSiteCreationTools(server, dependencies);
+  registerNewSitePrompt(server);
   return server;
 }
 

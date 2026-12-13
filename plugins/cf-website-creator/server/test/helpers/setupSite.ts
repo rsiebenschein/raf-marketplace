@@ -13,6 +13,8 @@ export const SITE_REPO = 'jane/jane-doe-site';
 export interface SetupSiteOptions {
   env?: Record<string, string | undefined> | 'none';
   gitRepository?: boolean;
+  /** package.json + lockfile + installed marker + wrangler.jsonc with draft links on (default true). */
+  siteFiles?: boolean;
   routes?: FakeRoute[];
   dependencies?: Partial<ServerDependencies>;
 }
@@ -32,6 +34,9 @@ export async function createSetupSite(temp: TempFolders, options: SetupSiteOptio
   const backupFolder = await temp.create('cfwc-backup-');
   const githubRoot = await temp.create('cfwc-github-');
   await writeManagedSite(folder);
+  if (options.siteFiles !== false) {
+    await writeInstalledSiteFiles(folder);
+  }
   if (options.gitRepository !== false) {
     await initRepositoryWithIdentity(folder);
   }
@@ -57,4 +62,16 @@ export async function isolateGlobalGitConfig(temp: TempFolders): Promise<void> {
   await writeFile(emptyConfig, '');
   vi.stubEnv('GIT_CONFIG_GLOBAL', emptyConfig);
   vi.stubEnv('GIT_CONFIG_NOSYSTEM', '1');
+}
+
+export const STARTER_WRANGLER_CONFIG = '{\n  // comment kept\n  "name": "jane-doe",\n  "workers_dev": true,\n  "preview_urls": true\n}\n';
+
+/** What a built starter site has on disk once npm ci ran: package files, npm's marker, wrangler.jsonc. */
+export async function writeInstalledSiteFiles(folder: string): Promise<void> {
+  await writeFiles(folder, {
+    'package.json': '{ "name": "jane-doe" }\n',
+    'package-lock.json': '{ "name": "jane-doe", "lockfileVersion": 3 }\n',
+    'wrangler.jsonc': STARTER_WRANGLER_CONFIG,
+  });
+  await writeFiles(folder, { [path.join('node_modules', '.package-lock.json')]: '{}\n' });
 }

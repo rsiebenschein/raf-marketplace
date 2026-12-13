@@ -1,0 +1,48 @@
+---
+import { loadThemes, usedVariants } from '../lib/themes';
+import type { Hero } from '../lib/pageSchema';
+import Buttons from './Buttons.astro';
+
+interface Props {
+  hero: Hero;
+}
+
+const { hero } = Astro.props;
+const variants = usedVariants(loadThemes().themes, 'hero');
+const image = hero.image ?? '/images/placeholder-1.svg';
+const imageAlt = hero.image ? (hero.imageAlt ?? '') : 'Placeholder picture';
+---
+{variants.has('split') && (
+  <section class="variant variant-hero-split">
+    <div class="mx-auto grid max-w-5xl items-center gap-8 px-4 py-12 md:grid-cols-2">
+      <div>
+        <h1 class="text-4xl md:text-5xl">{hero.heading}</h1>
+        {hero.text && <p class="mt-4 text-lg text-muted">{hero.text}</p>}
+        <Buttons buttons={hero.buttons} class="mt-6" />
+      </div>
+      <img src={image} alt={imageAlt} class="w-full rounded-theme shadow-theme" loading="eager" />
+    </div>
+  </section>
+)}
+{variants.has('full') && (
+  <section class="variant variant-hero-full relative">
+    <img src={image} alt={imageAlt} class="absolute inset-0 h-full w-full object-cover" loading="eager" />
+    <div class="relative bg-black/45 px-4 py-24 text-center text-white">
+      <h1 class="mx-auto max-w-3xl text-4xl md:text-6xl">{hero.heading}</h1>
+      {hero.text && <p class="mx-auto mt-4 max-w-2xl text-lg">{hero.text}</p>}
+      <Buttons buttons={hero.buttons} class="mt-8 justify-center" />
+    </div>
+  </section>
+)}
+{variants.has('cover') && (
+  <section class="variant variant-hero-cover bg-surface">
+    <div class="mx-auto grid max-w-5xl items-center gap-10 px-4 py-14 md:grid-cols-[2fr_3fr]">
+      <img src={image} alt={imageAlt} class="mx-auto aspect-[2/3] w-60 object-cover shadow-2xl md:w-72" loading="eager" />
+      <div>
+        <h1 class="text-4xl md:text-6xl">{hero.heading}</h1>
+        {hero.text && <p class="mt-4 text-lg text-muted">{hero.text}</p>}
+        <Buttons buttons={hero.buttons} class="mt-6" />
+      </div>
+    </div>
+  </section>
+)}

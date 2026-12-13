@@ -22,7 +22,7 @@ const GetSetupGuideInput = z.object({
 });
 
 const SetupWizardInput = CheckSetupInput.extend({
-  step: z.enum(WIZARD_STEPS).default('next').describe('next = report what to do next. detect-tools / verify-cloudflare / verify-github = check those. create-env / open-env = open the settings file in the text editor. git-identity = set the history name/email. register-subdomain = register the workers.dev name.'),
+  step: z.enum(WIZARD_STEPS).default('next').describe('next = report what to do next. detect-tools / verify-cloudflare / verify-github = check those. create-env / open-env = open the settings file in the text editor. git-identity = set the history name/email. install-dependencies = run npm ci in the website folder. enable-preview-urls = turn on draft links in wrangler.jsonc. register-subdomain = register the workers.dev name.'),
   gitName: z.string().min(1).optional().describe('git-identity only: the name to show in the history, if the owner chose one.'),
   gitEmail: z.string().min(1).optional().describe('git-identity only: the email to show in the history, if the owner chose one.'),
   subdomain: z.string().min(1).optional().describe('register-subdomain only: the workers.dev name the owner chose.'),
@@ -37,7 +37,7 @@ export function registerSetupTools(server: McpServer, dependencies: ServerDepend
 function registerCheckSetupTool(server: McpServer, dependencies: ServerDependencies): void {
   server.registerTool('check_setup', {
     title: 'Check the website setup',
-    description: 'Runs every setup check (Node, Git, settings file, Cloudflare token/account/workers.dev, GitHub token/repo/push, backup folder) and returns a checklist. Each failing item has a plain-language fix, whether the owner must act, and a guide id: load only that guide (website-setup skill or get_setup_guide). Never shows secret values.',
+    description: 'Runs every setup check (Node, Git, settings file, website history, building tools, draft links, Cloudflare token/account/workers.dev, GitHub token/repo/push, backup folder) and returns a checklist. Each failing item has a plain-language fix, whether the owner must act, and a guide id: load only that guide (website-setup skill or get_setup_guide). Never shows secret values.',
     inputSchema: CheckSetupInput,
     annotations: { readOnlyHint: true, openWorldHint: true },
   }, ({ folder, siteId }) => runToolBody(async () => {
