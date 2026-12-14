@@ -55,8 +55,9 @@ async function readFolderNames(folder: string): Promise<string[]> {
   }
 }
 
+/** Seconds decide between copies made in the same minute; an HHMM name counts as second 00. */
 function sortKey(snapshot: NamedSnapshot): string {
-  return `${snapshot.day}_${snapshot.time}_${snapshot.fileName}`;
+  return `${snapshot.day}_${snapshot.time.padEnd(6, '0')}_${snapshot.fileName}`;
 }
 
 /**

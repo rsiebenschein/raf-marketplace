@@ -47,7 +47,7 @@ describe('zip snapshots in the backup folder (04, D69)', () => {
   it('zips exactly the latest saved version under the site id, written in one piece', async () => {
     const snapshot = await takeSnapshot(site, 'manual', fixture.dependencies);
 
-    expect(path.basename(snapshot.file)).toMatch(new RegExp(`^sunrise-yoga_${TODAY}_\\d{4}_manual_[0-9a-f]{8}_created-the-website\\.zip$`));
+    expect(path.basename(snapshot.file)).toMatch(new RegExp(`^sunrise-yoga_${TODAY}_\\d{6}_manual_[0-9a-f]{8}_created-the-website\\.zip$`));
     expect(snapshot).toMatchObject({ description: 'Created the website', alreadyThere: false, removedOld: [], keepDays: 90 });
     const entries = await zipEntryNames(snapshot.file);
     expect(entries).toContain('sunrise-yoga/package.json');

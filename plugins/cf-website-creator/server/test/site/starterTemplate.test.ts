@@ -7,6 +7,7 @@ import { menuProblems, NavigationSchema } from '../../src/site/navigation.js';
 import { starterTemplatePath } from '../../src/site/templateLocation.js';
 import { readThemeLibrary } from '../../src/site/themeLibrary.js';
 import { readWranglerSettings } from '../../src/site/wranglerConfig.js';
+import { contrastRatio } from '../helpers/colorContrast.js';
 import { PLUGIN_ROOT } from '../paths.js';
 
 const TEMPLATE = starterTemplatePath(PLUGIN_ROOT);
@@ -59,14 +60,40 @@ describe('starter template (templates/astro-starter)', () => {
   });
 });
 
+const REQUIRED_TOKENS = ['bg', 'surface', 'ink', 'muted', 'primary', 'primary-ink', 'accent', 'line', 'font-heading', 'font-body', 'radius', 'shadow', 'heading-weight'];
+
+/** Foreground token, background token, minimum ratio: page text, menus, links and buttons, event dates. */
+const CONTRAST_PAIRS: [string, string, number][] = [
+  ['ink', 'bg', 4.5], ['ink', 'surface', 4.5], ['muted', 'bg', 4.5], ['muted', 'surface', 4.5],
+  ['primary', 'bg', 4.5], ['primary', 'surface', 4.5], ['primary-ink', 'primary', 4.5],
+  ['accent', 'bg', 3], ['accent', 'surface', 3],
+];
+
 describe('readThemeLibrary', () => {
-  it('reads 2-3 themes with tokens and layout variants from the template', async () => {
+  it('reads the 10 themes (M8), each with every token and its own mix of layout variants', async () => {
     const themes = await readThemeLibrary(PLUGIN_ROOT);
-    expect(themes.map((theme) => theme.id)).toEqual(['classic', 'garden', 'studio']);
+    expect(themes.map((theme) => theme.id)).toEqual(['classic', 'garden', 'studio', 'coast', 'elegant', 'sunny', 'heritage', 'blossom', 'minimal', 'night']);
     const layouts = new Set(themes.map((theme) => JSON.stringify(theme.layout)));
     expect(layouts.size).toBe(themes.length);
     for (const theme of themes) {
-      expect(Object.keys(theme.tokens)).toEqual(expect.arrayContaining(['bg', 'ink', 'primary', 'font-heading', 'font-body']));
+      expect(Object.keys(theme.tokens), theme.id).toEqual(expect.arrayContaining(REQUIRED_TOKENS));
+      expect(theme.description, theme.id).toMatch(/Good for .+\.$/);
+    }
+  });
+
+  it('keeps text readable in every theme (WCAG AA: 4.5:1 for text, 3:1 for the accent)', async () => {
+    for (const theme of await readThemeLibrary(PLUGIN_ROOT)) {
+      for (const [foreground, background, minimum] of CONTRAST_PAIRS) {
+        const ratio = contrastRatio(theme.tokens[foreground] ?? '', theme.tokens[background] ?? '');
+        expect(ratio, `${theme.id}: ${foreground} on ${background}`).toBeGreaterThanOrEqual(minimum);
+      }
+    }
+  });
+
+  it('loads the heading weight each theme asks for', async () => {
+    for (const theme of await readThemeLibrary(PLUGIN_ROOT)) {
+      const weights = theme.fonts.flatMap((font) => font.split('wght@')[1]?.split(';') ?? []);
+      expect(weights, theme.id).toContain(theme.tokens['heading-weight']);
     }
   });
 

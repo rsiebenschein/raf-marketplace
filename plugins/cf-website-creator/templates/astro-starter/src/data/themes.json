@@ -4,7 +4,7 @@
     {
       "id": "classic",
       "name": "Classic",
-      "description": "Warm paper tones, a serif headline font and a centered header: calm and bookish.",
+      "description": "Warm paper tones, a serif headline font and a centered header: calm and bookish. Good for authors, teachers and professional services.",
       "fonts": ["Libre Baskerville:wght@400;700", "Source Sans 3:wght@400;600"],
       "tokens": {
         "bg": "#fbf8f3",
@@ -26,7 +26,7 @@
     {
       "id": "garden",
       "name": "Garden",
-      "description": "Soft greens and cream, rounded corners, a full-width photo on the home page: friendly and natural.",
+      "description": "Soft greens and cream, rounded corners, a full-width photo on the home page: friendly and natural. Good for yoga, gardens, food and community groups.",
       "fonts": ["Lora:wght@500;700", "Nunito Sans:wght@400;700"],
       "tokens": {
         "bg": "#f6f7f1",
@@ -48,7 +48,7 @@
     {
       "id": "studio",
       "name": "Studio",
-      "description": "Crisp white, black type and one bold accent color, with a big banner header: modern and confident.",
+      "description": "Crisp white, black type and one bold accent color, with a big banner header: modern and confident. Good for designers, makers, launches and small businesses.",
       "fonts": ["Space Grotesk:wght@500;700", "Inter:wght@400;600"],
       "tokens": {
         "bg": "#ffffff",
@@ -66,6 +66,161 @@
         "heading-weight": "700"
       },
       "layout": { "header": "banner", "hero": "cover", "footer": "simple" }
+    },
+    {
+      "id": "coast",
+      "name": "Coast",
+      "description": "Ocean blue, sandy neutrals and clean lines, with the logo on the left: fresh and airy. Good for travel, outdoor activities, coaching and services.",
+      "fonts": ["Raleway:wght@600;700", "Open Sans:wght@400;600"],
+      "tokens": {
+        "bg": "#f7fafc",
+        "surface": "#ffffff",
+        "ink": "#14303f",
+        "muted": "#4f6573",
+        "primary": "#0e6488",
+        "primary-ink": "#ffffff",
+        "accent": "#a86a12",
+        "line": "#d9e4ea",
+        "font-heading": "Raleway, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+        "font-body": "'Open Sans', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+        "radius": "0.5rem",
+        "shadow": "0 2px 8px rgb(20 48 63 / 0.10)",
+        "heading-weight": "700"
+      },
+      "layout": { "header": "left", "hero": "split", "footer": "simple" }
+    },
+    {
+      "id": "elegant",
+      "name": "Elegant",
+      "description": "Ivory, charcoal and a touch of gold with a refined serif and square corners: polished and upmarket. Good for authors, consultants, venues and boutiques.",
+      "fonts": ["Playfair Display:wght@500;700", "Lato:wght@400;700"],
+      "tokens": {
+        "bg": "#fcfbf8",
+        "surface": "#f4f1ea",
+        "ink": "#1d1d1f",
+        "muted": "#5c5a55",
+        "primary": "#2b2b2e",
+        "primary-ink": "#fcfbf8",
+        "accent": "#8a6a2c",
+        "line": "#e3ddd0",
+        "font-heading": "'Playfair Display', Georgia, 'Times New Roman', serif",
+        "font-body": "Lato, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+        "radius": "0",
+        "shadow": "none",
+        "heading-weight": "700"
+      },
+      "layout": { "header": "centered", "hero": "full", "footer": "columns" }
+    },
+    {
+      "id": "sunny",
+      "name": "Sunny",
+      "description": "Warm cream, coral and teal with soft round shapes and a big colored banner: cheerful and playful. Good for children, cafés, clubs and events.",
+      "fonts": ["Fredoka:wght@500;600", "Nunito:wght@400;700"],
+      "tokens": {
+        "bg": "#fffaf0",
+        "surface": "#fff1d6",
+        "ink": "#2b2118",
+        "muted": "#6b5a48",
+        "primary": "#c2410c",
+        "primary-ink": "#ffffff",
+        "accent": "#0f766e",
+        "line": "#f3dfb8",
+        "font-heading": "Fredoka, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+        "font-body": "Nunito, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+        "radius": "1.25rem",
+        "shadow": "0 6px 0 rgb(43 33 24 / 0.08)",
+        "heading-weight": "600"
+      },
+      "layout": { "header": "banner", "hero": "split", "footer": "columns" }
+    },
+    {
+      "id": "heritage",
+      "name": "Heritage",
+      "description": "Parchment, burgundy and a classic book typeface: traditional and trustworthy. Good for history, churches, family businesses and memoirs.",
+      "fonts": ["EB Garamond:wght@500;700", "Source Serif 4:wght@400;600"],
+      "tokens": {
+        "bg": "#f7f1e3",
+        "surface": "#fffaf0",
+        "ink": "#2a1f1a",
+        "muted": "#6a5a4e",
+        "primary": "#7a1f2b",
+        "primary-ink": "#ffffff",
+        "accent": "#86691b",
+        "line": "#e2d6bd",
+        "font-heading": "'EB Garamond', Garamond, Georgia, serif",
+        "font-body": "'Source Serif 4', Georgia, 'Times New Roman', serif",
+        "radius": "0.125rem",
+        "shadow": "0 1px 2px rgb(42 31 26 / 0.15)",
+        "heading-weight": "700"
+      },
+      "layout": { "header": "centered", "hero": "cover", "footer": "columns" }
+    },
+    {
+      "id": "blossom",
+      "name": "Blossom",
+      "description": "Blush pink, plum and gentle curves under a plum banner: soft and warm. Good for wellness, beauty, weddings and florists.",
+      "fonts": ["Cormorant Garamond:wght@600;700", "Mulish:wght@400;700"],
+      "tokens": {
+        "bg": "#fdf7f6",
+        "surface": "#ffffff",
+        "ink": "#3a2430",
+        "muted": "#735a66",
+        "primary": "#8e3b5f",
+        "primary-ink": "#ffffff",
+        "accent": "#b54a70",
+        "line": "#f0dde2",
+        "font-heading": "'Cormorant Garamond', Georgia, serif",
+        "font-body": "Mulish, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+        "radius": "1.5rem",
+        "shadow": "0 8px 24px rgb(142 59 95 / 0.10)",
+        "heading-weight": "700"
+      },
+      "layout": { "header": "banner", "hero": "full", "footer": "simple" }
+    },
+    {
+      "id": "minimal",
+      "name": "Minimal",
+      "description": "White space, near-black type and one quiet font: simple and calm, so photos and words stand out. Good for photographers, artists and portfolios.",
+      "fonts": ["DM Sans:wght@400;500;700"],
+      "tokens": {
+        "bg": "#ffffff",
+        "surface": "#fafafa",
+        "ink": "#18181b",
+        "muted": "#52525b",
+        "primary": "#18181b",
+        "primary-ink": "#ffffff",
+        "accent": "#71717a",
+        "line": "#ececee",
+        "font-heading": "'DM Sans', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+        "font-body": "'DM Sans', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+        "radius": "0.25rem",
+        "shadow": "none",
+        "heading-weight": "500"
+      },
+      "layout": { "header": "centered", "hero": "full", "footer": "simple" }
+    },
+    {
+      "id": "night",
+      "name": "Night",
+      "description": "A dark background with light text and a golden accent: dramatic and modern. Good for music, theatre, photography and evening events.",
+      "fonts": ["Syne:wght@600;700", "Manrope:wght@400;600"],
+      "tokens": {
+        "bg": "#111418",
+        "surface": "#1b2027",
+        "ink": "#eef1f5",
+        "muted": "#a7b0bc",
+        "primary": "#8ab4f8",
+        "primary-ink": "#0d1117",
+        "accent": "#f5b942",
+        "line": "#2d343e",
+        "font-heading": "Syne, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+        "font-body": "Manrope, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+        "radius": "0.5rem",
+        "shadow": "0 4px 16px rgb(0 0 0 / 0.45)",
+        "heading-weight": "700",
+        "color-scheme": "dark"
+      },
+      "layout": { "header": "left", "hero": "cover", "footer": "columns" }
     }
   ]
 }

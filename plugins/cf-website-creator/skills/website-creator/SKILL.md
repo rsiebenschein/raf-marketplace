@@ -16,8 +16,8 @@ The owner may not be technical. Talk in plain language and keep technical detail
 
 When the owner wants a new website (or `detect_site` finds an empty folder), follow the `new-site` prompt:
 
-1. `start_site_interview` with the folder, the owner's request and any answers already clear (`known`). It returns only the questions still open, the presets and the looks (themes).
-2. Ask a few questions at a time in plain language; suggest a preset and show its menu. Placeholder text is fine to start.
+1. `start_site_interview` with the folder, the owner's request and any answers already clear (`known`). It returns only the questions still open, the presets and the 10 looks (themes), each with what it suits.
+2. Ask a few questions at a time in plain language; suggest a preset and show its menu. Placeholder text is fine to start. Choose about three looks whose descriptions fit the owner's mood, colors and purpose (`themes`).
 3. Summarize the plan and get a yes, then call `create_site`. If it asks for a name and email for the history, ask the owner and call it again with `gitName` and `gitEmail`.
 4. Work through what `check_setup` reports next with `setup_wizard` (for example `install-dependencies`, then the settings file).
 

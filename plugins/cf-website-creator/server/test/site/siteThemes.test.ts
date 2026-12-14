@@ -20,7 +20,7 @@ describe('themes: list_themes / set_theme (08, D45, D47)', () => {
     const overview = await listThemes(folder, PLUGIN_ROOT);
     expect(overview.active).toBe('classic');
     expect(overview.siteThemes.map((theme) => [theme.id, theme.active])).toEqual([['classic', true], ['garden', false], ['studio', false]]);
-    expect(overview.moreThemes).toEqual([]);
+    expect(overview.moreThemes.map((theme) => theme.id)).toEqual(['coast', 'elegant', 'sunny', 'heritage', 'blossom', 'minimal', 'night']);
   });
 
   it('switches the look with overrides, prunes the others and syncs the manifest', async () => {

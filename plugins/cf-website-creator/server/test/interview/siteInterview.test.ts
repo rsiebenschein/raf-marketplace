@@ -22,7 +22,7 @@ describe('startSiteInterview (09 §4)', () => {
     expect(plan.readyToCreate).toBe(false);
     expect(plan.presets.map((preset) => preset.id)).toEqual(['author', 'small-business', 'portfolio', 'event', 'blank']);
     expect(plan.presets[0]?.menu).toBe('Home · Books (My First Book) · About · Events · Contact, plus hidden /book');
-    expect(plan.themes.map((theme) => theme.id)).toEqual(['classic', 'garden', 'studio']);
+    expect(plan.themes.map((theme) => theme.id)).toEqual(['classic', 'garden', 'studio', 'coast', 'elegant', 'sunny', 'heritage', 'blossom', 'minimal', 'night']);
   });
 
   it('drops answers from spec/brief.md and from the request; ignores unknown ids and blanks', async () => {

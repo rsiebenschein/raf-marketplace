@@ -71,7 +71,7 @@ function describeBackupList(backups: SiteBackups, shown: readonly NamedSnapshot[
   if (shown.length === 0) {
     return `No backup copies yet in ${backups.folder}. One is made when something goes live, once a day after changes, or with backup_now.`;
   }
-  const lines = shown.map((snapshot) => `- ${snapshot.day} ${snapshot.time.slice(0, 2)}:${snapshot.time.slice(2)}, ${KIND_WORDS[snapshot.kind]}: version ${snapshot.commit} (${snapshot.fileName})`);
+  const lines = shown.map((snapshot) => `- ${snapshot.day} ${snapshot.time.slice(0, 2)}:${snapshot.time.slice(2, 4)}, ${KIND_WORDS[snapshot.kind]}: version ${snapshot.commit} (${snapshot.fileName})`);
   const more = backups.snapshots.length > shown.length ? `\n(${String(backups.snapshots.length - shown.length)} older copies not shown.)` : '';
   return `Backup copies in ${backups.folder}, newest first:\n${lines.join('\n')}${more}`;
 }

@@ -1,9 +1,9 @@
 import { slugFromTitle } from '../site/slugs.js';
 
 /**
- * Snapshot zip names (04, D69): <site>_<YYYY-MM-DD>_<HHMM>_<kind>_<commit8>_<slug>.zip in local time,
+ * Snapshot zip names (04, D69): <site>_<YYYY-MM-DD>_<HHMMSS>_<kind>_<commit8>_<slug>.zip in local time,
  * so they sort by date, say what they are, and name the saved version they hold. A site id never
- * contains "_", so the parts split cleanly.
+ * contains "_", so the parts split cleanly. Names from v0.8.0 have HHMM (no seconds) and still parse.
  */
 export const SNAPSHOT_KINDS = ['published', 'daily', 'manual'] as const;
 export type SnapshotKind = (typeof SNAPSHOT_KINDS)[number];
@@ -11,7 +11,7 @@ export type SnapshotKind = (typeof SNAPSHOT_KINDS)[number];
 const MAX_NAME_SLUG_LENGTH = 40;
 const ZIP_EXTENSION = '.zip';
 const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-const TIME_PATTERN = /^\d{4}$/;
+const TIME_PATTERN = /^\d{4}(\d{2})?$/;
 const COMMIT_PATTERN = /^[0-9a-f]{8}$/;
 const MILLISECONDS_PER_DAY = 86_400_000;
 
@@ -19,7 +19,7 @@ export interface SnapshotName {
   siteId: string;
   /** Local date, YYYY-MM-DD. */
   day: string;
-  /** Local time, HHMM. */
+  /** Local time, HHMMSS (HHMM in names written by v0.8.0). */
   time: string;
   kind: SnapshotKind;
   /** The first 8 characters of the saved version's commit. */
@@ -55,10 +55,10 @@ export function parseSnapshotFileName(fileName: string): NamedSnapshot | undefin
   return valid ? { fileName, siteId, day, time, kind, commit, slug } : undefined;
 }
 
-/** The computer's local date (YYYY-MM-DD) and time (HHMM): what the owner sees in the folder. */
+/** The computer's local date (YYYY-MM-DD) and time (HHMMSS): what the owner sees in the folder. */
 export function localStamp(at: Date): { day: string; time: string } {
   const pad = (value: number): string => String(value).padStart(2, '0');
-  return { day: `${String(at.getFullYear())}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}`, time: `${pad(at.getHours())}${pad(at.getMinutes())}` };
+  return { day: `${String(at.getFullYear())}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}`, time: `${pad(at.getHours())}${pad(at.getMinutes())}${pad(at.getSeconds())}` };
 }
 
 /** Whole calendar days from one YYYY-MM-DD to another. */

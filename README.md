@@ -22,4 +22,4 @@ This repo is private, so installing needs GitHub access to it: git credentials o
 
 | Plugin | What it does | Works in |
 |--------|--------------|----------|
-| `cf-website-creator` | Create and maintain a static website on Cloudflare by talking to Claude: guided setup, drafts, publish, rollback, backups | Claude Code, Desktop Code tab, Desktop Cowork (skills only in plain chat) |
+| `cf-website-creator` | Create and maintain a static website on Cloudflare by talking to Claude: guided setup, 10 looks to try, drafts, publish, rollback, backups | Claude Code, Desktop Code tab, Desktop Cowork (skills only in plain chat) |

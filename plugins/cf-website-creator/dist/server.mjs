@@ -44169,7 +44169,7 @@ function defaultServerDependencies() {
 
 // src/serverIdentity.ts
 var SERVER_NAME = "cf-website-creator";
-var SERVER_VERSION = "0.8.0";
+var SERVER_VERSION = "0.9.0";
 var SERVER_INSTRUCTIONS = [
   "This server creates and maintains one person's static website, hosted on Cloudflare.",
   "The site owner may not be technical: talk in plain language and keep technical detail out of replies.",
@@ -44195,7 +44195,7 @@ function newSiteInstructions(request, folder) {
     "1. Call detect_site with the folder. Continue only if it is empty or new (if it holds other files, ask before using it; never the home folder or a whole drive).",
     "2. Call start_site_interview with the folder, the request, and any answers already clear from it (known).",
     "3. Ask the remaining questions in plain language, a few at a time; suggest the preset and show its menu. Placeholder text is fine.",
-    "4. Summarize the plan (name, purpose, menu, looks to try) and ask the owner to confirm.",
+    "4. Pick the looks to try (themes) whose descriptions fit the mood, colors and purpose. Summarize the plan (name, purpose, menu, looks to try) and ask the owner to confirm.",
     "5. Call create_site with the answers. If it asks for a name and email for the history, ask the owner and call it again with gitName and gitEmail.",
     "6. Tell the owner what was created, then work through check_setup's next item (setup_wizard; install-dependencies needs the internet). Never ask for access keys in the chat."
   ].join("\n");
@@ -45075,7 +45075,7 @@ var SNAPSHOT_KINDS = ["published", "daily", "manual"];
 var MAX_NAME_SLUG_LENGTH = 40;
 var ZIP_EXTENSION = ".zip";
 var DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-var TIME_PATTERN = /^\d{4}$/;
+var TIME_PATTERN = /^\d{4}(\d{2})?$/;
 var COMMIT_PATTERN = /^[0-9a-f]{8}$/;
 var MILLISECONDS_PER_DAY = 864e5;
 function snapshotFileName(request) {
@@ -45093,7 +45093,7 @@ function parseSnapshotFileName(fileName) {
 }
 function localStamp(at) {
   const pad = (value) => String(value).padStart(2, "0");
-  return { day: `${String(at.getFullYear())}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}`, time: `${pad(at.getHours())}${pad(at.getMinutes())}` };
+  return { day: `${String(at.getFullYear())}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}`, time: `${pad(at.getHours())}${pad(at.getMinutes())}${pad(at.getSeconds())}` };
 }
 function daysBetween(fromDay, toDay) {
   return Math.round((dayNumber(toDay) - dayNumber(fromDay)) / MILLISECONDS_PER_DAY);
@@ -45149,7 +45149,7 @@ async function readFolderNames(folder) {
   }
 }
 function sortKey(snapshot) {
-  return `${snapshot.day}_${snapshot.time}_${snapshot.fileName}`;
+  return `${snapshot.day}_${snapshot.time.padEnd(6, "0")}_${snapshot.fileName}`;
 }
 async function removeExpiredDailySnapshots(snapshotsFolder, siteId, retention) {
   const [, ...older] = await listSiteSnapshots(snapshotsFolder, siteId);
@@ -47752,7 +47752,7 @@ function describeBackupList(backups, shown) {
   if (shown.length === 0) {
     return `No backup copies yet in ${backups.folder}. One is made when something goes live, once a day after changes, or with backup_now.`;
   }
-  const lines = shown.map((snapshot) => `- ${snapshot.day} ${snapshot.time.slice(0, 2)}:${snapshot.time.slice(2)}, ${KIND_WORDS[snapshot.kind]}: version ${snapshot.commit} (${snapshot.fileName})`);
+  const lines = shown.map((snapshot) => `- ${snapshot.day} ${snapshot.time.slice(0, 2)}:${snapshot.time.slice(2, 4)}, ${KIND_WORDS[snapshot.kind]}: version ${snapshot.commit} (${snapshot.fileName})`);
   const more = backups.snapshots.length > shown.length ? `
 (${String(backups.snapshots.length - shown.length)} older copies not shown.)` : "";
   return `Backup copies in ${backups.folder}, newest first:
@@ -49106,7 +49106,7 @@ function pageFileRelativePath(pagePath, flavor = path33) {
 
 // src/create/siteDesign.ts
 var DEFAULT_THEME_COUNT = 3;
-var STARTER_TEMPLATE_VERSION = "1.0.0";
+var STARTER_TEMPLATE_VERSION = "1.1.0";
 function designSite(request, library, today) {
   const siteId = request.siteId ?? slugFromTitle(request.siteName);
   assertValidSiteId(siteId);
@@ -49612,7 +49612,7 @@ var INTERVIEW_QUESTIONS = [
   { id: "preset", group: "Structure", question: "Which starting point fits best?", hint: "Each comes with a ready-made menu that can be changed.", choices: ["author", "small-business", "portfolio", "event", "blank"], required: true, createSiteField: "preset" },
   { id: "menu", group: "Structure", question: "Which menu sections and pages should it have?", hint: "Show the preset menu and ask what to add, rename or remove. At most two levels: a menu item can have pages under it.", required: false, createSiteField: "menu" },
   { id: "hiddenPages", group: "Structure", question: "Any pages that should exist without being in the menu?", hint: "For example a short /book address for a QR code or a flyer.", required: false, createSiteField: "hiddenPages" },
-  { id: "themeCount", group: "Look", question: "How many looks (themes) would you like to try on the draft?", hint: "Default 3. The draft has a picker to switch between them; the live site gets the one chosen.", required: false, createSiteField: "themeCount" },
+  { id: "themeCount", group: "Look", question: "How many looks (themes) would you like to try on the draft?", hint: "Default 3, up to 10. The draft has a picker to switch between them; the live site gets the one chosen.", required: false, createSiteField: "themeCount" },
   { id: "mood", group: "Look", question: "Which few words describe the feel you want?", hint: "For example: calm, natural, elegant.", required: false, createSiteField: "mood" },
   { id: "colors", group: "Look", question: "Any colors to use, or to avoid?", required: false, createSiteField: "colors" },
   { id: "likedSites", group: "Look", question: "Are there websites whose look you like?", required: false, createSiteField: "likedSites" },
@@ -49777,7 +49777,7 @@ var CreateSiteInput = external_exports.object({
   preset: external_exports.enum(SITE_PRESETS),
   menu: external_exports.array(MenuItem).optional().describe("The owner's menu, replacing the preset's. A Home page is added first when missing."),
   hiddenPages: external_exports.array(external_exports.string().min(1)).optional().describe(`Titles of pages that exist without a menu entry, e.g. ["Book"] for /book; replaces the preset's.`),
-  themes: external_exports.array(external_exports.string().min(1)).optional().describe("Theme ids to try (see start_site_interview); default: the first themeCount."),
+  themes: external_exports.array(external_exports.string().min(1)).optional().describe("Theme ids to try: pick from start_site_interview's list the ones whose description fits the owner's mood, colors and purpose; default: the first themeCount."),
   themeCount: external_exports.number().int().min(1).max(10).optional(),
   activeTheme: external_exports.string().min(1).optional(),
   mood: external_exports.string().optional(),

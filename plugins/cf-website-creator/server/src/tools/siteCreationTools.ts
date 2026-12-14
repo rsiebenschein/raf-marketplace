@@ -30,7 +30,7 @@ const CreateSiteInput = z.object({
   preset: z.enum(SITE_PRESETS),
   menu: z.array(MenuItem).optional().describe("The owner's menu, replacing the preset's. A Home page is added first when missing."),
   hiddenPages: z.array(z.string().min(1)).optional().describe("Titles of pages that exist without a menu entry, e.g. [\"Book\"] for /book; replaces the preset's."),
-  themes: z.array(z.string().min(1)).optional().describe('Theme ids to try (see start_site_interview); default: the first themeCount.'),
+  themes: z.array(z.string().min(1)).optional().describe("Theme ids to try: pick from start_site_interview's list the ones whose description fits the owner's mood, colors and purpose; default: the first themeCount."),
   themeCount: z.number().int().min(1).max(10).optional(),
   activeTheme: z.string().min(1).optional(),
   mood: z.string().optional(),

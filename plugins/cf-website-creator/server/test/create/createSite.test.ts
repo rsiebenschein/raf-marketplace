@@ -33,7 +33,7 @@ describe('createSite', () => {
   it('creates the folder, copies the template and writes the spec, menu, pages and themes', async () => {
     const { dependencies, folder } = await creationFixture(temp);
     const site = await createSite(sampleCreateRequest(folder, { themeCount: 2, contactEmail: 'hello@sunrise.example', showEmail: true }), dependencies);
-    expect(site.manifest).toEqual({ siteId: 'sunrise-yoga', displayName: 'Sunrise Yoga', templateVersion: '1.0.0', createdAt: '2026-12-13', deployMode: 'direct', activeTheme: 'classic' });
+    expect(site.manifest).toEqual({ siteId: 'sunrise-yoga', displayName: 'Sunrise Yoga', templateVersion: '1.1.0', createdAt: '2026-12-13', deployMode: 'direct', activeTheme: 'classic' });
     expect(await readSiteManifest(folder)).toEqual(site.manifest);
     expect(site.pages.map((page) => page.path)).toEqual(['/', '/services', '/about', '/gallery', '/contact']);
     expect(site.themes).toEqual(['classic', 'garden']);

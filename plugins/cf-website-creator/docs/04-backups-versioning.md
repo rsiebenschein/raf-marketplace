@@ -19,7 +19,7 @@ Layer 3 is required (D24). It gives the developer a way to see exactly what chan
 
 - **Where**: `BACKUP_DIR/snapshots/` (original photos go to `BACKUP_DIR/originals/`, 12). `BACKUP_DIR` must already exist: a Drive folder that isn't mounted is reported, never recreated locally.
 - **What**: `git archive` of one saved version, under a top folder named after the site. Only what the history holds, so never `node_modules`, `dist` or secrets. Written as `….zip.partial`, then renamed, so the sync never uploads half a file.
-- **Name**: `<site>_<YYYY-MM-DD>_<HHMM>_<kind>_<commit8>_<description>.zip`, local time. Kinds: `published` (after every `publish` and `rollback_live`), `daily` (after the first saved change of a day, if the newest zip holds another version) and `manual` (`backup_now`).
+- **Name**: `<site>_<YYYY-MM-DD>_<HHMMSS>_<kind>_<commit8>_<description>.zip`, local time (v0.8.0 wrote `<HHMM>`; those still list, as second 00). Kinds: `published` (after every `publish` and `rollback_live`), `daily` (after the first saved change of a day, if the newest zip holds another version) and `manual` (`backup_now`).
 - **Never in the way**: an automatic copy that can't be written becomes a plain note on the change or publish, never a failure. No backup folder set: nothing happens and nothing is said (`check_setup` lists it as optional).
 - **Retention**: after each new zip, `daily` zips older than `BACKUP_KEEP_DAYS` are removed, never the newest zip, never `published` or `manual` ones, never another site's or any other file. No tool deletes backups (01 E8).
 - **Restoring**: `restore_version` from the history is the normal way back; a zip is for a lost or broken computer (unzip it, or clone from GitHub).

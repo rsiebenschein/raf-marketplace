@@ -12,7 +12,8 @@ The computer also needs **Node.js 22 or newer** and **Git** (Git for Windows on 
 
 | Surface | MCP server (the tools) | Skills |
 |---------|------------------------|--------|
-| Claude Desktop → **Cowork**, session on this computer | ✅ ("Runs in each session") | ✅ |
+| Claude Desktop → **Cowork**, session on this computer (legacy: separate **Chat** / **Cowork**) | ✅ ("Runs in each session") | ✅ |
+| Claude Desktop, unified Claude (no separate **Cowork** option; tasks run in the cloud) | ❓ to confirm in the Windows pilot (15, D73): docs say local connectors work while Desktop is open | ✅ |
 | Claude Desktop → **Code** tab, local session | ✅ | ✅ |
 | Claude Code in a terminal | ✅ | ✅ |
 | claude.ai chat (web, desktop, mobile) | ❌ local servers are ignored | ✅ (they explain, but can't change the website) |
@@ -25,7 +26,7 @@ Plugins added on claude.ai sync to the account: Cowork loads them when a task st
 2. Select **Add**, then one of:
    - **Add marketplace** (gets updates): enter `rsiebenschein/raf-marketplace`. The repository is private, so the dialog asks to connect a GitHub account and to give the **Claude GitHub App** access to the repository (**Connect GitHub** / **Install the Claude GitHub App**). The GitHub account connected must be able to see the repository (the developer's own, or one added as a collaborator). Then select the plugin **Raf's Cloudflare Website Creator** and **Add**.
    - **Upload plugin** (no GitHub needed, no automatic updates): upload the zip the developer made (below).
-3. Start a new Cowork task **on this computer** in the website's folder, and say "check my website setup".
+3. Give Claude the website's folder and say "check my website setup". Legacy accounts (the message box shows **Chat** and **Cowork**): select **Cowork**, then **Project or folder** → **Add folder**. Unified accounts (no such options, Pro/Max/Ultra since 2026): start a conversation in Claude Desktop and connect the folder; Desktop must stay open. If the website tools don't appear there, use the Desktop **Code** tab (below), whose local sessions run the plugin's server on the computer. Checked against Anthropic's Cowork docs (overview, surfaces, legacy get-started) on 2026-12-14; the Windows pilot (15) confirms which works.
 
 Ask for a screenshot before each of these clicks the first time: the plugins page has changed names before.
 

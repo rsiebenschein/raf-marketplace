@@ -91,6 +91,8 @@ Choosing: *"I like Garden, but with the header from Classic"* → the MCP's `set
 
 **As built in M3** (D45–D48): blocks are front-matter data in each page (`hero`, `blocks:`), not components inside the Markdown, which makes the embed allow-list enforceable. The picker is shown or hidden in the browser from the address (localhost and draft links only), so the live site is the exact build that was checked as a draft.
 
+**As built in M8** (D72): the library has 10 looks (Classic, Garden, Studio, Coast, Elegant, Sunny, Heritage, Blossom, Minimal, Night), each its own mix of the 3 header × 3 hero × 2 footer variants. Claude picks about three for the draft from their "Good for …" descriptions and the owner's mood answers; `list_themes` offers the rest and `set_theme` adds any of them later. Tests hold every theme to WCAG AA contrast.
+
 ### Tools
 
 | Tool | Does |
