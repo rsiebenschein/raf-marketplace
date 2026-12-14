@@ -103,8 +103,8 @@ function describeDrafts(drafts: readonly CloudflareVersion[]): string[] {
   return ['Drafts never published:', ...drafts.map((draft) => `- "${versionLabel(draft)}" (uploaded ${describeCloudflareTime(draft.uploadedAt)}) [version ${draft.shortId}]`)];
 }
 
-function versionLabel(version: CloudflareVersion): string {
-  return version.message === '' ? `version ${String(version.number)}` : version.message;
+function versionLabel(version: Pick<CloudflareVersion, 'message' | 'shortId'>): string {
+  return version.message === '' ? `version ${version.shortId}` : version.message;
 }
 
 function healthNote(health: HealthCheck | undefined): string {

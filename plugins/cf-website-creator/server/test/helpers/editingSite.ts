@@ -19,6 +19,7 @@ export interface EditingSiteFixture {
 export interface EditingSiteOptions {
   /** false: no GitHub settings in the .env (backup "not configured"). */
   github?: boolean;
+  deployMode?: 'direct' | 'git';
 }
 
 /**
@@ -31,7 +32,7 @@ export async function createEditingSite(temp: TempFolders, options: EditingSiteO
   const githubRoot = await temp.create('cfwc-github-');
   const backupFolder = await temp.create('cfwc-backup-');
   const githubWeb = await createLocalGitHub(githubRoot, SITE_REPO);
-  const envOverrides = { SITE_SOURCE_DIR: fixture.folder, BACKUP_DIR: backupFolder, CLOUDFLARE_WORKER_NAME: 'sunrise-yoga', GITHUB_REPO: options.github === false ? undefined : SITE_REPO };
+  const envOverrides = { SITE_SOURCE_DIR: fixture.folder, BACKUP_DIR: backupFolder, CLOUDFLARE_WORKER_NAME: 'sunrise-yoga', GITHUB_REPO: options.github === false ? undefined : SITE_REPO, DEPLOY_MODE: options.deployMode ?? 'direct' };
   await writeFiles(fixture.dependencies.locations.configHome, { [path.join('sites', 'sunrise-yoga.env')]: fakeEnvText(envOverrides) });
   const dependencies = { ...fixture.dependencies, endpoints: { ...DEFAULT_SERVICE_ENDPOINTS, githubWeb } };
   return { folder: fixture.folder, dependencies, githubRepository: path.join(githubRoot, ...`${SITE_REPO}.git`.split('/')), backupFolder };

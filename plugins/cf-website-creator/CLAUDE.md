@@ -4,7 +4,7 @@ A generic Claude plugin (MCP server + skills + Astro starter template) that lets
 
 ## Read before working
 
-- `docs/11-mcp-build-plan.md`: layout, milestones M0–M8, definition of done, open gaps G1–G11. **Start here**
+- `docs/11-mcp-build-plan.md`: layout, milestones M0–M8, definition of done, open gaps G1–G12. **Start here**
 - `docs/06-decisions.md`: decisions and open questions
 - Design: `docs/03` (tools, deploy modes, publish vs rollback), `docs/08` (navigation, themes), `docs/09` (site detection, setup doctor, interview), `docs/12` (images), `docs/13` (setup skills/guides)
 - `docs/10`: Cloudflare test account. The developer's test credentials are in `~/.cf-website-creator/sites/cf-smoke.env` (subdomain `raf-test`, Worker `cf-smoke`). Load them without printing; never echo, log or paste them
@@ -30,6 +30,7 @@ All commands run in `server/` (Node ≥ 22):
 - Lint enforces the rules it can: functions at most 20 lines (`src/`), no `console.log` (stdout is the MCP channel; log with `console.error`), no `exec`/`execSync`.
 - CI: `.github/workflows/ci.yml` at the repo root, macOS + Windows × Node 22/24, a real starter-template build on macOS + Windows, plus `claude plugin validate`.
 - Deploy (M5): `src/build/` (`build_site`: `npm run <script>` only, plain-language build errors, image audit) and `src/deploy/` (D57–D63): `DeployStrategy` (`deployStrategy.ts`) with `DirectDeployStrategy`; `siteDeploy.ts` does what both modes share (snapshot, confirm, file sync after rollback, health checks with `dependencies.wait`). The site's own wrangler runs with `dependencies.nodeExecutable` for `versions upload` only (plus the first-upload placeholder), the REST API for the rest (`workersApi.ts`). Tests: `test/helpers/deploySite.ts` (fake wrangler copied into the site's node_modules + stateful `FakeCloudflare`); `RUN_CF_TESTS=1` runs the live cycle on the throwaway Worker `cfwc-live-test` (`test/deploy/directDeploy.live.test.ts`).
+- Git deploy (M6, D65–D67): `GitDeployStrategy` (`src/deploy/gitDeploy.ts`) pushes the draft branch and waits for Workers Builds (`buildsApi.ts`, `buildWait.ts`), publish fast-forwards `main` (`githubBranches.ts`); list and rollback share `cloudflareLive.ts` with direct mode. Setup: `src/setup/workersBuildsCheck.ts` (`cloudflare.builds`), wizard steps in `wizardDeploySteps.ts`. Tests: `createDeploySite(temp, { mode: 'git' })` adds `FakeWorkersBuilds`, which builds what the local bare repo's branches move to; the live test needs `cf-git-smoke.env`.
 - Editing (M4): `src/sandbox/` (path checks, text/binary file IO), `src/history/siteChange.ts` (every change: snapshot → GitHub sync → apply/undo → CHANGELOG → summary → commit → push, D54), `src/history/versions.ts`, `src/site/` page/menu/theme operations, `src/media/` (add_image, sharp from the site's node_modules, D53). Tests: `test/helpers/editingSite.ts` (created site + local bare "GitHub").
 
 ## Non-negotiables

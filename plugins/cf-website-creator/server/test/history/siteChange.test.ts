@@ -23,13 +23,13 @@ async function addEventsPage(fixture: EditingSiteFixture): ReturnType<typeof sav
 }
 
 /** A second clone that pushes a change to the "GitHub" repository, as the developer would. */
-async function pushFromAnotherClone(temp: TempFolders, fixture: EditingSiteFixture, fileName: string): Promise<void> {
+async function pushFromAnotherClone(temp: TempFolders, fixture: EditingSiteFixture, fileName: string, branch = 'main'): Promise<void> {
   const clone = path.join(await temp.create('cfwc-clone-'), 'site');
-  await runGit(['clone', '--quiet', fixture.githubRepository, clone], { cwd: path.dirname(clone) });
+  await runGit(['clone', '--quiet', '--branch', branch, fixture.githubRepository, clone], { cwd: path.dirname(clone) });
   await writeFiles(clone, { [fileName]: 'from the developer\n' });
   await runGit(['add', '--all'], { cwd: clone });
   await runGit(['-c', 'user.name=Dev', '-c', 'user.email=dev@example.com', 'commit', '--quiet', '-m', 'Developer change'], { cwd: clone });
-  await runGit(['push', '--quiet', 'origin', 'HEAD:main'], { cwd: clone });
+  await runGit(['push', '--quiet', 'origin', `HEAD:${branch}`], { cwd: clone });
 }
 
 describe('saveSiteChange (snapshot → apply → CHANGELOG → summary → commit → backup)', () => {
@@ -106,6 +106,39 @@ describe('saveSiteChange (snapshot → apply → CHANGELOG → summary → commi
     fixture.dependencies.sessions = new EditingSessions();
     await expect(addEventsPage(fixture)).rejects.toBeInstanceOf(SiteHistoryDivergedError);
     expect(existsSync(path.join(fixture.folder, 'src', 'content', 'pages', 'events-2.md'))).toBe(false);
+  });
+});
+
+describe('saveSiteChange in git mode (D54, D65)', () => {
+  const temp = new TempFolders();
+  beforeEach(() => vi.spyOn(console, 'error').mockImplementation(() => undefined));
+  afterEach(async () => {
+    vi.restoreAllMocks();
+    await temp.removeAll();
+  });
+
+  it('pushes every change to the draft branch only; main moves only on publish', async () => {
+    const fixture = await createEditingSite(temp, { deployMode: 'git' });
+    const { saved } = await addEventsPage(fixture);
+    expect(saved.backup.status).toBe('pushed');
+    expect(await headOf(fixture.githubRepository, 'draft')).toBe(saved.version);
+    await expect(headOf(fixture.githubRepository, 'main')).rejects.toThrow();
+  });
+
+  it('brings in changes from both branches before the session\'s first change, and stops when main diverged', async () => {
+    const fixture = await createEditingSite(temp, { deployMode: 'git' });
+    await addEventsPage(fixture);
+    await runGit(['push', '--quiet', fixture.githubRepository, 'HEAD:refs/heads/main'], { cwd: fixture.folder });
+    await pushFromAnotherClone(temp, fixture, 'from-draft.txt', 'draft');
+    fixture.dependencies.sessions = new EditingSessions();
+    const site = await requireEditableSite(fixture.folder);
+    const { saved } = await saveSiteChange(site, { apply: () => addPage(site.folder, { title: 'News' }), describe: () => 'Added News' }, fixture.dependencies);
+    expect(saved.sync).toBe('fast-forwarded');
+    expect(existsSync(path.join(fixture.folder, 'from-draft.txt'))).toBe(true);
+    await pushFromAnotherClone(temp, fixture, 'from-main.txt', 'main');
+    fixture.dependencies.sessions = new EditingSessions();
+    await expect(addEventsPage(fixture)).rejects.toMatchObject({ technicalDetail: expect.stringContaining('main') as unknown });
+    await expect(addEventsPage(fixture)).rejects.toBeInstanceOf(SiteHistoryDivergedError);
   });
 });
 

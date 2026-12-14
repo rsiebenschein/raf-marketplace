@@ -11,6 +11,8 @@ const STEP_FOCUS: Partial<Record<WizardStep, readonly string[]>> = {
   'verify-github': ['github.'],
   'install-dependencies': ['site.dependencies'],
   'enable-preview-urls': ['site.preview-urls'],
+  'create-worker': ['cloudflare.builds'],
+  'verify-workers-builds': ['cloudflare.builds'],
 };
 
 export function describeSetupReport(report: SetupReport): string {

@@ -1,17 +1,8 @@
+import type { BuildProblem } from '../build/errors.js';
 import { SiteError } from '../errors/siteError.js';
 import { describeCloudflareTime } from './cloudflareTime.js';
 import type { OutsideLiveChange } from './liveFiles.js';
 import { DEPLOYED_BY_WORDS } from './liveHistory.js';
-
-export class DeployModeNotReadyError extends SiteError {
-  readonly code = 'DEPLOY_MODE_NOT_READY';
-  constructor(mode: string) {
-    super(
-      'This website is set to go online through GitHub (DEPLOY_MODE=git), which this version of the plugin can\'t do yet. To upload drafts from this computer, set DEPLOY_MODE=direct in the settings file (setup_wizard step open-env).',
-      `Deploy mode ${mode} is not implemented yet (M6)`,
-    );
-  }
-}
 
 export class DeploySettingsMissingError extends SiteError {
   readonly code = 'DEPLOY_SETTINGS_MISSING';
@@ -135,5 +126,80 @@ export class LiveChangedOutsideClaudeError extends SiteError {
       `Live deployment ${entry.deploymentId} (${entry.by}) serves ${version.versionId} from commit ${version.commit}, which the history does not contain`,
     );
     this.details = { versionId: version.versionId, shortId: version.shortId, since: entry.since, by: entry.by };
+  }
+}
+
+export class BuildsAccessDeniedError extends SiteError {
+  readonly code = 'CLOUDFLARE_BUILDS_ACCESS_DENIED';
+  constructor(detail: string) {
+    super(
+      "The website's Cloudflare access key can't read how Cloudflare builds the website. In git mode it has to be a user API token (made under My Profile → API Tokens) with Workers Scripts: Edit and Workers Builds Configuration: Read. check_setup shows what's missing; the cloudflare-token guide explains it.",
+      `Workers Builds API refused the token: ${detail}`,
+    );
+  }
+}
+
+export class WorkersBuildsNotConnectedError extends SiteError {
+  readonly code = 'WORKERS_BUILDS_NOT_CONNECTED';
+  constructor(workerName: string) {
+    super(
+      "The website's Worker on Cloudflare isn't connected to its GitHub repository yet, so Cloudflare can't build drafts or publish. Nothing went live. check_setup and the workers-builds guide walk through connecting it.",
+      `Worker ${workerName} has no Workers Builds configuration (or doesn't exist)`,
+    );
+  }
+}
+
+/** Cloudflare's build of the draft failed: the owner sees no draft, the live site is unchanged. */
+export class DraftBuildFailedError extends SiteError {
+  readonly code = 'DRAFT_BUILD_FAILED';
+  override readonly details: BuildProblem & { buildId: string };
+  constructor(problem: BuildProblem, buildId: string, outcome: string) {
+    super(
+      `Cloudflare couldn't build the draft, so there's no new draft link, and the live website is unchanged. The problem: ${problem.problem}`,
+      `Workers Builds build ${buildId} ended with ${outcome}`,
+    );
+    this.details = { ...problem, buildId };
+  }
+}
+
+export class PublishBuildFailedError extends SiteError {
+  readonly code = 'PUBLISH_BUILD_FAILED';
+  override readonly details: BuildProblem & { buildId: string };
+  constructor(problem: BuildProblem, buildId: string, outcome: string) {
+    super(
+      `Cloudflare couldn't build the website for publishing, so the live website is unchanged. The problem: ${problem.problem}`,
+      `Workers Builds production build ${buildId} ended with ${outcome}`,
+    );
+    this.details = { ...problem, buildId };
+  }
+}
+
+export class BuildNotStartedError extends SiteError {
+  readonly code = 'BUILD_NOT_STARTED';
+  constructor(branch: string, commit: string, minutes: number) {
+    super(
+      `The changes are on GitHub, but Cloudflare didn't start building them within ${String(minutes)} minutes. Usually the Worker isn't connected to the GitHub repository, or its preview builds are switched off. check_setup tells which.`,
+      `No Workers Builds build of ${commit} on ${branch} appeared`,
+    );
+  }
+}
+
+export class BuildTookTooLongError extends SiteError {
+  readonly code = 'BUILD_TOOK_TOO_LONG';
+  constructor(buildId: string, minutes: number) {
+    super(
+      `Cloudflare is still building after ${String(minutes)} minutes. It may be busy: on the free plan it builds one thing at a time. Nothing is lost and nothing changed on the live website. Ask again in a few minutes and it will most likely be ready.`,
+      `Workers Builds build ${buildId} still not finished`,
+    );
+  }
+}
+
+export class GitHubPushFailedError extends SiteError {
+  readonly code = 'GITHUB_PUSH_FAILED';
+  constructor(branch: string, detail: string) {
+    super(
+      "I couldn't send the website's changes to GitHub (is the computer offline?). Nothing went live and nothing is lost. Please try again in a moment.",
+      `git push to ${branch} failed: ${detail}`,
+    );
   }
 }

@@ -36,6 +36,8 @@ If a tool says the live website was changed outside Claude (for example a rollba
 
 `build_site` checks the website builds without uploading; `upload_draft` builds by itself. Pass on its picture warnings (big files, missing descriptions) in plain words. A first upload puts a short "being prepared" page at the live address until the first publish.
 
+In git mode (`DEPLOY_MODE=git`) the same tools work, but Cloudflare builds from GitHub: a draft or publish can take a few minutes, so tell the owner it's on its way. A change made directly on GitHub's `main` goes live by itself and shows up as changed outside Claude ("from GitHub"): handle it as above. If a tool says Cloudflare isn't connected to GitHub or can't read the builds, call `check_setup` (guide `workers-builds` or `cloudflare-token`).
+
 ## Setup problems (always route here first)
 
 **If the website-creator tools (`detect_site`, `check_setup`, …) are unavailable, or any setup check fails, load the `website-setup` skill.** With no tools, it starts with its bootstrap guide (layer 0); otherwise it opens only the guide the failing check names. Use `setup_wizard` to fix items one at a time.

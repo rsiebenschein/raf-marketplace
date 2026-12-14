@@ -5,9 +5,10 @@ import { findSiteVersion, listSiteVersions, restoreFilesFrom, type SiteVersion }
 import type { ServerDependencies } from '../serverDependencies.js';
 import { ConfirmationRequiredError } from '../sandbox/errors.js';
 import { describeCloudflareTime } from './cloudflareTime.js';
-import { readDirectDeployTarget } from './deploySettings.js';
-import type { DeployStrategy, LiveVersions, RollbackVersion, UploadedDraft, WentLive } from './deployStrategy.js';
+import { readDeployTarget } from './deploySettings.js';
+import type { DeployStrategy, LiveVersions, PublishableDraft, RollbackVersion, UploadedDraft, WentLive } from './deployStrategy.js';
 import { DirectDeployStrategy } from './directDeploy.js';
+import { GitDeployStrategy } from './gitDeploy.js';
 import { FilesChangedSinceDraftError, LiveChangedOutsideClaudeError, RollbackSourceMissingError } from './errors.js';
 import { waitUntilReachable, type HealthCheck } from './healthCheck.js';
 import { findOutsideLiveChange, liveDeploymentLine, type OutsideLiveChange } from './liveFiles.js';
@@ -34,16 +35,19 @@ export interface LiveVersionsOutcome extends LiveVersions {
 }
 
 export type LiveChangeOutcome =
-  | { alreadyLive: true; version: CloudflareVersion }
-  | (WentLive & { alreadyLive: false; version: CloudflareVersion; health?: HealthCheck });
+  | { alreadyLive: true; version: PublishableDraft }
+  | (WentLive & { alreadyLive: false; version: PublishableDraft; health?: HealthCheck });
 
 /** broughtFilesInLine: the version was already live (set outside Claude), so only the files were brought in line. */
 export type RollbackOutcome = LiveChangeOutcome & { liveSince?: string; saved?: SavedChange; broughtFilesInLine?: LiveEntry };
 
-/** DEPLOY_MODE picks the strategy; git mode (M6) is refused with a plain message until then. */
+/** DEPLOY_MODE picks the strategy (D15): direct uploads from this computer, git lets Workers Builds do it. */
 export async function deployStrategyFor(site: EditableSite, dependencies: ServerDependencies): Promise<DeployStrategy> {
-  const sources = { locations: dependencies.locations, fetch: dependencies.fetch, cloudflareApi: dependencies.endpoints.cloudflareApi };
-  return new DirectDeployStrategy(await readDirectDeployTarget(site.manifest.siteId, sources), dependencies);
+  const { locations, fetch, endpoints } = dependencies;
+  const target = await readDeployTarget(site.manifest.siteId, { locations, fetch, cloudflareApi: endpoints.cloudflareApi, githubWeb: endpoints.githubWeb });
+  return target.mode === 'git'
+    ? new GitDeployStrategy({ site, cloudflare: target.cloudflare, github: target.github }, dependencies)
+    : new DirectDeployStrategy(target.cloudflare, dependencies);
 }
 
 /** Saves outside changes first, so the draft is exactly a saved version, then uploads it and opens its link (G9). */

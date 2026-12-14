@@ -17,7 +17,24 @@ export async function syncFromGitHub(folder: string, remote: BackupRemote, gitEx
     return 'not-configured';
   }
   const run = (args: string[]): ReturnType<typeof runGit> => runGit(args, { cwd: folder, gitExecutable, extraEnv: remote.extraEnv, timeoutMs: NETWORK_TIMEOUT_MS });
-  const fetched = await fetchRemoteBranch(run, remote);
+  const outcomes: SyncOutcome[] = [];
+  for (const branch of remote.syncBranches) {
+    const outcome = await syncBranch(run, remote.url, branch);
+    if (outcome === 'unreachable') {
+      return outcome;
+    }
+    outcomes.push(outcome);
+  }
+  return OUTCOME_PRIORITY.find((outcome) => outcomes.includes(outcome)) ?? 'no-backup-yet';
+}
+
+/** Git mode syncs two branches: one fast-forward is news; a branch not created yet (main before the first publish) isn't. */
+const OUTCOME_PRIORITY: readonly SyncOutcome[] = ['fast-forwarded', 'up-to-date', 'no-backup-yet'];
+
+type GitRunner = (args: string[]) => ReturnType<typeof runGit>;
+
+async function syncBranch(run: GitRunner, url: string, branch: string): Promise<SyncOutcome> {
+  const fetched = await fetchRemoteBranch(run, url, branch);
   if (fetched !== 'fetched') {
     return fetched;
   }
@@ -25,21 +42,19 @@ export async function syncFromGitHub(folder: string, remote: BackupRemote, gitEx
     return 'up-to-date';
   }
   if (!(await isAncestor(run, 'HEAD', 'FETCH_HEAD'))) {
-    throw new SiteHistoryDivergedError(remote.branch);
+    throw new SiteHistoryDivergedError(branch);
   }
   await run(['merge', '--ff-only', '--quiet', 'FETCH_HEAD']);
   return 'fast-forwarded';
 }
 
-type GitRunner = (args: string[]) => ReturnType<typeof runGit>;
-
-async function fetchRemoteBranch(run: GitRunner, remote: Extract<BackupRemote, { kind: 'configured' }>): Promise<'fetched' | 'no-backup-yet' | 'unreachable'> {
+async function fetchRemoteBranch(run: GitRunner, url: string, branch: string): Promise<'fetched' | 'no-backup-yet' | 'unreachable'> {
   try {
-    const { stdout } = await run(['ls-remote', remote.url, `refs/heads/${remote.branch}`]);
+    const { stdout } = await run(['ls-remote', url, `refs/heads/${branch}`]);
     if (stdout.trim() === '') {
       return 'no-backup-yet';
     }
-    await run(['fetch', '--quiet', '--no-tags', remote.url, `refs/heads/${remote.branch}`]);
+    await run(['fetch', '--quiet', '--no-tags', url, `refs/heads/${branch}`]);
     return 'fetched';
   } catch (error) {
     if (error instanceof GitCommandFailedError || error instanceof GitTimedOutError) {

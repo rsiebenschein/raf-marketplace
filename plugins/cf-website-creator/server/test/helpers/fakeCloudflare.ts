@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import type { DeploymentRecord, WorkerVersionRecord } from '../../src/deploy/workersApi.js';
 import { FAKE_CLOUDFLARE_TOKEN } from './fakeEnv.js';
 import type { RecordedRequest } from './fakeFetch.js';
+import { FAKE_WORKER_TAG, type FakeWorkersBuilds } from './fakeWorkersBuilds.js';
 
 /** One run of the fake wrangler, as it records itself. */
 export interface WranglerRunRecord {
@@ -41,6 +42,8 @@ export class FakeCloudflare {
   readonly subdomain: string;
   workerExists: boolean;
   previewsEnabled = true;
+  /** Git mode: Workers Builds behind the Builds API. Without it the Builds API refuses, like for a direct-mode token. */
+  workersBuilds: FakeWorkersBuilds | undefined;
   /** How many health checks fail like a missing certificate before the address answers. */
   unreachableAnswers = 0;
   #recordsSeen = 0;
@@ -109,11 +112,29 @@ export class FakeCloudflare {
     if (request.headers.authorization !== `Bearer ${FAKE_CLOUDFLARE_TOKEN}`) {
       return failure(403, 10000, 'Authentication error');
     }
-    const route = `${request.method} ${new URL(request.url).pathname.replace(/^.*\/accounts\/[^/]+\/workers/, '')}${new URL(request.url).search}`;
+    const accountPath = `${new URL(request.url).pathname.replace(/^.*\/accounts\/[^/]+/, '')}${new URL(request.url).search}`;
+    if (accountPath.startsWith('/builds/')) {
+      return this.#answerBuilds(accountPath);
+    }
+    const route = `${request.method} ${accountPath.replace(/^\/workers/, '')}`;
+    if (route === 'GET /scripts') {
+      return ok(this.workerExists ? [{ id: this.workerName, tag: FAKE_WORKER_TAG }] : []);
+    }
     if (!this.workerExists && !route.endsWith('/subdomain')) {
       return failure(404, 10007, 'This Worker does not exist on your account.');
     }
     return this.#answerWorkerRoute(route, request.body);
+  }
+
+  #answerBuilds(path: string): Response {
+    if (this.workersBuilds === undefined) {
+      return failure(403, 10000, 'Authentication error');
+    }
+    const answer = this.workersBuilds.answer(path);
+    if (answer === undefined) {
+      throw new Error(`Unexpected Builds API request in test: ${path}`);
+    }
+    return answer.status === 404 ? failure(404, 12000, 'not found') : ok(answer.result);
   }
 
   #answerWorkerRoute(route: string, body: string | undefined): Response {

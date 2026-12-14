@@ -11,6 +11,7 @@ export interface DraftRequest {
 }
 
 export interface UploadedDraft {
+  /** The Cloudflare version (direct mode) or the Workers Builds build (git mode) of the draft. */
   versionId: string;
   versionUrl: string;
   /** 'live' when this exact version is already what visitors see. */
@@ -22,7 +23,18 @@ export interface UploadedDraft {
   createdWorker: boolean;
 }
 
-export type PublishPlan = { kind: 'already-live'; version: CloudflareVersion } | { kind: 'ready'; version: CloudflareVersion };
+/**
+ * What publish makes live: in direct mode an uploaded Cloudflare version, in git mode the Workers
+ * Builds draft build of the same commit (versionId is then that build's id).
+ */
+export interface PublishableDraft {
+  versionId: string;
+  shortId: string;
+  message: string;
+  commit?: string;
+}
+
+export type PublishPlan = { kind: 'already-live'; version: PublishableDraft } | { kind: 'ready'; version: PublishableDraft };
 
 /** A previously live version and the saved version its files come from. */
 export type RollbackVersion = CloudflareVersion & { commit: string };
@@ -37,7 +49,7 @@ export interface LiveVersions extends LiveHistory, WentLive {}
 
 /**
  * How a site goes online (03, D15): `direct` uploads from this computer (M5); `git` pushes to GitHub
- * and lets Workers Builds do it (M6). Snapshots, confirmation and file sync stay outside, the same for both.
+ * and lets Workers Builds do it (M6, D65). Snapshots, confirmation and file sync stay outside, the same for both.
  */
 export interface DeployStrategy {
   readonly mode: 'direct' | 'git';
@@ -45,7 +57,7 @@ export interface DeployStrategy {
   readState: () => Promise<CloudflareState>;
   uploadDraft: (request: DraftRequest) => Promise<UploadedDraft>;
   planPublish: (commit: string) => Promise<PublishPlan>;
-  publish: (version: CloudflareVersion) => Promise<WentLive>;
+  publish: (version: PublishableDraft) => Promise<WentLive>;
   listLiveVersions: (count: number) => Promise<LiveVersions>;
   planRollback: (reference: string) => Promise<RollbackPlan>;
   rollback: (version: RollbackVersion) => Promise<WentLive>;

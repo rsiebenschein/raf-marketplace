@@ -113,11 +113,11 @@ Use **Cloudflare's built-in git integration (Workers Builds)**, not a hand-writt
 
 | | A: direct | B: git |
 |-|-----------|--------|
-| Needed on the owner's laptop | Git, Node, npm packages, Astro build, wrangler, Cloudflare token | Git, the MCP and a GitHub token |
-| Cloudflare token location | Laptop `.env` | Cloudflare/GitHub only, **never on the laptop** |
+| Needed on the owner's laptop | Git, Node, npm packages, Astro build, wrangler, Cloudflare token | Git, the MCP, a GitHub token and a Cloudflare user token (D66) |
+| Cloudflare token location | Laptop `.env` | Laptop `.env` too (D66): a user token with Workers Scripts Edit + Workers Builds Configuration Read, to see builds and roll back |
 | Off-site backup | GitHub push after every snapshot (D24) | Same: the push *is* the deploy trigger |
 | Time to draft URL | ~10–20 s | ~1–2 min (build queue); the MCP waits and polls for the URL |
-| Build failures | Shown immediately, Claude fixes them | Reported via the build status API, Claude fixes them |
+| Build failures | Shown immediately, Claude fixes them | Read from the Workers Builds log (D65), Claude fixes them |
 | Publish from the CF dashboard | Yes: deploy a version | Push to `main` via the MCP. Dashboard rollback still works |
 | Moving parts | Fewer | GitHub + Workers Builds |
 | Local preview without internet | Yes | Only if Node is installed |
@@ -125,7 +125,7 @@ Use **Cloudflare's built-in git integration (Workers Builds)**, not a hand-writt
 ### Recommendation
 
 - **PoC: Mode A.** It has the fastest feedback loop while building the MCP on your Mac, with no CI to debug.
-- **The owner's Windows laptop: Mode B is the likely target.** Her machine then needs no build toolchain and no Cloudflare token. Off-site backup comes free, and Windows install problems mostly disappear.
+- **The owner's Windows laptop: Mode B is the likely target.** Her machine then needs no build toolchain (it still holds a Cloudflare token, D66). Off-site backup comes free, and Windows install problems mostly disappear.
 - Build the deploy step behind one interface (`DeployStrategy` with `uploadDraft`, `publish`, `listVersions`, `rollback`) so switching is a `.env` change.
 
 ## Publish vs rollback (verified on the test account, 2026-12-13)

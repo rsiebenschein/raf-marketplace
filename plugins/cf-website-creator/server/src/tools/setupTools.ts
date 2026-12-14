@@ -22,7 +22,7 @@ const GetSetupGuideInput = z.object({
 });
 
 const SetupWizardInput = CheckSetupInput.extend({
-  step: z.enum(WIZARD_STEPS).default('next').describe('next = report what to do next. detect-tools / verify-cloudflare / verify-github = check those. create-env / open-env = open the settings file in the text editor. git-identity = set the history name/email. install-dependencies = run npm ci in the website folder. enable-preview-urls = turn on draft links in wrangler.jsonc. register-subdomain = register the workers.dev name.'),
+  step: z.enum(WIZARD_STEPS).default('next').describe('next = report what to do next. detect-tools / verify-cloudflare / verify-github = check those. create-env / open-env = open the settings file in the text editor. git-identity = set the history name/email. install-dependencies = run npm ci in the website folder. enable-preview-urls = turn on draft links in wrangler.jsonc. register-subdomain = register the workers.dev name. create-worker = git mode: create the Worker on Cloudflare (a "being prepared" page) so it can be connected to GitHub. verify-workers-builds = check the Worker builds from GitHub.'),
   gitName: z.string().min(1).optional().describe('git-identity only: the name to show in the history, if the owner chose one.'),
   gitEmail: z.string().min(1).optional().describe('git-identity only: the email to show in the history, if the owner chose one.'),
   subdomain: z.string().min(1).optional().describe('register-subdomain only: the workers.dev name the owner chose.'),

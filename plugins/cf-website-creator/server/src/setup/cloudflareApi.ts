@@ -10,7 +10,8 @@ const NOT_FOUND_STATUS = 404;
 const CloudflareEnvelopeSchema = z.object({
   success: z.boolean(),
   /** Some endpoints (versions?deployable=true) answer "errors": null on success. */
-  errors: z.array(z.object({ code: z.number(), message: z.string() })).nullish().transform((errors) => errors ?? []),
+  /** The Builds API documents an error's code as optional. */
+  errors: z.array(z.object({ code: z.number().default(0), message: z.string() })).nullish().transform((errors) => errors ?? []),
   result: z.unknown(),
 });
 

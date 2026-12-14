@@ -3,6 +3,7 @@ import { runSetupChecks, type SetupReport } from './checkSetup.js';
 import { assertNoSecretInInput } from './secretGuard.js';
 import type { WizardStep } from './setupItems.js';
 import { createEnvStep, openEnvStep, type WizardStepResult } from './wizardEnvSteps.js';
+import { createWorkerStep } from './wizardDeploySteps.js';
 import { enablePreviewUrlsStep, installDependenciesStep } from './wizardSiteFileSteps.js';
 import { gitIdentityStep, registerSubdomainStep, type GitIdentityRequest, type SubdomainRequest } from './wizardSiteSteps.js';
 
@@ -40,6 +41,8 @@ const STEP_HANDLERS: Record<WizardStep, StepHandler> = {
   'enable-preview-urls': enablePreviewUrlsStep,
   'verify-cloudflare': reportOnly,
   'register-subdomain': registerSubdomainStep,
+  'create-worker': createWorkerStep,
+  'verify-workers-builds': reportOnly,
   'verify-github': reportOnly,
 };
 

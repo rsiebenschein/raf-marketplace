@@ -48,7 +48,7 @@ function registerBuildSiteTool(server: McpServer, dependencies: ServerDependenci
 function registerUploadDraftTool(server: McpServer, dependencies: ServerDependencies): void {
   server.registerTool('upload_draft', {
     title: 'Make a draft to look at',
-    description: "Builds the latest saved version and uploads it to Cloudflare as a draft with its own link (Version URL), then checks the link opens. Never changes the live website. Changes made outside Claude are saved first. Share the link with the owner; publish only after they said yes. Takes about a minute; a brand-new address can take a few minutes more to open.",
+    description: "Builds the latest saved version and uploads it to Cloudflare as a draft with its own link (Version URL), then checks the link opens. In git mode it pushes the draft branch to GitHub and waits for Cloudflare to build it (a few minutes). Never changes the live website. Changes made outside Claude are saved first. Share the link with the owner; publish only after they said yes. Takes about a minute; a brand-new address can take a few minutes more to open.",
     inputSchema: FolderInput,
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
   }, ({ folder }) => runToolBody(async () => {

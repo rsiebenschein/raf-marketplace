@@ -5,7 +5,8 @@ import { runGit } from '../../src/history/git.js';
 import { runSetupChecks, type SetupReport } from '../../src/setup/checkSetup.js';
 import { expectNoSecretIn } from '../helpers/fakeEnv.js';
 import { offlineFetch } from '../helpers/fakeFetch.js';
-import { createSetupSite, isolateGlobalGitConfig } from '../helpers/setupSite.js';
+import { githubRoutes, healthyCloudflareRoutes, workersBuildsRoutes } from '../helpers/setupFixtures.js';
+import { createSetupSite, isolateGlobalGitConfig, SITE_REPO } from '../helpers/setupSite.js';
 import { TempFolders, testDependencies } from '../helpers/tempFolders.js';
 
 const ALL_IDS = [
@@ -81,10 +82,25 @@ describe('runSetupChecks', () => {
     expect(report.nextItem).toMatchObject({ id: 'node', status: 'broken', guide: 'node-macos' });
   });
 
-  it('git deploy mode does not need a Cloudflare token on this computer', async () => {
-    const { report } = await checkSite({ env: { DEPLOY_MODE: 'git', CLOUDFLARE_API_TOKEN: '' } });
-    expect(report.items.some((candidate) => candidate.id.startsWith('cloudflare.'))).toBe(false);
+  it('git deploy mode checks the Cloudflare token and the Workers Builds connection', async () => {
+    const routes = [...workersBuildsRoutes(), ...healthyCloudflareRoutes(), ...githubRoutes(SITE_REPO)];
+    const { report } = await checkSite({ env: { DEPLOY_MODE: 'git' }, routes });
+    expect(item(report, 'cloudflare.token')).toMatchObject({ status: 'ok' });
+    expect(item(report, 'cloudflare.builds')).toMatchObject({ status: 'ok' });
     expect(report.ready).toBe(true);
+  });
+
+  it('git deploy mode without a Worker asks the wizard to create one', async () => {
+    const routes = [...workersBuildsRoutes({ worker: false }), ...healthyCloudflareRoutes(), ...githubRoutes(SITE_REPO)];
+    const { report } = await checkSite({ env: { DEPLOY_MODE: 'git' }, routes });
+    expect(item(report, 'cloudflare.builds')).toMatchObject({ status: 'missing', wizardStep: 'create-worker', guide: 'workers-builds', humanMustAct: false });
+    expect(report.ready).toBe(false);
+  });
+
+  it('git deploy mode without the token waits with the Workers Builds check', async () => {
+    const { report } = await checkSite({ env: { DEPLOY_MODE: 'git', CLOUDFLARE_API_TOKEN: '' } });
+    expect(report.skipped).toEqual(expect.arrayContaining([{ id: 'cloudflare.builds', waitingFor: 'cloudflare.token' }]));
+    expect(report.ready).toBe(false);
   });
 
   it('a missing backup folder is optional: the site is still ready', async () => {

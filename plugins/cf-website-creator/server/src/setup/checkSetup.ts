@@ -1,6 +1,7 @@
 import type { ServerDependencies } from '../serverDependencies.js';
 import { checkBackupFolder } from './backupCheck.js';
 import { runCloudflareChecks } from './cloudflareChecks.js';
+import { runWorkersBuildsCheck } from './workersBuildsCheck.js';
 import { runGitHubChecks } from './githubChecks.js';
 import { osFamilyOf, type OsFamily } from './guideIds.js';
 import { runSiteFileChecks } from './siteFileChecks.js';
@@ -62,14 +63,22 @@ async function historyChecks(site: SetupSite, gitExecutable: string, gitReady: b
   return checkGroup([repositoryItem, await checkGitIdentity(site.folder, gitExecutable)]);
 }
 
-/** Direct mode needs the Cloudflare token on this computer; git mode (M6) keeps it at Cloudflare. */
+/** Both modes read Cloudflare with the token (D65); the Workers Builds check runs once Cloudflare access works. */
 async function serviceChecks(env: SetupEnv, dependencies: ServerDependencies, gitReady: boolean): Promise<CheckGroup> {
   const { fetch, endpoints, gitExecutable, sshExecutable } = dependencies;
-  const cloudflare = deployModeOf(env) === 'direct' ? await runCloudflareChecks(env, { fetch, baseUrl: endpoints.cloudflareApi }) : checkGroup([]);
+  const cloudflare = await cloudflareChecks(env, { fetch, baseUrl: endpoints.cloudflareApi });
   const github = gitReady
     ? await runGitHubChecks(env, { fetch, apiBaseUrl: endpoints.githubApi, webBaseUrl: endpoints.githubWeb, gitExecutable, sshExecutable })
     : checkGroup([], skipChecks(['github.auth', 'github.repo', 'github.push'], 'git'));
   return mergeCheckGroups([cloudflare, github]);
+}
+
+async function cloudflareChecks(env: SetupEnv, context: { fetch: typeof fetch; baseUrl: string }): Promise<CheckGroup> {
+  const access = await runCloudflareChecks(env, context);
+  if (access.items.some((item) => item.status !== 'ok') || access.skipped.length > 0) {
+    return deployModeOf(env) === 'git' ? mergeCheckGroups([access, checkGroup([], skipChecks(['cloudflare.builds'], 'cloudflare.token'))]) : access;
+  }
+  return mergeCheckGroups([access, await runWorkersBuildsCheck(env, context)]);
 }
 
 function assembleSetupReport(osFamily: OsFamily, target: SetupTarget, group: CheckGroup): SetupReport {

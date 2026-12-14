@@ -24,8 +24,6 @@ export function effectiveEnvValue(values: EnvValues, rule: Pick<EnvKeyRule, 'key
 
 const always = (): boolean => true;
 const optional = (): boolean => false;
-const whenDirectDeploy = (values: EnvValues): boolean =>
-  effectiveEnvValue(values, { key: 'DEPLOY_MODE', defaultValue: DEFAULT_DEPLOY_MODE }) === 'direct';
 const whenHttpsGitAuth = (values: EnvValues): boolean =>
   effectiveEnvValue(values, { key: 'GIT_AUTH', defaultValue: DEFAULT_GIT_AUTH }) === 'https';
 
@@ -53,7 +51,7 @@ export const ENV_KEY_RULES: readonly EnvKeyRule[] = [
   { key: 'CONTACT_EMAIL', secret: false, isRequired: optional, findProblem: matches(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'must be an email address') },
   { key: 'DEPLOY_MODE', secret: false, defaultValue: DEFAULT_DEPLOY_MODE, isRequired: optional, findProblem: oneOf(DEPLOY_MODES) },
   { key: 'CLOUDFLARE_ACCOUNT_ID', secret: false, isRequired: always, findProblem: matches(/^[0-9a-f]{32}$/i, 'must be the 32-character Account ID from the Cloudflare dashboard') },
-  { key: 'CLOUDFLARE_API_TOKEN', secret: true, isRequired: whenDirectDeploy, findProblem: noWhitespace },
+  { key: 'CLOUDFLARE_API_TOKEN', secret: true, isRequired: always, findProblem: noWhitespace },
   { key: 'CLOUDFLARE_WORKER_NAME', secret: false, isRequired: always, findProblem: matches(/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/, 'must use only lowercase letters, numbers and dashes (63 at most)') },
   { key: 'SITE_PRODUCTION_URL', secret: false, isRequired: optional, findProblem: httpsUrl },
   { key: 'BACKUP_DIR', secret: false, isRequired: optional, findProblem: absoluteFolder },

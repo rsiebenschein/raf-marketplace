@@ -9,9 +9,22 @@ import { runGit } from './git.js';
 export const NETWORK_TIMEOUT_MS = 60_000;
 
 /** Where the site's history is backed up (D24), with per-command auth (D38). Never holds a token in text. */
-export type BackupRemote =
-  | { kind: 'configured'; url: string; branch: string; extraEnv: Record<string, string> }
-  | { kind: 'not-configured'; reason: string };
+export type BackupRemote = ConfiguredRemote | { kind: 'not-configured'; reason: string };
+
+export interface ConfiguredRemote {
+  kind: 'configured';
+  url: string;
+  /** Where every change is pushed: the production branch in direct mode, the draft branch in git mode (D54). */
+  branch: string;
+  /** Brought in (fast-forward only) before the session's first change: git mode also has the production branch (G3). */
+  syncBranches: string[];
+  productionBranch: string;
+  draftBranch: string;
+  extraEnv: Record<string, string>;
+}
+
+const DEFAULT_PRODUCTION_BRANCH = 'main';
+const DEFAULT_DRAFT_BRANCH = 'draft';
 
 export type BackupStatus = 'pushed' | 'not-configured' | 'failed';
 
@@ -36,19 +49,28 @@ export async function readBackupRemote(siteId: string, settings: GitHubSettings)
   if (repo === undefined) {
     return { kind: 'not-configured', reason: 'no GitHub repository is set in the settings file' };
   }
-  const branch = read('DEPLOY_MODE') === 'git' ? read('GITHUB_DRAFT_BRANCH') : read('GITHUB_PRODUCTION_BRANCH');
-  return remoteForAuth({ repo, branch: branch ?? 'main', auth: read('GIT_AUTH'), token: read('GITHUB_TOKEN') }, settings.githubWeb);
+  return remoteForAuth({ repo, branches: branchesFor(read), auth: read('GIT_AUTH'), token: read('GITHUB_TOKEN') }, settings.githubWeb);
 }
 
-function remoteForAuth(choice: { repo: string; branch: string; auth?: string; token?: string }, githubWeb: string): BackupRemote {
+type RemoteBranches = Pick<ConfiguredRemote, 'branch' | 'syncBranches' | 'productionBranch' | 'draftBranch'>;
+
+function branchesFor(read: (key: string) => string | undefined): RemoteBranches {
+  const productionBranch = read('GITHUB_PRODUCTION_BRANCH') ?? DEFAULT_PRODUCTION_BRANCH;
+  const draftBranch = read('GITHUB_DRAFT_BRANCH') ?? DEFAULT_DRAFT_BRANCH;
+  return read('DEPLOY_MODE') === 'git'
+    ? { branch: draftBranch, syncBranches: [draftBranch, productionBranch], productionBranch, draftBranch }
+    : { branch: productionBranch, syncBranches: [productionBranch], productionBranch, draftBranch };
+}
+
+function remoteForAuth(choice: { repo: string; branches: RemoteBranches; auth?: string; token?: string }, githubWeb: string): BackupRemote {
   if (choice.auth === 'ssh') {
-    return { kind: 'configured', url: githubSshRemote(choice.repo), branch: choice.branch, extraEnv: { ...GIT_SSH_BATCH_ENVIRONMENT } };
+    return { kind: 'configured', url: githubSshRemote(choice.repo), ...choice.branches, extraEnv: { ...GIT_SSH_BATCH_ENVIRONMENT } };
   }
   if (choice.token === undefined) {
     return { kind: 'not-configured', reason: 'the GitHub access key (GITHUB_TOKEN) is still empty in the settings file' };
   }
   const extraEnv = gitHttpsAuthEnvironment(githubWeb, new Secret(choice.token));
-  return { kind: 'configured', url: githubHttpsRemote(githubWeb, choice.repo), branch: choice.branch, extraEnv };
+  return { kind: 'configured', url: githubHttpsRemote(githubWeb, choice.repo), ...choice.branches, extraEnv };
 }
 
 /** Pushes the current history to GitHub; a failure is reported, never thrown: the change is saved locally either way. */

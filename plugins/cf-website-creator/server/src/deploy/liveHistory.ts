@@ -19,11 +19,12 @@ export interface CloudflareVersion {
   commit?: string;
 }
 
-export type DeployedBy = 'claude' | 'dashboard' | 'wrangler' | 'api' | 'other';
+export type DeployedBy = 'claude' | 'github' | 'dashboard' | 'wrangler' | 'api' | 'other';
 
 /** Who made a version live, in the owner's words. */
 export const DEPLOYED_BY_WORDS: Readonly<Record<DeployedBy, string>> = {
   claude: 'by Claude',
+  github: 'from GitHub (built by Cloudflare)',
   dashboard: 'in the Cloudflare dashboard',
   wrangler: 'with wrangler (command line)',
   api: 'through the Cloudflare API',

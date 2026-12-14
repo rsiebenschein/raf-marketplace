@@ -2,12 +2,10 @@ import { buildSite } from '../build/siteBuild.js';
 import type { EditableSite } from '../history/siteChange.js';
 import type { ServerDependencies } from '../serverDependencies.js';
 import type { CloudflareTarget } from './deploySettings.js';
-import type { DeployStrategy, DraftRequest, LiveVersions, PublishPlan, RollbackPlan, RollbackVersion, UploadedDraft, WentLive } from './deployStrategy.js';
-import { DraftLinkMissingError, DraftUploadFailedError, LiveVersionNotFoundError, NoDraftForCurrentFilesError, RollbackSourceMissingError, VersionNeverLiveError } from './errors.js';
-import {
-  cloudflareState, findVersionByReference, liveHistory, newestVersionForCommit, PUBLISH_MESSAGE_PREFIX, ROLLBACK_MESSAGE_PREFIX, versionState,
-  type CloudflareState, type CloudflareVersion,
-} from './liveHistory.js';
+import type { DeployStrategy, DraftRequest, LiveVersions, PublishableDraft, PublishPlan, RollbackPlan, RollbackVersion, UploadedDraft, WentLive } from './deployStrategy.js';
+import { liveAddressOf, liveVersionsIn, planRollbackIn } from './cloudflareLive.js';
+import { DraftLinkMissingError, DraftUploadFailedError, NoDraftForCurrentFilesError } from './errors.js';
+import { cloudflareState, newestVersionForCommit, PUBLISH_MESSAGE_PREFIX, ROLLBACK_MESSAGE_PREFIX, versionState, type CloudflareState } from './liveHistory.js';
 import { createPlaceholderWorker, shortMessage, uploadVersion } from './versionUpload.js';
 import { createDeployment, enableDraftLinks, listDeployableVersions, listDeployments, readWorkerAddresses, type WorkerAddresses } from './workersApi.js';
 
@@ -42,28 +40,18 @@ export class DirectDeployStrategy implements DeployStrategy {
     return { kind: versionState(state, version.versionId) === 'live' ? 'already-live' : 'ready', version };
   };
 
-  readonly publish = async (version: CloudflareVersion): Promise<WentLive> => {
+  readonly publish = async (version: PublishableDraft): Promise<WentLive> => {
     await createDeployment(this.#target, version.versionId, shortMessage(`${PUBLISH_MESSAGE_PREFIX}${version.message}`));
-    return this.#wentLive();
+    return liveAddressOf(this.#target);
   };
 
-  readonly listLiveVersions = async (count: number): Promise<LiveVersions> => {
-    const history = liveHistory(await this.readState(), count);
-    return { ...history, ...await this.#wentLive() };
-  };
+  readonly listLiveVersions = async (count: number): Promise<LiveVersions> => liveVersionsIn(await this.readState(), count, this.#target);
 
-  readonly planRollback = async (reference: string): Promise<RollbackPlan> => {
-    const state = await this.readState();
-    const version = findVersionByReference(state, reference);
-    if (version === undefined) {
-      throw new LiveVersionNotFoundError(reference);
-    }
-    return rollbackPlanFor(state, version);
-  };
+  readonly planRollback = async (reference: string): Promise<RollbackPlan> => planRollbackIn(await this.readState(), reference);
 
   readonly rollback = async (version: RollbackVersion): Promise<WentLive> => {
     await createDeployment(this.#target, version.versionId, shortMessage(`${ROLLBACK_MESSAGE_PREFIX}${version.message}`));
-    return this.#wentLive();
+    return liveAddressOf(this.#target);
   };
 
   /** Cloudflare already has these exact files: nothing to build or upload again. */
@@ -88,11 +76,6 @@ export class DirectDeployStrategy implements DeployStrategy {
   }
 
 
-  async #wentLive(): Promise<WentLive> {
-    const liveUrl = this.#target.productionUrl ?? (await readWorkerAddresses(this.#target))?.liveUrl;
-    return liveUrl === undefined ? {} : { liveUrl };
-  }
-
   /** A first upload creates the Worker (D58); draft links are switched on when the dashboard turned them off. */
   async #prepareWorker(site: EditableSite, addresses: WorkerAddresses | undefined): Promise<void> {
     if (addresses === undefined) {
@@ -107,19 +90,4 @@ export class DirectDeployStrategy implements DeployStrategy {
       await enableDraftLinks(this.#target, addresses.workersDevEnabled);
     }
   }
-}
-
-function rollbackPlanFor(state: CloudflareState, version: CloudflareVersion): RollbackPlan {
-  const status = versionState(state, version.versionId);
-  if (status === 'live') {
-    return { kind: 'already-live', version };
-  }
-  if (status === 'draft') {
-    throw new VersionNeverLiveError(version.versionId);
-  }
-  if (version.commit === undefined) {
-    throw new RollbackSourceMissingError(version.versionId, 'the version has no commit tag');
-  }
-  const liveSince = state.liveEntries.find((entry) => entry.versionId === version.versionId)?.since ?? version.uploadedAt;
-  return { kind: 'ready', version: { ...version, commit: version.commit }, liveSince };
 }

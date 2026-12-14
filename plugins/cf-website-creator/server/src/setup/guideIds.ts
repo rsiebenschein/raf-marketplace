@@ -14,6 +14,7 @@ export const SETUP_GUIDE_IDS = [
   'env-file',
   'cloudflare-account',
   'cloudflare-token',
+  'workers-builds',
   'backup-folder',
 ] as const;
 

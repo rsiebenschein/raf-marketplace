@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { explainBuildFailure } from '../../src/build/buildFailure.js';
+import { explainBuildFailure, explainRemoteBuildFailure } from '../../src/build/buildFailure.js';
 
 const SITE = path.resolve('/sites/sunrise-yoga');
 const inSite = (...parts: string[]): string => path.join(SITE, ...parts);
@@ -46,6 +46,14 @@ describe('explainBuildFailure', () => {
     expect(explainBuildFailure('[GetStaticPathsRequired] getStaticPaths() function is required for dynamic routes.', SITE).problem).toBe('getStaticPaths() function is required for dynamic routes.');
     expect(explainBuildFailure('SyntaxError: Unexpected token } in JSON', SITE).problem).toBe('Unexpected token } in JSON');
     expect(explainBuildFailure('npm error code 1', SITE).problem).toMatch(/^the build stopped with an error I don't recognise/);
+  });
+
+  it('reads a Workers Builds log (git mode): checkout paths, wrangler and npm errors', () => {
+    const astro = '13:02:01 [build] Building static entrypoints...\n[InvalidContentEntryDataError] pages → about data does not match collection schema.\n**blocks.0.type**: Invalid input\nLocation:\n/opt/buildhome/repo/src/content/pages/about.md:0:0';
+    expect(explainRemoteBuildFailure(astro)).toEqual({ problem: expect.stringContaining('The page "about"') as unknown, file: 'src/content/pages/about.md' });
+    expect(explainRemoteBuildFailure('✘ [ERROR] The name in your Wrangler configuration file (old-name) must match the name of your Worker.').problem).toMatch(/^The name in your Wrangler/);
+    expect(explainRemoteBuildFailure('npm error code EUSAGE\nnpm error `npm ci` can only install packages when your package.json and package-lock.json are in sync.').problem).toMatch(/^`npm ci` can only install/);
+    expect(explainRemoteBuildFailure('Location:\n/opt/buildhome/repo/node_modules/astro/dist/x.js:1:1').file).toBeUndefined();
   });
 
   it('ignores locations outside the site', () => {

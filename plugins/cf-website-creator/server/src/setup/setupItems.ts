@@ -20,6 +20,7 @@ export const SETUP_CHECK_TITLES = {
   'cloudflare.token': 'Cloudflare access key (API token)',
   'cloudflare.account': 'Cloudflare account',
   'cloudflare.subdomain': 'workers.dev address',
+  'cloudflare.builds': 'Cloudflare builds from GitHub (Workers Builds)',
   'github.auth': 'GitHub access',
   'github.repo': 'GitHub repository',
   'github.push': 'Saving to GitHub',
@@ -38,6 +39,8 @@ export const WIZARD_STEPS = [
   'enable-preview-urls',
   'verify-cloudflare',
   'register-subdomain',
+  'create-worker',
+  'verify-workers-builds',
   'verify-github',
 ] as const;
 

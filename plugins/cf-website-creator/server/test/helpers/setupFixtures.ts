@@ -62,3 +62,30 @@ export function githubRoutes(repo: string, options: { apiStatus?: number; pushSt
     { url: `/${repo}.git/info/refs?service=git-receive-pack`, status: options.pushStatus ?? 200 },
   ];
 }
+
+export const WORKER_TAG = '61572c5cdb5645cca465755135825ff8';
+
+export interface BuildsConnectionOptions {
+  worker?: boolean;
+  connected?: boolean;
+  repo?: string;
+  productionBranch?: string;
+  previewsEnabled?: boolean;
+  buildsStatus?: number;
+}
+
+/** The Worker list and its Workers Builds connection, as the Builds API documents them (D65). Put before healthyCloudflareRoutes. */
+export function workersBuildsRoutes(options: BuildsConnectionOptions = {}): FakeRoute[] {
+  const [owner, name] = (options.repo ?? 'jane/jane-doe-site').split('/');
+  const scripts = options.worker === false ? [] : [{ id: 'jane-doe', tag: WORKER_TAG }];
+  const connection = { git_repository: { branch: options.productionBranch ?? 'main', provider_type: 'github', provider_account_name: owner, repo_name: name }, previews_enabled: options.previewsEnabled ?? true };
+  const buildsReply = options.buildsStatus === 403
+    ? { status: 403, body: cloudflareBody(null, [{ code: 10000, message: 'Authentication error' }]) }
+    : options.connected === false
+      ? { status: 404, body: cloudflareBody(null, [{ code: 12000, message: 'not found' }]) }
+      : { status: 200, body: cloudflareBody(connection) };
+  return [
+    { url: `/accounts/${ACCOUNT_ID}/workers/scripts`, status: 200, body: cloudflareBody(scripts) },
+    { url: new RegExp(`/builds/workers/${WORKER_TAG}$`), ...buildsReply },
+  ];
+}

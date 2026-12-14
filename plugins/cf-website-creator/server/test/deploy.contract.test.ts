@@ -238,11 +238,8 @@ describe('deploy tools over MCP (M5, direct mode)', () => {
     expect(text(await callTool('publish', { confirm: true, replaceLiveChange: true }))).toMatch(/^"Added the page "Contact us" .+ is now live/);
   });
 
-  it('refuses in plain language: git mode, missing token, rejected token, no draft link', async () => {
+  it('refuses in plain language: missing token, rejected token, no draft link', async () => {
     await connect();
-    await setEnvLine('DEPLOY_MODE', 'git');
-    expect((await callTool('upload_draft')).structuredContent).toEqual({ errorCode: 'DEPLOY_MODE_NOT_READY' });
-    await setEnvLine('DEPLOY_MODE', 'direct');
     await setEnvLine('CLOUDFLARE_API_TOKEN', '');
     expect((await callTool('list_live_versions')).structuredContent).toEqual({ errorCode: 'DEPLOY_SETTINGS_MISSING', missingKeys: ['CLOUDFLARE_API_TOKEN'] });
     await setEnvLine('CLOUDFLARE_API_TOKEN', 'a-revoked-token');

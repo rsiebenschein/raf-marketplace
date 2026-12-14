@@ -55,23 +55,25 @@ If the Version URL is missing: dashboard → Worker → Domains → Worker URL �
 
 Then try the dashboard path: Workers & Pages → `cf-smoke` → Deployments → pick a version → Deploy. This is the "the owner publishes herself" path.
 
-## D. Git mode (later, milestone M6)
+## D. Git mode (M6)
 
 1. Create a **private** GitHub repo, e.g. `jane-doe-site` (it can be empty; the MCP pushes the first commit).
-2. Fine-grained PAT: Repository access → only that repo; Permissions → **Contents: Read and write** (plus **Commit statuses / Checks: Read** so the MCP can read build results). Put it in the site's `.env` as `GITHUB_TOKEN`.
-3. Install the Cloudflare GitHub App once: Workers & Pages → any Worker → Settings → Builds → **Connect** → GitHub → authorize for that one repo.
-4. Connect the Worker to the repo:
+2. Fine-grained PAT: Repository access → only that repo; Permissions → **Contents: Read and write** (build results come from Cloudflare, D66). Put it in the site's `.env` as `GITHUB_TOKEN`.
+3. Cloudflare **user** token (My Profile → API Tokens) with Workers Scripts: Edit + Workers Builds Configuration (Workers CI): Read, as `CLOUDFLARE_API_TOKEN` (D66).
+4. The Worker must exist before it can be connected: `setup_wizard` step `create-worker`.
+5. Install the Cloudflare GitHub App and connect: Workers & Pages → the Worker → Settings → Builds → **Connect** → GitHub → only that repo (guide `workers-builds`).
+6. Build settings:
 
 | Setting | Value |
 |---------|-------|
 | Production branch | `main` |
-| Build command | `npm ci && npm run build` |
+| Build command | `npm run build` (Workers Builds installs dependencies from the lockfile itself) |
 | Deploy command | `npx wrangler deploy` (default) |
 | Builds for non-production branches / Previews | **On** (default command `npx wrangler preview` → Preview URL per branch) |
 
-5. Push to `draft` → a Preview URL appears under the Worker's Previews and on the GitHub commit's checks. Push or merge to `main` → live.
+7. Push to `draft` → a Preview URL appears under the Worker's Previews and on the GitHub commit's checks. Push or merge to `main` → live.
 
-The MCP's `setup_wizard` repeats these steps interactively and verifies each one (Builds API or GitHub check runs).
+`check_setup` verifies the connection through the Builds API (`cloudflare.builds`, D67). For the live test, put these settings in `~/.cf-website-creator/sites/cf-git-smoke.env` (11, M6 notes).
 
 ## E. Later: The owner's real account
 

@@ -22,11 +22,11 @@ describe('validateSiteEnv', () => {
     expect(report.missingKeys).toEqual(['SITE_DISPLAY_NAME', 'GITHUB_REPO']);
   });
 
-  it('needs the Cloudflare token only in direct mode', () => {
+  it('needs the Cloudflare token in both deploy modes (git mode reads Workers Builds with it, D65)', () => {
     const direct = validateSiteEnv(parse(fakeEnvText({ CLOUDFLARE_API_TOKEN: '' })), path.posix);
     const git = validateSiteEnv(parse(fakeEnvText({ CLOUDFLARE_API_TOKEN: '', DEPLOY_MODE: 'git' })), path.posix);
     expect(direct.missingKeys).toEqual(['CLOUDFLARE_API_TOKEN']);
-    expect(git.missingKeys).toEqual([]);
+    expect(git.missingKeys).toEqual(['CLOUDFLARE_API_TOKEN']);
   });
 
   it('needs the GitHub token only for HTTPS git auth (the default)', () => {

@@ -32902,9 +32902,9 @@ var Protocol = class {
             }));
             return;
           }
-          validateStandardSchema(resultSchema, response.result).then((parseResult2) => {
-            if (parseResult2.success) resolve(parseResult2.data);
-            else reject(new SdkError(SdkErrorCode.InvalidResult, `Invalid result for ${request.method}: ${parseResult2.error}`));
+          validateStandardSchema(resultSchema, response.result).then((parseResult3) => {
+            if (parseResult3.success) resolve(parseResult3.data);
+            else reject(new SdkError(SdkErrorCode.InvalidResult, `Invalid result for ${request.method}: ${parseResult3.error}`));
           }, reject);
           return;
         }
@@ -32947,15 +32947,15 @@ var Protocol = class {
           return resolve(runInScope(scope, () => this._resolveNonCompleteResult(inputRequired$1, flow)));
         }
         const result = decoded.result;
-        validateStandardSchema(resultSchema, result).then((parseResult2) => {
-          if (parseResult2.success) {
+        validateStandardSchema(resultSchema, result).then((parseResult3) => {
+          if (parseResult3.success) {
             scope?.end({
               type: "result",
               result: response.result
             });
-            resolve(parseResult2.data);
+            resolve(parseResult3.data);
           } else {
-            const error62 = new SdkError(SdkErrorCode.InvalidResult, `Invalid result for ${request.method}: ${parseResult2.error}`);
+            const error62 = new SdkError(SdkErrorCode.InvalidResult, `Invalid result for ${request.method}: ${parseResult3.error}`);
             scope?.end({
               type: "failed",
               error: error62
@@ -41675,8 +41675,8 @@ var Server = class extends Protocol {
     this.setRequestHandler("logging/setLevel", async (request, ctx) => {
       const transportSessionId = ctx.sessionId || ctx.http?.req?.headers.get("mcp-session-id") || void 0;
       const { level } = request.params;
-      const parseResult2 = parseSchema(LoggingLevelSchema, level);
-      if (parseResult2.success) this._loggingLevels.set(transportSessionId, parseResult2.data);
+      const parseResult3 = parseSchema(LoggingLevelSchema, level);
+      if (parseResult3.success) this._loggingLevels.set(transportSessionId, parseResult3.data);
       return {};
     });
   }
@@ -42403,9 +42403,9 @@ var McpServer = class {
   async validateToolInput(tool, args, toolName) {
     if (this._maxToolInputElements !== void 0 && toolInputElementCount(args, this._maxToolInputElements) > this._maxToolInputElements) throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Invalid arguments for tool ${toolName}: arguments contain more than the maximum of ${this._maxToolInputElements} elements`);
     if (!tool.inputSchema) return;
-    const parseResult2 = await validateStandardSchema(tool.inputSchema, args ?? {});
-    if (!parseResult2.success) throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Input validation error: Invalid arguments for tool ${toolName}: ${parseResult2.error}`);
-    return parseResult2.data;
+    const parseResult3 = await validateStandardSchema(tool.inputSchema, args ?? {});
+    if (!parseResult3.success) throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Input validation error: Invalid arguments for tool ${toolName}: ${parseResult3.error}`);
+    return parseResult3.data;
   }
   /**
   * Validates tool output against the tool's output schema.
@@ -42415,8 +42415,8 @@ var McpServer = class {
     if (isInputRequiredResult(result)) return;
     if (result.isError) return;
     if (result.structuredContent === void 0) throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Output validation error: Tool ${toolName} has an output schema but no structured content was provided`);
-    const parseResult2 = await validateStandardSchema(tool.outputSchema, result.structuredContent);
-    if (!parseResult2.success) throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Output validation error: Invalid structured content for tool ${toolName}: ${parseResult2.error}`);
+    const parseResult3 = await validateStandardSchema(tool.outputSchema, result.structuredContent);
+    if (!parseResult3.success) throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Output validation error: Invalid structured content for tool ${toolName}: ${parseResult3.error}`);
   }
   /**
   * Executes a tool handler.
@@ -42856,9 +42856,9 @@ function createPromptHandler(name, argsSchema, callback) {
   if (argsSchema) {
     const typedCallback = callback;
     return async (args, ctx) => {
-      const parseResult2 = await validateStandardSchema(argsSchema, args ?? {});
-      if (!parseResult2.success) throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Invalid arguments for prompt ${name}: ${parseResult2.error}`);
-      return typedCallback(parseResult2.data, ctx);
+      const parseResult3 = await validateStandardSchema(argsSchema, args ?? {});
+      if (!parseResult3.success) throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Invalid arguments for prompt ${name}: ${parseResult3.error}`);
+      return typedCallback(parseResult3.data, ctx);
     };
   } else {
     const typedCallback = callback;
@@ -44169,7 +44169,7 @@ function defaultServerDependencies() {
 
 // src/serverIdentity.ts
 var SERVER_NAME = "cf-website-creator";
-var SERVER_VERSION = "0.6.0";
+var SERVER_VERSION = "0.7.0";
 var SERVER_INSTRUCTIONS = [
   "This server creates and maintains one person's static website, hosted on Cloudflare.",
   "The site owner may not be technical: talk in plain language and keep technical detail out of replies.",
@@ -44306,6 +44306,7 @@ var SETUP_CHECK_TITLES = {
   "cloudflare.token": "Cloudflare access key (API token)",
   "cloudflare.account": "Cloudflare account",
   "cloudflare.subdomain": "workers.dev address",
+  "cloudflare.builds": "Cloudflare builds from GitHub (Workers Builds)",
   "github.auth": "GitHub access",
   "github.repo": "GitHub repository",
   "github.push": "Saving to GitHub",
@@ -44321,6 +44322,8 @@ var WIZARD_STEPS = [
   "enable-preview-urls",
   "verify-cloudflare",
   "register-subdomain",
+  "create-worker",
+  "verify-workers-builds",
   "verify-github"
 ];
 function passedCheck(id, explanation) {
@@ -44518,7 +44521,6 @@ function effectiveEnvValue(values, rule) {
 }
 var always = () => true;
 var optional2 = () => false;
-var whenDirectDeploy = (values) => effectiveEnvValue(values, { key: "DEPLOY_MODE", defaultValue: DEFAULT_DEPLOY_MODE }) === "direct";
 var whenHttpsGitAuth = (values) => effectiveEnvValue(values, { key: "GIT_AUTH", defaultValue: DEFAULT_GIT_AUTH }) === "https";
 var matches = (pattern, problem) => (value) => pattern.test(value) ? void 0 : problem;
 var oneOf = (choices) => matches(new RegExp(`^(?:${choices.join("|")})$`), `must be one of: ${choices.join(", ")}`);
@@ -44540,7 +44542,7 @@ var ENV_KEY_RULES = [
   { key: "CONTACT_EMAIL", secret: false, isRequired: optional2, findProblem: matches(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "must be an email address") },
   { key: "DEPLOY_MODE", secret: false, defaultValue: DEFAULT_DEPLOY_MODE, isRequired: optional2, findProblem: oneOf(DEPLOY_MODES) },
   { key: "CLOUDFLARE_ACCOUNT_ID", secret: false, isRequired: always, findProblem: matches(/^[0-9a-f]{32}$/i, "must be the 32-character Account ID from the Cloudflare dashboard") },
-  { key: "CLOUDFLARE_API_TOKEN", secret: true, isRequired: whenDirectDeploy, findProblem: noWhitespace },
+  { key: "CLOUDFLARE_API_TOKEN", secret: true, isRequired: always, findProblem: noWhitespace },
   { key: "CLOUDFLARE_WORKER_NAME", secret: false, isRequired: always, findProblem: matches(/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/, "must use only lowercase letters, numbers and dashes (63 at most)") },
   { key: "SITE_PRODUCTION_URL", secret: false, isRequired: optional2, findProblem: httpsUrl },
   { key: "BACKUP_DIR", secret: false, isRequired: optional2, findProblem: absoluteFolder },
@@ -44648,6 +44650,8 @@ var STACK_LINE = /^at\s/;
 var SCHEMA_ERROR = /^\[InvalidContentEntryDataError\]\s+\S+\s+→\s+(.+?)\s+data does not match/;
 var ASTRO_ERROR = /^\[([A-Z]\w+)\]\s+(.+)$/;
 var GENERIC_ERROR = /^(?:Error|SyntaxError|TypeError):\s+(.+)$/;
+var TOOL_ERROR = /^(?:✘ \[ERROR\]|npm error(?! (?:code|errno|path|syscall|command|cwd|signal|A complete log)\b))\s+(.{12,})$/;
+var SITE_FILE_IN_CHECKOUT = /(?:^|\/)((?:src|public)\/.+)$/;
 var TEMPLATE_GUARDS = [
   /^The menu links to pages that don't exist/,
   /^Page ".+" contains raw HTML/,
@@ -44656,10 +44660,17 @@ var TEMPLATE_GUARDS = [
 ];
 var UNKNOWN_PROBLEM = "the build stopped with an error I don't recognise yet; the technical details are in the log.";
 function explainBuildFailure(output2, siteFolder) {
+  return explainWith(output2, (location) => siteRelativeFile(location, siteFolder));
+}
+function explainRemoteBuildFailure(output2) {
+  return explainWith(output2, (location) => SITE_FILE_IN_CHECKOUT.exec(location.replace(/\\/g, "/"))?.[1]);
+}
+function explainWith(output2, toSiteFile) {
   const lines = meaningfulLines(output2);
   const problem = schemaProblem(lines) ?? templateGuardProblem(lines) ?? namedErrorProblem(lines) ?? UNKNOWN_PROBLEM;
-  const file2 = reportedLocation(lines, siteFolder);
-  return file2 === void 0 ? { problem } : { problem, file: file2 };
+  const location = reportedLocation(lines);
+  const file2 = location === void 0 ? void 0 : toSiteFile(location);
+  return file2 === void 0 || file2.split("/").includes("node_modules") ? { problem } : { problem, file: file2 };
 }
 function meaningfulLines(output2) {
   return stripVTControlCharacters(output2).split(/\r?\n/).map((line) => line.trim()).filter((line) => line !== "" && !STACK_LINE.test(line));
@@ -44678,7 +44689,7 @@ function templateGuardProblem(lines) {
 }
 function namedErrorProblem(lines) {
   for (const line of lines) {
-    const match = ASTRO_ERROR.exec(line) ?? GENERIC_ERROR.exec(line);
+    const match = ASTRO_ERROR.exec(line) ?? GENERIC_ERROR.exec(line) ?? TOOL_ERROR.exec(line);
     const message = match?.[2] ?? match?.[1];
     if (message !== void 0) {
       return message;
@@ -44686,15 +44697,14 @@ function namedErrorProblem(lines) {
   }
   return void 0;
 }
-function reportedLocation(lines, siteFolder) {
+function reportedLocation(lines) {
   const index = lines.indexOf("Location:");
-  const location = index === -1 ? void 0 : lines[index + 1]?.replace(/:\d+:\d+$/, "");
-  if (location === void 0) {
-    return void 0;
-  }
+  return index === -1 ? void 0 : lines[index + 1]?.replace(/:\d+:\d+$/, "");
+}
+function siteRelativeFile(location, siteFolder) {
   const relative = path8.relative(siteFolder, location);
   const insideSite = relative !== "" && !relative.startsWith("..") && !path8.isAbsolute(relative);
-  return insideSite && !relative.split(path8.sep).includes("node_modules") ? relative.split(path8.sep).join("/") : void 0;
+  return insideSite ? relative.split(path8.sep).join("/") : void 0;
 }
 
 // src/build/imageAudit.ts
@@ -45576,6 +45586,8 @@ async function listRemoteAccess(remoteUrl, gitExecutable, extraEnv) {
 
 // src/history/githubBackup.ts
 var NETWORK_TIMEOUT_MS = 6e4;
+var DEFAULT_PRODUCTION_BRANCH = "main";
+var DEFAULT_DRAFT_BRANCH = "draft";
 async function readBackupRemote(siteId, settings) {
   const values = await readSiteEnvValues(settings.locations, siteId);
   if (values === void 0) {
@@ -45586,18 +45598,22 @@ async function readBackupRemote(siteId, settings) {
   if (repo === void 0) {
     return { kind: "not-configured", reason: "no GitHub repository is set in the settings file" };
   }
-  const branch = read("DEPLOY_MODE") === "git" ? read("GITHUB_DRAFT_BRANCH") : read("GITHUB_PRODUCTION_BRANCH");
-  return remoteForAuth({ repo, branch: branch ?? "main", auth: read("GIT_AUTH"), token: read("GITHUB_TOKEN") }, settings.githubWeb);
+  return remoteForAuth({ repo, branches: branchesFor(read), auth: read("GIT_AUTH"), token: read("GITHUB_TOKEN") }, settings.githubWeb);
+}
+function branchesFor(read) {
+  const productionBranch = read("GITHUB_PRODUCTION_BRANCH") ?? DEFAULT_PRODUCTION_BRANCH;
+  const draftBranch = read("GITHUB_DRAFT_BRANCH") ?? DEFAULT_DRAFT_BRANCH;
+  return read("DEPLOY_MODE") === "git" ? { branch: draftBranch, syncBranches: [draftBranch, productionBranch], productionBranch, draftBranch } : { branch: productionBranch, syncBranches: [productionBranch], productionBranch, draftBranch };
 }
 function remoteForAuth(choice, githubWeb) {
   if (choice.auth === "ssh") {
-    return { kind: "configured", url: githubSshRemote(choice.repo), branch: choice.branch, extraEnv: { ...GIT_SSH_BATCH_ENVIRONMENT } };
+    return { kind: "configured", url: githubSshRemote(choice.repo), ...choice.branches, extraEnv: { ...GIT_SSH_BATCH_ENVIRONMENT } };
   }
   if (choice.token === void 0) {
     return { kind: "not-configured", reason: "the GitHub access key (GITHUB_TOKEN) is still empty in the settings file" };
   }
   const extraEnv = gitHttpsAuthEnvironment(githubWeb, new Secret(choice.token));
-  return { kind: "configured", url: githubHttpsRemote(githubWeb, choice.repo), branch: choice.branch, extraEnv };
+  return { kind: "configured", url: githubHttpsRemote(githubWeb, choice.repo), ...choice.branches, extraEnv };
 }
 async function pushToGitHub(folder, remote, gitExecutable) {
   if (remote.kind === "not-configured") {
@@ -45622,7 +45638,19 @@ async function syncFromGitHub(folder, remote, gitExecutable) {
     return "not-configured";
   }
   const run = (args) => runGit(args, { cwd: folder, gitExecutable, extraEnv: remote.extraEnv, timeoutMs: NETWORK_TIMEOUT_MS });
-  const fetched = await fetchRemoteBranch(run, remote);
+  const outcomes = [];
+  for (const branch of remote.syncBranches) {
+    const outcome = await syncBranch(run, remote.url, branch);
+    if (outcome === "unreachable") {
+      return outcome;
+    }
+    outcomes.push(outcome);
+  }
+  return OUTCOME_PRIORITY.find((outcome) => outcomes.includes(outcome)) ?? "no-backup-yet";
+}
+var OUTCOME_PRIORITY = ["fast-forwarded", "up-to-date", "no-backup-yet"];
+async function syncBranch(run, url2, branch) {
+  const fetched = await fetchRemoteBranch(run, url2, branch);
   if (fetched !== "fetched") {
     return fetched;
   }
@@ -45630,18 +45658,18 @@ async function syncFromGitHub(folder, remote, gitExecutable) {
     return "up-to-date";
   }
   if (!await isAncestor(run, "HEAD", "FETCH_HEAD")) {
-    throw new SiteHistoryDivergedError(remote.branch);
+    throw new SiteHistoryDivergedError(branch);
   }
   await run(["merge", "--ff-only", "--quiet", "FETCH_HEAD"]);
   return "fast-forwarded";
 }
-async function fetchRemoteBranch(run, remote) {
+async function fetchRemoteBranch(run, url2, branch) {
   try {
-    const { stdout } = await run(["ls-remote", remote.url, `refs/heads/${remote.branch}`]);
+    const { stdout } = await run(["ls-remote", url2, `refs/heads/${branch}`]);
     if (stdout.trim() === "") {
       return "no-backup-yet";
     }
-    await run(["fetch", "--quiet", "--no-tags", remote.url, `refs/heads/${remote.branch}`]);
+    await run(["fetch", "--quiet", "--no-tags", url2, `refs/heads/${branch}`]);
     return "fetched";
   } catch (error62) {
     if (error62 instanceof GitCommandFailedError || error62 instanceof GitTimedOutError) {
@@ -45946,6 +45974,7 @@ var SHORT_ID_LENGTH = 8;
 var MAX_DRAFTS_SHOWN = 5;
 var DEPLOYED_BY_WORDS = {
   claude: "by Claude",
+  github: "from GitHub (built by Cloudflare)",
   dashboard: "in the Cloudflare dashboard",
   wrangler: "with wrangler (command line)",
   api: "through the Cloudflare API",
@@ -46014,15 +46043,6 @@ function liveHistory(state, count) {
 }
 
 // src/deploy/errors.ts
-var DeployModeNotReadyError = class extends SiteError {
-  code = "DEPLOY_MODE_NOT_READY";
-  constructor(mode) {
-    super(
-      "This website is set to go online through GitHub (DEPLOY_MODE=git), which this version of the plugin can't do yet. To upload drafts from this computer, set DEPLOY_MODE=direct in the settings file (setup_wizard step open-env).",
-      `Deploy mode ${mode} is not implemented yet (M6)`
-    );
-  }
-};
 var DeploySettingsMissingError = class extends SiteError {
   code = "DEPLOY_SETTINGS_MISSING";
   details;
@@ -46136,19 +46156,102 @@ var LiveChangedOutsideClaudeError = class extends SiteError {
     this.details = { versionId: version2.versionId, shortId: version2.shortId, since: entry.since, by: entry.by };
   }
 };
+var BuildsAccessDeniedError = class extends SiteError {
+  code = "CLOUDFLARE_BUILDS_ACCESS_DENIED";
+  constructor(detail) {
+    super(
+      "The website's Cloudflare access key can't read how Cloudflare builds the website. In git mode it has to be a user API token (made under My Profile \u2192 API Tokens) with Workers Scripts: Edit and Workers Builds Configuration: Read. check_setup shows what's missing; the cloudflare-token guide explains it.",
+      `Workers Builds API refused the token: ${detail}`
+    );
+  }
+};
+var WorkersBuildsNotConnectedError = class extends SiteError {
+  code = "WORKERS_BUILDS_NOT_CONNECTED";
+  constructor(workerName) {
+    super(
+      "The website's Worker on Cloudflare isn't connected to its GitHub repository yet, so Cloudflare can't build drafts or publish. Nothing went live. check_setup and the workers-builds guide walk through connecting it.",
+      `Worker ${workerName} has no Workers Builds configuration (or doesn't exist)`
+    );
+  }
+};
+var DraftBuildFailedError = class extends SiteError {
+  code = "DRAFT_BUILD_FAILED";
+  details;
+  constructor(problem, buildId, outcome) {
+    super(
+      `Cloudflare couldn't build the draft, so there's no new draft link, and the live website is unchanged. The problem: ${problem.problem}`,
+      `Workers Builds build ${buildId} ended with ${outcome}`
+    );
+    this.details = { ...problem, buildId };
+  }
+};
+var PublishBuildFailedError = class extends SiteError {
+  code = "PUBLISH_BUILD_FAILED";
+  details;
+  constructor(problem, buildId, outcome) {
+    super(
+      `Cloudflare couldn't build the website for publishing, so the live website is unchanged. The problem: ${problem.problem}`,
+      `Workers Builds production build ${buildId} ended with ${outcome}`
+    );
+    this.details = { ...problem, buildId };
+  }
+};
+var BuildNotStartedError = class extends SiteError {
+  code = "BUILD_NOT_STARTED";
+  constructor(branch, commit, minutes) {
+    super(
+      `The changes are on GitHub, but Cloudflare didn't start building them within ${String(minutes)} minutes. Usually the Worker isn't connected to the GitHub repository, or its preview builds are switched off. check_setup tells which.`,
+      `No Workers Builds build of ${commit} on ${branch} appeared`
+    );
+  }
+};
+var BuildTookTooLongError = class extends SiteError {
+  code = "BUILD_TOOK_TOO_LONG";
+  constructor(buildId, minutes) {
+    super(
+      `Cloudflare is still building after ${String(minutes)} minutes. It may be busy: on the free plan it builds one thing at a time. Nothing is lost and nothing changed on the live website. Ask again in a few minutes and it will most likely be ready.`,
+      `Workers Builds build ${buildId} still not finished`
+    );
+  }
+};
+var GitHubPushFailedError = class extends SiteError {
+  code = "GITHUB_PUSH_FAILED";
+  constructor(branch, detail) {
+    super(
+      "I couldn't send the website's changes to GitHub (is the computer offline?). Nothing went live and nothing is lost. Please try again in a moment.",
+      `git push to ${branch} failed: ${detail}`
+    );
+  }
+};
 
 // src/deploy/deploySettings.ts
 var CLOUDFLARE_KEYS = ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_WORKER_NAME"];
-async function readDirectDeployTarget(siteId, sources) {
-  const values = await readSiteEnvValues(sources.locations, siteId);
+async function readDeployTarget(siteId, sources) {
+  const values = await requireSiteEnvValues(siteId, sources.locations);
+  const cloudflare = targetFromValues(values, sources);
+  if ((usableEnvValue(values, "DEPLOY_MODE") ?? "direct") !== "git") {
+    return { mode: "direct", cloudflare };
+  }
+  const github = await readBackupRemote(siteId, { locations: sources.locations, githubWeb: sources.githubWeb });
+  if (github.kind === "not-configured") {
+    throw new DeploySettingsMissingError(missingGitHubKeys(values));
+  }
+  return { mode: "git", cloudflare, github };
+}
+async function readCloudflareTarget(siteId, sources) {
+  return targetFromValues(await requireSiteEnvValues(siteId, sources.locations), sources);
+}
+async function requireSiteEnvValues(siteId, locations) {
+  const values = await readSiteEnvValues(locations, siteId);
   if (values === void 0) {
     throw new DeploySettingsMissingError(["the settings file"]);
   }
-  const mode = usableEnvValue(values, "DEPLOY_MODE") ?? "direct";
-  if (mode !== "direct") {
-    throw new DeployModeNotReadyError(mode);
-  }
-  return targetFromValues(values, sources);
+  return values;
+}
+function missingGitHubKeys(values) {
+  const usesToken = (usableEnvValue(values, "GIT_AUTH") ?? "https") === "https";
+  const keys = ["GITHUB_REPO", ...usesToken ? ["GITHUB_TOKEN"] : []];
+  return keys.filter((key) => usableEnvValue(values, key) === void 0);
 }
 function targetFromValues(values, sources) {
   const missingKeys = CLOUDFLARE_KEYS.filter((key) => usableEnvValue(values, key) === void 0);
@@ -46159,6 +46262,221 @@ function targetFromValues(values, sources) {
   const client = { fetch: sources.fetch, baseUrl: sources.cloudflareApi, token: new Secret(token) };
   const productionUrl = usableEnvValue(values, "SITE_PRODUCTION_URL");
   return productionUrl === void 0 ? { client, accountId, workerName } : { client, accountId, workerName, productionUrl };
+}
+
+// src/setup/cloudflareApi.ts
+var REQUEST_TIMEOUT_MS = 15e3;
+var SERVER_ERROR_STATUS = 500;
+var NOT_FOUND_STATUS = 404;
+var CloudflareEnvelopeSchema = external_exports.object({
+  success: external_exports.boolean(),
+  /** Some endpoints (versions?deployable=true) answer "errors": null on success. */
+  /** The Builds API documents an error's code as optional. */
+  errors: external_exports.array(external_exports.object({ code: external_exports.number().default(0), message: external_exports.string() })).nullish().transform((errors) => errors ?? []),
+  result: external_exports.unknown()
+});
+async function requestCloudflare(client, method, apiPath, body) {
+  return sendCloudflare(client, { method, apiPath, body });
+}
+async function sendCloudflare(client, request) {
+  const { apiPath } = request;
+  const response = await sendCloudflareRequest(client, request);
+  if (response.status >= SERVER_ERROR_STATUS) {
+    throw new CloudflareUnexpectedResponseError(apiPath, `HTTP ${String(response.status)}`);
+  }
+  const envelope = CloudflareEnvelopeSchema.safeParse(await readJsonOrUndefined(response));
+  if (!envelope.success) {
+    throw new CloudflareUnexpectedResponseError(apiPath, `HTTP ${String(response.status)} without the usual JSON envelope`);
+  }
+  return { httpStatus: response.status, ...envelope.data };
+}
+async function sendCloudflareRequest(client, request) {
+  const headers = { "Authorization": `Bearer ${client.token.reveal()}`, "Content-Type": "application/json", ...request.headers };
+  try {
+    const init = { method: request.method, headers, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) };
+    return await client.fetch(`${client.baseUrl}${request.apiPath}`, request.body === void 0 ? init : { ...init, body: JSON.stringify(request.body) });
+  } catch (error62) {
+    if (isNetworkFailure(error62)) {
+      throw new CloudflareUnreachableError(request.apiPath, error62);
+    }
+    throw error62;
+  }
+}
+async function readJsonOrUndefined(response) {
+  try {
+    return await response.json();
+  } catch (error62) {
+    if (error62 instanceof SyntaxError) {
+      return void 0;
+    }
+    throw error62;
+  }
+}
+async function verifyCloudflareToken(client, accountId) {
+  const user = await requestCloudflare(client, "GET", "/user/tokens/verify");
+  if (user.success) {
+    return verificationFrom(user, "user");
+  }
+  if (accountId === void 0) {
+    return { outcome: "rejected" };
+  }
+  const account = await requestCloudflare(client, "GET", `/accounts/${accountId}/tokens/verify`);
+  return account.success ? verificationFrom(account, "account") : { outcome: "rejected" };
+}
+function verificationFrom(reply, kind) {
+  const tokenStatus = external_exports.object({ status: external_exports.string() }).safeParse(reply.result).data?.status ?? "unknown";
+  return tokenStatus === "active" ? { outcome: "valid", kind } : { outcome: "inactive", kind, tokenStatus };
+}
+async function checkWorkersAccountAccess(client, accountId) {
+  const scripts = await requestCloudflare(client, "GET", `/accounts/${accountId}/workers/scripts`);
+  if (scripts.success) {
+    return "ok";
+  }
+  const account = await requestCloudflare(client, "GET", `/accounts/${accountId}`);
+  return account.success ? "missing-workers-permission" : "account-not-reachable";
+}
+async function readWorkersSubdomain(client, accountId) {
+  const apiPath = `/accounts/${accountId}/workers/subdomain`;
+  const reply = await requestCloudflare(client, "GET", apiPath);
+  if (reply.success) {
+    return subdomainOf(reply.result);
+  }
+  if (reply.httpStatus === NOT_FOUND_STATUS) {
+    return void 0;
+  }
+  throw new CloudflareUnexpectedResponseError(apiPath, describeErrors(reply));
+}
+async function registerWorkersSubdomain(client, accountId, subdomain) {
+  const reply = await requestCloudflare(client, "PUT", `/accounts/${accountId}/workers/subdomain`, { subdomain });
+  if (!reply.success) {
+    throw new SubdomainRejectedError(subdomain, reply.errors);
+  }
+  return subdomainOf(reply.result) ?? subdomain;
+}
+function subdomainOf(result) {
+  const subdomain = external_exports.object({ subdomain: external_exports.string() }).safeParse(result).data?.subdomain;
+  return subdomain === "" ? void 0 : subdomain;
+}
+function describeErrors(reply) {
+  const errors = reply.errors.map((error62) => `${String(error62.code)} ${error62.message}`).join("; ");
+  return `HTTP ${String(reply.httpStatus)}: ${errors || "no error details"}`;
+}
+
+// src/deploy/workersApi.ts
+var WORKER_NOT_FOUND_CODE = 10007;
+var AUTH_ERROR_CODES = /* @__PURE__ */ new Set([1e4, 9106, 9109]);
+var AUTH_STATUSES = /* @__PURE__ */ new Set([401, 403]);
+var SCRIPT_API_DATE_HEADER = { "Cloudflare-Workers-Script-Api-Date": "2025-08-01" };
+var VersionSchema = external_exports.object({
+  id: external_exports.string(),
+  number: external_exports.number(),
+  metadata: external_exports.object({ created_on: external_exports.string(), source: external_exports.string().optional(), has_preview: external_exports.boolean().optional() }),
+  annotations: external_exports.record(external_exports.string(), external_exports.string()).optional()
+});
+var DeploymentSchema = external_exports.object({
+  id: external_exports.string(),
+  created_on: external_exports.string(),
+  source: external_exports.string().optional(),
+  author_email: external_exports.string().optional(),
+  annotations: external_exports.record(external_exports.string(), external_exports.string()).optional(),
+  versions: external_exports.array(external_exports.object({ version_id: external_exports.string(), percentage: external_exports.number() }))
+});
+var WorkerSubdomainSchema = external_exports.object({
+  enabled: external_exports.boolean().optional(),
+  previews_enabled: external_exports.boolean().optional(),
+  url: external_exports.string().optional(),
+  preview_url_suffix: external_exports.string().optional()
+});
+var workerPath = (target) => `/accounts/${target.accountId}/workers/scripts/${target.workerName}`;
+async function readWorkerAddresses(target) {
+  const reply = await callWorkers(target, { method: "GET", apiPath: `/accounts/${target.accountId}/workers/workers/${target.workerName}` }, { allowMissingWorker: true });
+  if (reply === void 0) {
+    return void 0;
+  }
+  const subdomain = external_exports.object({ subdomain: WorkerSubdomainSchema }).safeParse(reply.result).data?.subdomain ?? {};
+  return {
+    workersDevEnabled: subdomain.enabled ?? false,
+    previewsEnabled: subdomain.previews_enabled ?? false,
+    ...subdomain.url === void 0 ? {} : { liveUrl: subdomain.url },
+    ...subdomain.preview_url_suffix === void 0 ? {} : { previewUrlSuffix: subdomain.preview_url_suffix }
+  };
+}
+async function readWorkerTag(target) {
+  const reply = await callWorkers(target, { method: "GET", apiPath: `/accounts/${target.accountId}/workers/scripts` }, { allowMissingWorker: false });
+  const scripts = reply === void 0 ? [] : parseResult(reply, external_exports.array(external_exports.object({ id: external_exports.string(), tag: external_exports.string().optional() })), "scripts");
+  return scripts.find((script) => script.id === target.workerName)?.tag;
+}
+async function enableDraftLinks(target, workersDevEnabled) {
+  const body = { enabled: workersDevEnabled, previews_enabled: true };
+  await callWorkers(target, { method: "POST", apiPath: `${workerPath(target)}/subdomain`, body, headers: SCRIPT_API_DATE_HEADER }, { allowMissingWorker: false });
+}
+async function listDeployableVersions(target) {
+  const reply = await callWorkers(target, { method: "GET", apiPath: `${workerPath(target)}/versions?deployable=true` }, { allowMissingWorker: true });
+  const items = reply === void 0 ? [] : parseResult(reply, external_exports.object({ items: external_exports.array(VersionSchema) }), "versions").items;
+  return items.sort((left, right) => right.number - left.number);
+}
+async function listDeployments(target) {
+  const reply = await callWorkers(target, { method: "GET", apiPath: `${workerPath(target)}/deployments?per_page=100` }, { allowMissingWorker: true });
+  const deployments = reply === void 0 ? [] : parseResult(reply, external_exports.object({ deployments: external_exports.array(DeploymentSchema) }), "deployments").deployments;
+  return deployments.sort((left, right) => right.created_on.localeCompare(left.created_on));
+}
+async function createDeployment(target, versionId, message) {
+  const body = { strategy: "percentage", versions: [{ version_id: versionId, percentage: 100 }], annotations: { "workers/message": message } };
+  const reply = await sendCloudflare(target.client, { method: "POST", apiPath: `${workerPath(target)}/deployments`, body });
+  if (!reply.success) {
+    throw isAuthFailure(reply) ? new CloudflareAccessDeniedError("a deployment", describeErrors(reply)) : new DeploymentRejectedError(versionId, describeErrors(reply));
+  }
+  return parseResult(reply, external_exports.object({ id: external_exports.string() }), "deployment").id;
+}
+async function callWorkers(target, request, options) {
+  const reply = await sendCloudflare(target.client, request);
+  if (reply.success) {
+    return reply;
+  }
+  if (options.allowMissingWorker && reply.errors.some((error62) => error62.code === WORKER_NOT_FOUND_CODE)) {
+    return void 0;
+  }
+  throw isAuthFailure(reply) ? new CloudflareAccessDeniedError(request.apiPath, describeErrors(reply)) : new CloudflareUnexpectedResponseError(request.apiPath, describeErrors(reply));
+}
+function isAuthFailure(reply) {
+  return AUTH_STATUSES.has(reply.httpStatus) || reply.errors.some((error62) => AUTH_ERROR_CODES.has(error62.code));
+}
+function parseResult(reply, schema, what) {
+  const parsed = schema.safeParse(reply.result);
+  if (!parsed.success) {
+    throw new CloudflareUnexpectedResponseError(what, `result does not have the expected shape: ${parsed.error.issues.map((issue2) => issue2.path.join(".")).join(", ")}`);
+  }
+  return parsed.data;
+}
+
+// src/deploy/cloudflareLive.ts
+async function liveAddressOf(target) {
+  const liveUrl = target.productionUrl ?? (await readWorkerAddresses(target))?.liveUrl;
+  return liveUrl === void 0 ? {} : { liveUrl };
+}
+async function liveVersionsIn(state, count, target) {
+  return { ...liveHistory(state, count), ...await liveAddressOf(target) };
+}
+function planRollbackIn(state, reference) {
+  const version2 = findVersionByReference(state, reference);
+  if (version2 === void 0) {
+    throw new LiveVersionNotFoundError(reference);
+  }
+  return rollbackPlanFor(state, version2);
+}
+function rollbackPlanFor(state, version2) {
+  const status = versionState(state, version2.versionId);
+  if (status === "live") {
+    return { kind: "already-live", version: version2 };
+  }
+  if (status === "draft") {
+    throw new VersionNeverLiveError(version2.versionId);
+  }
+  if (version2.commit === void 0) {
+    throw new RollbackSourceMissingError(version2.versionId, "the version has no commit tag");
+  }
+  const liveSince = state.liveEntries.find((entry) => entry.versionId === version2.versionId)?.since ?? version2.uploadedAt;
+  return { kind: "ready", version: { ...version2, commit: version2.commit }, liveSince };
 }
 
 // src/deploy/versionUpload.ts
@@ -46312,185 +46630,6 @@ async function readCompatibilityDate(siteFolder) {
   }
 }
 
-// src/setup/cloudflareApi.ts
-var REQUEST_TIMEOUT_MS = 15e3;
-var SERVER_ERROR_STATUS = 500;
-var NOT_FOUND_STATUS = 404;
-var CloudflareEnvelopeSchema = external_exports.object({
-  success: external_exports.boolean(),
-  /** Some endpoints (versions?deployable=true) answer "errors": null on success. */
-  errors: external_exports.array(external_exports.object({ code: external_exports.number(), message: external_exports.string() })).nullish().transform((errors) => errors ?? []),
-  result: external_exports.unknown()
-});
-async function requestCloudflare(client, method, apiPath, body) {
-  return sendCloudflare(client, { method, apiPath, body });
-}
-async function sendCloudflare(client, request) {
-  const { apiPath } = request;
-  const response = await sendCloudflareRequest(client, request);
-  if (response.status >= SERVER_ERROR_STATUS) {
-    throw new CloudflareUnexpectedResponseError(apiPath, `HTTP ${String(response.status)}`);
-  }
-  const envelope = CloudflareEnvelopeSchema.safeParse(await readJsonOrUndefined(response));
-  if (!envelope.success) {
-    throw new CloudflareUnexpectedResponseError(apiPath, `HTTP ${String(response.status)} without the usual JSON envelope`);
-  }
-  return { httpStatus: response.status, ...envelope.data };
-}
-async function sendCloudflareRequest(client, request) {
-  const headers = { "Authorization": `Bearer ${client.token.reveal()}`, "Content-Type": "application/json", ...request.headers };
-  try {
-    const init = { method: request.method, headers, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) };
-    return await client.fetch(`${client.baseUrl}${request.apiPath}`, request.body === void 0 ? init : { ...init, body: JSON.stringify(request.body) });
-  } catch (error62) {
-    if (isNetworkFailure(error62)) {
-      throw new CloudflareUnreachableError(request.apiPath, error62);
-    }
-    throw error62;
-  }
-}
-async function readJsonOrUndefined(response) {
-  try {
-    return await response.json();
-  } catch (error62) {
-    if (error62 instanceof SyntaxError) {
-      return void 0;
-    }
-    throw error62;
-  }
-}
-async function verifyCloudflareToken(client, accountId) {
-  const user = await requestCloudflare(client, "GET", "/user/tokens/verify");
-  if (user.success) {
-    return verificationFrom(user, "user");
-  }
-  if (accountId === void 0) {
-    return { outcome: "rejected" };
-  }
-  const account = await requestCloudflare(client, "GET", `/accounts/${accountId}/tokens/verify`);
-  return account.success ? verificationFrom(account, "account") : { outcome: "rejected" };
-}
-function verificationFrom(reply, kind) {
-  const tokenStatus = external_exports.object({ status: external_exports.string() }).safeParse(reply.result).data?.status ?? "unknown";
-  return tokenStatus === "active" ? { outcome: "valid", kind } : { outcome: "inactive", kind, tokenStatus };
-}
-async function checkWorkersAccountAccess(client, accountId) {
-  const scripts = await requestCloudflare(client, "GET", `/accounts/${accountId}/workers/scripts`);
-  if (scripts.success) {
-    return "ok";
-  }
-  const account = await requestCloudflare(client, "GET", `/accounts/${accountId}`);
-  return account.success ? "missing-workers-permission" : "account-not-reachable";
-}
-async function readWorkersSubdomain(client, accountId) {
-  const apiPath = `/accounts/${accountId}/workers/subdomain`;
-  const reply = await requestCloudflare(client, "GET", apiPath);
-  if (reply.success) {
-    return subdomainOf(reply.result);
-  }
-  if (reply.httpStatus === NOT_FOUND_STATUS) {
-    return void 0;
-  }
-  throw new CloudflareUnexpectedResponseError(apiPath, describeErrors(reply));
-}
-async function registerWorkersSubdomain(client, accountId, subdomain) {
-  const reply = await requestCloudflare(client, "PUT", `/accounts/${accountId}/workers/subdomain`, { subdomain });
-  if (!reply.success) {
-    throw new SubdomainRejectedError(subdomain, reply.errors);
-  }
-  return subdomainOf(reply.result) ?? subdomain;
-}
-function subdomainOf(result) {
-  const subdomain = external_exports.object({ subdomain: external_exports.string() }).safeParse(result).data?.subdomain;
-  return subdomain === "" ? void 0 : subdomain;
-}
-function describeErrors(reply) {
-  const errors = reply.errors.map((error62) => `${String(error62.code)} ${error62.message}`).join("; ");
-  return `HTTP ${String(reply.httpStatus)}: ${errors || "no error details"}`;
-}
-
-// src/deploy/workersApi.ts
-var WORKER_NOT_FOUND_CODE = 10007;
-var AUTH_ERROR_CODES = /* @__PURE__ */ new Set([1e4, 9106, 9109]);
-var AUTH_STATUSES = /* @__PURE__ */ new Set([401, 403]);
-var SCRIPT_API_DATE_HEADER = { "Cloudflare-Workers-Script-Api-Date": "2025-08-01" };
-var VersionSchema = external_exports.object({
-  id: external_exports.string(),
-  number: external_exports.number(),
-  metadata: external_exports.object({ created_on: external_exports.string(), source: external_exports.string().optional(), has_preview: external_exports.boolean().optional() }),
-  annotations: external_exports.record(external_exports.string(), external_exports.string()).optional()
-});
-var DeploymentSchema = external_exports.object({
-  id: external_exports.string(),
-  created_on: external_exports.string(),
-  source: external_exports.string().optional(),
-  author_email: external_exports.string().optional(),
-  annotations: external_exports.record(external_exports.string(), external_exports.string()).optional(),
-  versions: external_exports.array(external_exports.object({ version_id: external_exports.string(), percentage: external_exports.number() }))
-});
-var WorkerSubdomainSchema = external_exports.object({
-  enabled: external_exports.boolean().optional(),
-  previews_enabled: external_exports.boolean().optional(),
-  url: external_exports.string().optional(),
-  preview_url_suffix: external_exports.string().optional()
-});
-var workerPath = (target) => `/accounts/${target.accountId}/workers/scripts/${target.workerName}`;
-async function readWorkerAddresses(target) {
-  const reply = await callWorkers(target, { method: "GET", apiPath: `/accounts/${target.accountId}/workers/workers/${target.workerName}` }, { allowMissingWorker: true });
-  if (reply === void 0) {
-    return void 0;
-  }
-  const subdomain = external_exports.object({ subdomain: WorkerSubdomainSchema }).safeParse(reply.result).data?.subdomain ?? {};
-  return {
-    workersDevEnabled: subdomain.enabled ?? false,
-    previewsEnabled: subdomain.previews_enabled ?? false,
-    ...subdomain.url === void 0 ? {} : { liveUrl: subdomain.url },
-    ...subdomain.preview_url_suffix === void 0 ? {} : { previewUrlSuffix: subdomain.preview_url_suffix }
-  };
-}
-async function enableDraftLinks(target, workersDevEnabled) {
-  const body = { enabled: workersDevEnabled, previews_enabled: true };
-  await callWorkers(target, { method: "POST", apiPath: `${workerPath(target)}/subdomain`, body, headers: SCRIPT_API_DATE_HEADER }, { allowMissingWorker: false });
-}
-async function listDeployableVersions(target) {
-  const reply = await callWorkers(target, { method: "GET", apiPath: `${workerPath(target)}/versions?deployable=true` }, { allowMissingWorker: true });
-  const items = reply === void 0 ? [] : parseResult(reply, external_exports.object({ items: external_exports.array(VersionSchema) }), "versions").items;
-  return items.sort((left, right) => right.number - left.number);
-}
-async function listDeployments(target) {
-  const reply = await callWorkers(target, { method: "GET", apiPath: `${workerPath(target)}/deployments?per_page=100` }, { allowMissingWorker: true });
-  const deployments = reply === void 0 ? [] : parseResult(reply, external_exports.object({ deployments: external_exports.array(DeploymentSchema) }), "deployments").deployments;
-  return deployments.sort((left, right) => right.created_on.localeCompare(left.created_on));
-}
-async function createDeployment(target, versionId, message) {
-  const body = { strategy: "percentage", versions: [{ version_id: versionId, percentage: 100 }], annotations: { "workers/message": message } };
-  const reply = await sendCloudflare(target.client, { method: "POST", apiPath: `${workerPath(target)}/deployments`, body });
-  if (!reply.success) {
-    throw isAuthFailure(reply) ? new CloudflareAccessDeniedError("a deployment", describeErrors(reply)) : new DeploymentRejectedError(versionId, describeErrors(reply));
-  }
-  return parseResult(reply, external_exports.object({ id: external_exports.string() }), "deployment").id;
-}
-async function callWorkers(target, request, options) {
-  const reply = await sendCloudflare(target.client, request);
-  if (reply.success) {
-    return reply;
-  }
-  if (options.allowMissingWorker && reply.errors.some((error62) => error62.code === WORKER_NOT_FOUND_CODE)) {
-    return void 0;
-  }
-  throw isAuthFailure(reply) ? new CloudflareAccessDeniedError(request.apiPath, describeErrors(reply)) : new CloudflareUnexpectedResponseError(request.apiPath, describeErrors(reply));
-}
-function isAuthFailure(reply) {
-  return AUTH_STATUSES.has(reply.httpStatus) || reply.errors.some((error62) => AUTH_ERROR_CODES.has(error62.code));
-}
-function parseResult(reply, schema, what) {
-  const parsed = schema.safeParse(reply.result);
-  if (!parsed.success) {
-    throw new CloudflareUnexpectedResponseError(what, `result does not have the expected shape: ${parsed.error.issues.map((issue2) => issue2.path.join(".")).join(", ")}`);
-  }
-  return parsed.data;
-}
-
 // src/deploy/directDeploy.ts
 var DirectDeployStrategy = class {
   mode = "direct";
@@ -46519,23 +46658,13 @@ var DirectDeployStrategy = class {
   };
   publish = async (version2) => {
     await createDeployment(this.#target, version2.versionId, shortMessage(`${PUBLISH_MESSAGE_PREFIX}${version2.message}`));
-    return this.#wentLive();
+    return liveAddressOf(this.#target);
   };
-  listLiveVersions = async (count) => {
-    const history = liveHistory(await this.readState(), count);
-    return { ...history, ...await this.#wentLive() };
-  };
-  planRollback = async (reference) => {
-    const state = await this.readState();
-    const version2 = findVersionByReference(state, reference);
-    if (version2 === void 0) {
-      throw new LiveVersionNotFoundError(reference);
-    }
-    return rollbackPlanFor(state, version2);
-  };
+  listLiveVersions = async (count) => liveVersionsIn(await this.readState(), count, this.#target);
+  planRollback = async (reference) => planRollbackIn(await this.readState(), reference);
   rollback = async (version2) => {
     await createDeployment(this.#target, version2.versionId, shortMessage(`${ROLLBACK_MESSAGE_PREFIX}${version2.message}`));
-    return this.#wentLive();
+    return liveAddressOf(this.#target);
   };
   /** Cloudflare already has these exact files: nothing to build or upload again. */
   async #existingDraft(commit, addresses) {
@@ -46556,10 +46685,6 @@ var DirectDeployStrategy = class {
     }
     return { versionId: upload.versionId, versionUrl: upload.previewUrl, state: "draft", reused: false, build: build2, createdWorker: addresses === void 0 };
   }
-  async #wentLive() {
-    const liveUrl = this.#target.productionUrl ?? (await readWorkerAddresses(this.#target))?.liveUrl;
-    return liveUrl === void 0 ? {} : { liveUrl };
-  }
   /** A first upload creates the Worker (D58); draft links are switched on when the dashboard turned them off. */
   async #prepareWorker(site, addresses) {
     if (addresses === void 0) {
@@ -46575,19 +46700,329 @@ var DirectDeployStrategy = class {
     }
   }
 };
-function rollbackPlanFor(state, version2) {
-  const status = versionState(state, version2.versionId);
-  if (status === "live") {
-    return { kind: "already-live", version: version2 };
+
+// src/deploy/buildsApi.ts
+var NOT_FOUND_CODE = 12e3;
+var AUTH_ERROR_CODES2 = /* @__PURE__ */ new Set([1e4, 9106, 9109, 12004, 12005]);
+var AUTH_STATUSES2 = /* @__PURE__ */ new Set([401, 403]);
+var VERSION_IDS_PER_REQUEST = 20;
+var MAX_LOG_PAGES = 10;
+var BuildSchema = external_exports.object({
+  build_uuid: external_exports.string(),
+  status: external_exports.string().optional(),
+  build_outcome: external_exports.string().nullish(),
+  created_on: external_exports.string().optional(),
+  preview_url: external_exports.string().nullish(),
+  build_trigger_metadata: external_exports.object({ branch: external_exports.string().optional(), commit_hash: external_exports.string().optional(), commit_message: external_exports.string().optional() }).optional()
+});
+var ConnectionSchema = external_exports.object({
+  git_repository: external_exports.object({ branch: external_exports.string().optional(), provider_type: external_exports.string().optional(), provider_account_name: external_exports.string().optional(), repo_name: external_exports.string().optional() }).optional(),
+  previews_enabled: external_exports.boolean().optional()
+});
+var LogPageSchema = external_exports.object({ lines: external_exports.array(external_exports.array(external_exports.unknown())).optional(), cursor: external_exports.string().optional(), truncated: external_exports.boolean().optional() });
+async function readBuildConnection(target, workerTag) {
+  const reply = await callBuildsIfFound(target, `/builds/workers/${workerTag}`);
+  if (reply === void 0) {
+    return void 0;
   }
-  if (status === "draft") {
-    throw new VersionNeverLiveError(version2.versionId);
+  const { git_repository: repository, previews_enabled: previewsEnabled } = parseResult2(reply, ConnectionSchema, "build configuration");
+  const repo = repository?.provider_account_name !== void 0 && repository.repo_name !== void 0 ? `${repository.provider_account_name}/${repository.repo_name}` : void 0;
+  return { provider: repository?.provider_type, repo, productionBranch: repository?.branch, previewsEnabled: previewsEnabled ?? false };
+}
+async function listBranchBuilds(target, workerTag, branch) {
+  const [workerBuilds, previewBuilds] = await Promise.all([listBuilds(target, `/builds/workers/${workerTag}/builds?per_page=50`), listPreviewBuilds(target, workerTag, branch)]);
+  const byId = new Map([...workerBuilds, ...previewBuilds].map((build2) => [build2.buildId, build2]));
+  return [...byId.values()].filter((build2) => build2.branch === branch).sort((left, right) => Date.parse(right.createdOn) - Date.parse(left.createdOn));
+}
+async function readBuild(target, buildId) {
+  const reply = await callBuilds(target, `/builds/builds/${buildId}`);
+  return toWorkersBuild(parseResult2(reply, BuildSchema, "build"));
+}
+async function readBuildLog(target, buildId) {
+  const lines = [];
+  let cursor;
+  for (let page = 0; page < MAX_LOG_PAGES; page += 1) {
+    const query = cursor === void 0 ? "" : `?cursor=${encodeURIComponent(cursor)}`;
+    const reply = await callBuilds(target, `/builds/builds/${buildId}/logs${query}`);
+    const result = parseResult2(reply, LogPageSchema, "build log");
+    lines.push(...(result.lines ?? []).map(logLineText));
+    cursor = result.cursor;
+    if (result.truncated !== true || cursor === void 0 || (result.lines ?? []).length === 0) {
+      break;
+    }
   }
-  if (version2.commit === void 0) {
-    throw new RollbackSourceMissingError(version2.versionId, "the version has no commit tag");
+  return lines.join("\n");
+}
+async function buildsForVersions(target, versionIds) {
+  const found = /* @__PURE__ */ new Map();
+  for (let start = 0; start < versionIds.length; start += VERSION_IDS_PER_REQUEST) {
+    const ids = versionIds.slice(start, start + VERSION_IDS_PER_REQUEST).join(",");
+    const reply = await callBuildsIfFound(target, `/builds/builds?version_ids=${ids}`);
+    const builds = reply === void 0 ? {} : parseResult2(reply, external_exports.object({ builds: external_exports.record(external_exports.string(), BuildSchema) }), "builds by version").builds;
+    for (const [versionId, build2] of Object.entries(builds)) {
+      found.set(versionId, toWorkersBuild(build2));
+    }
   }
-  const liveSince = state.liveEntries.find((entry) => entry.versionId === version2.versionId)?.since ?? version2.uploadedAt;
-  return { kind: "ready", version: { ...version2, commit: version2.commit }, liveSince };
+  return found;
+}
+async function listPreviewBuilds(target, workerTag, branch) {
+  const reply = await callBuildsIfFound(target, `/builds/workers/${workerTag}/previews`);
+  const previews = reply === void 0 ? [] : parseResult2(reply, external_exports.array(external_exports.object({ preview_id: external_exports.string(), branch: external_exports.string().optional() })), "previews");
+  const preview = previews.find((candidate) => candidate.branch === branch);
+  return preview === void 0 ? [] : listBuilds(target, `/builds/workers/${workerTag}/previews/${preview.preview_id}/builds`);
+}
+async function listBuilds(target, apiPath) {
+  const reply = await callBuildsIfFound(target, apiPath);
+  return reply === void 0 ? [] : parseResult2(reply, external_exports.array(BuildSchema), "builds").map(toWorkersBuild);
+}
+function toWorkersBuild(record2) {
+  const trigger = record2.build_trigger_metadata ?? {};
+  const build2 = { buildId: record2.build_uuid, status: record2.status ?? "queued", createdOn: record2.created_on ?? "" };
+  return {
+    ...build2,
+    ...record2.build_outcome ? { outcome: record2.build_outcome } : {},
+    ...trigger.branch === void 0 ? {} : { branch: trigger.branch },
+    ...trigger.commit_hash === void 0 ? {} : { commit: trigger.commit_hash.toLowerCase() },
+    ...trigger.commit_message === void 0 ? {} : { commitMessage: trigger.commit_message },
+    ...record2.preview_url ? { previewUrl: record2.preview_url } : {}
+  };
+}
+function logLineText(line) {
+  const text = line.findLast((part) => typeof part === "string");
+  return typeof text === "string" ? text : line.map(String).join(" ");
+}
+async function callBuilds(target, path49) {
+  const reply = await callBuildsIfFound(target, path49);
+  if (reply === void 0) {
+    throw new CloudflareUnexpectedResponseError(path49, "not found");
+  }
+  return reply;
+}
+async function callBuildsIfFound(target, path49) {
+  const apiPath = `/accounts/${target.accountId}${path49}`;
+  const reply = await sendCloudflare(target.client, { method: "GET", apiPath });
+  if (reply.success) {
+    return reply;
+  }
+  if (AUTH_STATUSES2.has(reply.httpStatus) || reply.errors.some((error62) => AUTH_ERROR_CODES2.has(error62.code))) {
+    throw new BuildsAccessDeniedError(describeErrors(reply));
+  }
+  if (reply.httpStatus === 404 || reply.errors.some((error62) => error62.code === NOT_FOUND_CODE)) {
+    return void 0;
+  }
+  throw new CloudflareUnexpectedResponseError(apiPath, describeErrors(reply));
+}
+function parseResult2(reply, schema, what) {
+  const parsed = schema.safeParse(reply.result);
+  if (!parsed.success) {
+    throw new CloudflareUnexpectedResponseError(what, `result does not have the expected shape: ${parsed.error.issues.map((issue2) => issue2.path.join(".")).join(", ")}`);
+  }
+  return parsed.data;
+}
+
+// src/deploy/buildWait.ts
+var BUILD_POLL_MS = 1e4;
+var START_LIMIT_MS = 5 * 6e4;
+var FINISH_LIMIT_MS = 10 * 6e4;
+var MINUTE_MS = 6e4;
+async function waitForFinishedBuild(search) {
+  let seen;
+  for (let waited = 0; ; waited += BUILD_POLL_MS) {
+    const build2 = await search.find();
+    if (build2?.status === "stopped") {
+      return { build: build2, wasReady: waited === 0 };
+    }
+    seen = build2 ?? seen;
+    if (seen === void 0 && waited >= START_LIMIT_MS) {
+      throw new BuildNotStartedError(search.branch, search.commit, START_LIMIT_MS / MINUTE_MS);
+    }
+    if (seen !== void 0 && waited >= FINISH_LIMIT_MS) {
+      throw new BuildTookTooLongError(seen.buildId, FINISH_LIMIT_MS / MINUTE_MS);
+    }
+    await search.wait(BUILD_POLL_MS);
+  }
+}
+function isSameCommit(left, right) {
+  const [a, b] = [left.toLowerCase(), right.toLowerCase()];
+  return a.length >= 7 && b.length >= 7 && (a.startsWith(b) || b.startsWith(a));
+}
+
+// src/history/historyQueries.ts
+var BOOKKEEPING_PATHSPECS = [`:(exclude)${CHANGELOG_RELATIVE_PATH}`, ":(exclude)spec/site-summary.md"];
+var ANSWER_NO_EXIT_CODES = /* @__PURE__ */ new Set([1, 128]);
+async function hasCommitWithLine(folder, line, gitExecutable) {
+  const { stdout } = await runGit(["log", "--fixed-strings", `--grep=${line}`, "--format=%H", "--max-count=1", "HEAD", "--"], { cwd: folder, gitExecutable });
+  return stdout.trim() !== "";
+}
+async function isInHistory(folder, commit, gitExecutable) {
+  return answersYes(["merge-base", "--is-ancestor", commit, "HEAD"], folder, gitExecutable);
+}
+async function filesMatchVersion(folder, commit, gitExecutable) {
+  return answersYes(["diff", "--quiet", commit, "HEAD", "--", ".", ...BOOKKEEPING_PATHSPECS], folder, gitExecutable);
+}
+async function answersYes(args, folder, gitExecutable) {
+  try {
+    await runGit(args, { cwd: folder, gitExecutable });
+    return true;
+  } catch (error62) {
+    if (error62 instanceof GitCommandFailedError && ANSWER_NO_EXIT_CODES.has(error62.exitCode ?? 0)) {
+      return false;
+    }
+    throw error62;
+  }
+}
+
+// src/deploy/githubBranches.ts
+async function fastForwardBranchOnGitHub(push) {
+  const remoteTip = await fetchBranchTip(push);
+  if (remoteTip !== void 0 && !await isInHistory(push.folder, remoteTip, push.gitExecutable)) {
+    throw new SiteHistoryDivergedError(push.branch);
+  }
+  await runNetworkGit(push, ["push", "--quiet", push.remote.url, `HEAD:refs/heads/${push.branch}`]);
+}
+async function fetchBranchTip(push) {
+  const { stdout } = await runNetworkGit(push, ["ls-remote", push.remote.url, `refs/heads/${push.branch}`]);
+  const tip = stdout.trim().split(/\s+/)[0];
+  if (tip === void 0 || tip === "") {
+    return void 0;
+  }
+  await runNetworkGit(push, ["fetch", "--quiet", "--no-tags", push.remote.url, `refs/heads/${push.branch}`]);
+  return tip;
+}
+async function runNetworkGit(push, args) {
+  try {
+    return await runGit(args, { cwd: push.folder, gitExecutable: push.gitExecutable, extraEnv: push.remote.extraEnv, timeoutMs: NETWORK_TIMEOUT_MS });
+  } catch (error62) {
+    if (error62 instanceof GitCommandFailedError || error62 instanceof GitTimedOutError) {
+      throw new GitHubPushFailedError(push.branch, error62.technicalDetail);
+    }
+    throw error62;
+  }
+}
+
+// src/deploy/gitLiveState.ts
+var REPLACEABLE_SOURCES = /* @__PURE__ */ new Set(["wrangler", "api", "other"]);
+function withBuildCommits(versions, builds) {
+  return versions.map((version2) => {
+    const build2 = builds.get(version2.id);
+    if (build2?.commit === void 0) {
+      return version2;
+    }
+    const uploaded = version2.annotations?.["workers/message"] ?? "";
+    const message = uploaded === "" ? firstLine(build2.commitMessage) : uploaded;
+    return { ...version2, annotations: { ...version2.annotations, "workers/tag": build2.commit, "workers/message": message } };
+  });
+}
+function markWorkersBuildsDeployments(state, builds) {
+  const liveEntries = state.liveEntries.map((entry) => builds.has(entry.versionId) && REPLACEABLE_SOURCES.has(entry.by) ? { ...entry, by: "github" } : entry);
+  return { ...state, liveEntries };
+}
+function firstLine(text) {
+  return (text ?? "").split("\n")[0]?.trim() ?? "";
+}
+
+// src/deploy/gitDeploy.ts
+var GitDeployStrategy = class {
+  mode = "git";
+  #target;
+  #dependencies;
+  #workerTag;
+  constructor(target, dependencies) {
+    this.#target = target;
+    this.#dependencies = dependencies;
+  }
+  readState = async () => {
+    const { cloudflare } = this.#target;
+    const [versions, deployments] = await Promise.all([listDeployableVersions(cloudflare), listDeployments(cloudflare)]);
+    const builds = await buildsForVersions(cloudflare, versions.filter((version2) => version2.annotations?.["workers/tag"] === void 0).map((version2) => version2.id));
+    return markWorkersBuildsDeployments(cloudflareState(withBuildCommits(versions, builds), deployments), builds);
+  };
+  uploadDraft = async (request) => {
+    const { draftBranch } = this.#target.github;
+    await this.#pushTo(draftBranch);
+    const finished = await this.#finishedBuild(draftBranch, request.commit);
+    if (finished.build.outcome !== "success") {
+      throw new DraftBuildFailedError(await this.#explainFailure(finished.build), finished.build.buildId, finished.build.outcome ?? "no outcome");
+    }
+    const versionUrl = await this.#draftLink(finished.build);
+    const live = (await this.readState()).liveEntries[0]?.version?.commit;
+    const state = live !== void 0 && isSameCommit(live, request.commit) ? "live" : "draft";
+    return { versionId: finished.build.buildId, versionUrl, state, reused: finished.wasReady, createdWorker: false };
+  };
+  /** Only a draft the owner could see: a successful draft-branch build of exactly these files. */
+  planPublish = async (commit) => {
+    const live = (await this.readState()).liveEntries[0]?.version;
+    if (live?.commit !== void 0 && isSameCommit(live.commit, commit)) {
+      return { kind: "already-live", version: live };
+    }
+    const builds = await listBranchBuilds(this.#target.cloudflare, await this.#requireWorkerTag(), this.#target.github.draftBranch);
+    const draft = builds.find((build2) => build2.outcome === "success" && build2.commit !== void 0 && isSameCommit(build2.commit, commit));
+    if (draft === void 0) {
+      throw new NoDraftForCurrentFilesError(commit);
+    }
+    return { kind: "ready", version: draftVersionOf(draft, commit) };
+  };
+  publish = async (version2) => {
+    const { productionBranch } = this.#target.github;
+    await this.#pushTo(productionBranch);
+    const { build: build2 } = await this.#finishedBuild(productionBranch, version2.commit ?? "");
+    if (build2.outcome !== "success") {
+      throw new PublishBuildFailedError(await this.#explainFailure(build2), build2.buildId, build2.outcome ?? "no outcome");
+    }
+    return liveAddressOf(this.#target.cloudflare);
+  };
+  listLiveVersions = async (count) => liveVersionsIn(await this.readState(), count, this.#target.cloudflare);
+  planRollback = async (reference) => planRollbackIn(await this.readState(), reference);
+  /** Same REST call as direct mode; the production branch stays where it is and the next publish moves it on. */
+  rollback = async (version2) => {
+    await createDeployment(this.#target.cloudflare, version2.versionId, shortMessage(`${ROLLBACK_MESSAGE_PREFIX}${version2.message}`));
+    return liveAddressOf(this.#target.cloudflare);
+  };
+  async #pushTo(branch) {
+    await this.#requireWorkerTag();
+    const { site, github } = this.#target;
+    await fastForwardBranchOnGitHub({ folder: site.folder, remote: github, branch, gitExecutable: this.#dependencies.gitExecutable });
+  }
+  async #finishedBuild(branch, commit) {
+    const workerTag = await this.#requireWorkerTag();
+    const find = async () => (await listBranchBuilds(this.#target.cloudflare, workerTag, branch)).find((build2) => build2.commit !== void 0 && isSameCommit(build2.commit, commit));
+    return waitForFinishedBuild({ branch, commit, find, wait: this.#dependencies.wait });
+  }
+  /** The Worker must exist and be connected to a repository before anything is pushed. */
+  async #requireWorkerTag() {
+    if (this.#workerTag !== void 0) {
+      return this.#workerTag;
+    }
+    const { cloudflare } = this.#target;
+    const workerTag = await readWorkerTag(cloudflare);
+    if (workerTag === void 0 || await readBuildConnection(cloudflare, workerTag) === void 0) {
+      throw new WorkersBuildsNotConnectedError(cloudflare.workerName);
+    }
+    this.#workerTag = workerTag;
+    return workerTag;
+  }
+  async #explainFailure(build2) {
+    return explainRemoteBuildFailure(await readBuildLog(this.#target.cloudflare, build2.buildId));
+  }
+  /** The link to exactly this build (Workers Builds' preview_url), else the draft branch's Preview URL. */
+  async #draftLink(build2) {
+    const previewUrl = (await readBuild(this.#target.cloudflare, build2.buildId)).previewUrl;
+    if (previewUrl !== void 0) {
+      return previewUrl;
+    }
+    const suffix = (await readWorkerAddresses(this.#target.cloudflare))?.previewUrlSuffix;
+    if (suffix === void 0) {
+      throw new DraftLinkMissingError(build2.buildId);
+    }
+    return `https://${previewNameOf(this.#target.github.draftBranch)}${suffix}`;
+  }
+};
+function draftVersionOf(build2, commit) {
+  const message = (build2.commitMessage ?? "").split("\n")[0]?.trim() ?? "";
+  return { versionId: build2.buildId, shortId: build2.buildId.slice(0, 8), message, commit };
+}
+function previewNameOf(branch) {
+  return branch.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 }
 
 // src/deploy/healthCheck.ts
@@ -46614,31 +47049,6 @@ async function openOnce(url2, fetchImpl) {
   } catch (error62) {
     if (isNetworkFailure(error62)) {
       return "no-answer";
-    }
-    throw error62;
-  }
-}
-
-// src/history/historyQueries.ts
-var BOOKKEEPING_PATHSPECS = [`:(exclude)${CHANGELOG_RELATIVE_PATH}`, ":(exclude)spec/site-summary.md"];
-var ANSWER_NO_EXIT_CODES = /* @__PURE__ */ new Set([1, 128]);
-async function hasCommitWithLine(folder, line, gitExecutable) {
-  const { stdout } = await runGit(["log", "--fixed-strings", `--grep=${line}`, "--format=%H", "--max-count=1", "HEAD", "--"], { cwd: folder, gitExecutable });
-  return stdout.trim() !== "";
-}
-async function isInHistory(folder, commit, gitExecutable) {
-  return answersYes(["merge-base", "--is-ancestor", commit, "HEAD"], folder, gitExecutable);
-}
-async function filesMatchVersion(folder, commit, gitExecutable) {
-  return answersYes(["diff", "--quiet", commit, "HEAD", "--", ".", ...BOOKKEEPING_PATHSPECS], folder, gitExecutable);
-}
-async function answersYes(args, folder, gitExecutable) {
-  try {
-    await runGit(args, { cwd: folder, gitExecutable });
-    return true;
-  } catch (error62) {
-    if (error62 instanceof GitCommandFailedError && ANSWER_NO_EXIT_CODES.has(error62.exitCode ?? 0)) {
-      return false;
     }
     throw error62;
   }
@@ -46683,8 +47093,9 @@ function publishedNewestDraft(state, change) {
 
 // src/deploy/siteDeploy.ts
 async function deployStrategyFor(site, dependencies) {
-  const sources = { locations: dependencies.locations, fetch: dependencies.fetch, cloudflareApi: dependencies.endpoints.cloudflareApi };
-  return new DirectDeployStrategy(await readDirectDeployTarget(site.manifest.siteId, sources), dependencies);
+  const { locations, fetch: fetch2, endpoints } = dependencies;
+  const target = await readDeployTarget(site.manifest.siteId, { locations, fetch: fetch2, cloudflareApi: endpoints.cloudflareApi, githubWeb: endpoints.githubWeb });
+  return target.mode === "git" ? new GitDeployStrategy({ site, cloudflare: target.cloudflare, github: target.github }, dependencies) : new DirectDeployStrategy(target.cloudflare, dependencies);
 }
 async function uploadSiteDraft(folder, dependencies) {
   const site = await requireEditableSite(folder);
@@ -46875,7 +47286,7 @@ function describeDrafts(drafts) {
   return ["Drafts never published:", ...drafts.map((draft) => `- "${versionLabel(draft)}" (uploaded ${describeCloudflareTime(draft.uploadedAt)}) [version ${draft.shortId}]`)];
 }
 function versionLabel(version2) {
-  return version2.message === "" ? `version ${String(version2.number)}` : version2.message;
+  return version2.message === "" ? `version ${version2.shortId}` : version2.message;
 }
 function healthNote(health) {
   return health === void 0 || health.reachable ? "" : SLOW_ADDRESS;
@@ -46969,7 +47380,7 @@ function registerBuildSiteTool(server, dependencies) {
 function registerUploadDraftTool(server, dependencies) {
   server.registerTool("upload_draft", {
     title: "Make a draft to look at",
-    description: "Builds the latest saved version and uploads it to Cloudflare as a draft with its own link (Version URL), then checks the link opens. Never changes the live website. Changes made outside Claude are saved first. Share the link with the owner; publish only after they said yes. Takes about a minute; a brand-new address can take a few minutes more to open.",
+    description: "Builds the latest saved version and uploads it to Cloudflare as a draft with its own link (Version URL), then checks the link opens. In git mode it pushes the draft branch to GitHub and waits for Cloudflare to build it (a few minutes). Never changes the live website. Changes made outside Claude are saved first. Share the link with the owner; publish only after they said yes. Takes about a minute; a brand-new address can take a few minutes more to open.",
     inputSchema: FolderInput,
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true }
   }, ({ folder }) => runToolBody(async () => {
@@ -47335,6 +47746,123 @@ function subdomainItemFor(subdomain) {
   });
 }
 
+// src/setup/workersBuildsCheck.ts
+async function runWorkersBuildsCheck(env, context2) {
+  const target = cloudflareTargetOf(env, context2);
+  if (target === void 0) {
+    return checkGroup([]);
+  }
+  const mode = deployModeOf(env);
+  const item = await guardBuildsCall(mode, () => buildsItemFor(mode, target, expectedBuildsOf(env, target.workerName)));
+  return checkGroup(item === void 0 ? [] : [item]);
+}
+async function buildsItemFor(mode, target, expected) {
+  const workerTag = await readWorkerTag(target);
+  if (workerTag === void 0) {
+    return mode === "git" ? workerMissingItem(expected.workerName) : void 0;
+  }
+  const connection = await readBuildConnection(target, workerTag);
+  if (mode === "direct") {
+    return connection === void 0 ? void 0 : connectedInDirectModeItem(connection);
+  }
+  return connection === void 0 ? notConnectedItem(expected) : connectionItem(connection, expected);
+}
+async function guardBuildsCall(mode, check2) {
+  try {
+    return await check2();
+  } catch (error62) {
+    if (error62 instanceof BuildsAccessDeniedError || error62 instanceof CloudflareUnreachableError || error62 instanceof CloudflareUnexpectedResponseError) {
+      logTechnicalDetail(error62);
+      return mode === "git" ? buildsUnreadableItem(error62) : void 0;
+    }
+    if (error62 instanceof CloudflareAccessDeniedError) {
+      return void 0;
+    }
+    throw error62;
+  }
+}
+function buildsUnreadableItem(error62) {
+  if (error62 instanceof BuildsAccessDeniedError) {
+    return failedCheck("cloudflare.builds", "broken", {
+      explanation: error62.ownerMessage,
+      fix: "Make a user API token with Workers Scripts: Edit and Workers Builds Configuration: Read (guide cloudflare-token, git mode), put it on the CLOUDFLARE_API_TOKEN line of the settings file (setup_wizard step open-env), then run check_setup again.",
+      humanMustAct: true,
+      guide: "cloudflare-token",
+      wizardStep: "open-env"
+    });
+  }
+  const fix = CONNECTION_FIXES[error62 instanceof CloudflareUnreachableError ? error62.problem : "offline"];
+  return failedCheck("cloudflare.builds", "broken", { explanation: error62.ownerMessage, fix, humanMustAct: true });
+}
+function workerMissingItem(workerName) {
+  return failedCheck("cloudflare.builds", "missing", {
+    explanation: `The website's Worker (${workerName}) doesn't exist on Cloudflare yet, so there's nothing to connect to GitHub.`,
+    fix: 'Run setup_wizard step create-worker: it puts a short "being prepared" page online so the Worker exists. Then connect it to GitHub (guide workers-builds).',
+    humanMustAct: false,
+    guide: "workers-builds",
+    wizardStep: "create-worker"
+  });
+}
+function notConnectedItem(expected) {
+  return failedCheck("cloudflare.builds", "missing", {
+    explanation: `Cloudflare doesn't build the website from GitHub yet: the Worker ${expected.workerName} isn't connected to the repository ${expected.repo ?? "(GITHUB_REPO)"}.`,
+    fix: "Connect the Worker to the repository in the Cloudflare dashboard (guide workers-builds), then run setup_wizard step verify-workers-builds.",
+    humanMustAct: true,
+    guide: "workers-builds",
+    wizardStep: "verify-workers-builds"
+  });
+}
+function connectionItem(connection, expected) {
+  const problem = connectionProblem(connection, expected);
+  if (problem !== void 0) {
+    return failedCheck("cloudflare.builds", "broken", {
+      explanation: problem,
+      fix: "Change it in the Worker's build settings in the Cloudflare dashboard (guide workers-builds), or correct the settings file (setup_wizard step open-env); then run setup_wizard step verify-workers-builds.",
+      humanMustAct: true,
+      guide: "workers-builds",
+      wizardStep: "verify-workers-builds"
+    });
+  }
+  return passedCheck("cloudflare.builds", `Cloudflare builds the website from ${connection.repo ?? "GitHub"}: the ${expected.productionBranch} branch goes live, the ${expected.draftBranch} branch makes drafts.`);
+}
+function connectionProblem(connection, expected) {
+  if (expected.repo !== void 0 && connection.repo?.toLowerCase() !== expected.repo.toLowerCase()) {
+    return `The Worker is connected to the repository ${connection.repo ?? "(unknown)"}, but the settings file names ${expected.repo}.`;
+  }
+  if (connection.productionBranch !== void 0 && connection.productionBranch !== expected.productionBranch) {
+    return `Cloudflare puts the branch ${connection.productionBranch} live, but the settings file says ${expected.productionBranch} (GITHUB_PRODUCTION_BRANCH).`;
+  }
+  if (!connection.previewsEnabled) {
+    return `Cloudflare's preview builds are switched off for this Worker, so pushing the ${expected.draftBranch} branch makes no draft.`;
+  }
+  return void 0;
+}
+function connectedInDirectModeItem(connection) {
+  return failedCheck("cloudflare.builds", "broken", {
+    explanation: `The Worker is connected to GitHub (${connection.repo ?? "a repository"}) in Workers Builds while this website uploads drafts from this computer (DEPLOY_MODE=direct). Every change saved to GitHub would then go live at once, without a draft.`,
+    fix: 'Disconnect the repository from the Worker in the Cloudflare dashboard (guide workers-builds, "Disconnect"), or switch the website to git mode (DEPLOY_MODE=git in the settings file).',
+    humanMustAct: true,
+    guide: "workers-builds"
+  });
+}
+function cloudflareTargetOf(env, context2) {
+  const token = usableEnvSecret(env, "CLOUDFLARE_API_TOKEN");
+  const accountId = usableEnvValue2(env, "CLOUDFLARE_ACCOUNT_ID");
+  const workerName = usableEnvValue2(env, "CLOUDFLARE_WORKER_NAME");
+  if (token === void 0 || accountId === void 0 || workerName === void 0) {
+    return void 0;
+  }
+  return { client: { fetch: context2.fetch, baseUrl: context2.baseUrl, token }, accountId, workerName };
+}
+function expectedBuildsOf(env, workerName) {
+  return {
+    workerName,
+    repo: usableEnvValue2(env, "GITHUB_REPO"),
+    productionBranch: usableEnvValue2(env, "GITHUB_PRODUCTION_BRANCH") ?? "main",
+    draftBranch: usableEnvValue2(env, "GITHUB_DRAFT_BRANCH") ?? "draft"
+  };
+}
+
 // src/setup/githubApi.ts
 var REQUEST_TIMEOUT_MS3 = 15e3;
 var USER_AGENT = "cf-website-creator";
@@ -47551,6 +48079,7 @@ var SETUP_GUIDE_IDS = [
   "env-file",
   "cloudflare-account",
   "cloudflare-token",
+  "workers-builds",
   "backup-folder"
 ];
 function osFamilyOf(platform) {
@@ -47858,9 +48387,16 @@ async function historyChecks(site, gitExecutable, gitReady) {
 }
 async function serviceChecks(env, dependencies, gitReady) {
   const { fetch: fetch2, endpoints, gitExecutable, sshExecutable } = dependencies;
-  const cloudflare = deployModeOf(env) === "direct" ? await runCloudflareChecks(env, { fetch: fetch2, baseUrl: endpoints.cloudflareApi }) : checkGroup([]);
+  const cloudflare = await cloudflareChecks(env, { fetch: fetch2, baseUrl: endpoints.cloudflareApi });
   const github = gitReady ? await runGitHubChecks(env, { fetch: fetch2, apiBaseUrl: endpoints.githubApi, webBaseUrl: endpoints.githubWeb, gitExecutable, sshExecutable }) : checkGroup([], skipChecks(["github.auth", "github.repo", "github.push"], "git"));
   return mergeCheckGroups([cloudflare, github]);
+}
+async function cloudflareChecks(env, context2) {
+  const access = await runCloudflareChecks(env, context2);
+  if (access.items.some((item) => item.status !== "ok") || access.skipped.length > 0) {
+    return deployModeOf(env) === "git" ? mergeCheckGroups([access, checkGroup([], skipChecks(["cloudflare.builds"], "cloudflare.token"))]) : access;
+  }
+  return mergeCheckGroups([access, await runWorkersBuildsCheck(env, context2)]);
 }
 function assembleSetupReport(osFamily, target, group) {
   const failing = group.items.filter((item) => item.status !== "ok");
@@ -48841,7 +49377,9 @@ var STEP_FOCUS = {
   "verify-cloudflare": ["cloudflare."],
   "verify-github": ["github."],
   "install-dependencies": ["site.dependencies"],
-  "enable-preview-urls": ["site.preview-urls"]
+  "enable-preview-urls": ["site.preview-urls"],
+  "create-worker": ["cloudflare.builds"],
+  "verify-workers-builds": ["cloudflare.builds"]
 };
 function describeSetupReport(report) {
   const failing = report.items.filter((item) => item.status !== "ok");
@@ -50586,6 +51124,24 @@ async function readSetupGuide(pluginRoot, id) {
   }
 }
 
+// src/setup/wizardDeploySteps.ts
+async function createWorkerStep(request, dependencies) {
+  const site = await requireSetupSite(request, dependencies.locations);
+  if (!site.folderIsManagedSite) {
+    throw new WizardStepNotReadyError("This folder isn't a website made with this plugin yet, so there's no Worker to create.", "create-worker on an unmanaged folder");
+  }
+  const { locations, fetch: fetch2, endpoints, nodeExecutable } = dependencies;
+  const target = await readCloudflareTarget(site.siteId, { locations, fetch: fetch2, cloudflareApi: endpoints.cloudflareApi });
+  if (await readWorkerTag(target) !== void 0) {
+    return { changed: false, done: `The Worker ${target.workerName} already exists on Cloudflare. Next: connect it to GitHub (guide workers-builds).` };
+  }
+  await createPlaceholderWorker(site.folder, site.displayName, target, nodeExecutable);
+  return {
+    changed: true,
+    done: `Created the Worker ${target.workerName} on Cloudflare. Its live address shows a short "being prepared" page until the first publish. Next: connect it to the GitHub repository (guide workers-builds).`
+  };
+}
+
 // src/setup/wizardSiteFileSteps.ts
 import { existsSync as existsSync12 } from "node:fs";
 import { readFile as readFile21, writeFile as writeFile9 } from "node:fs/promises";
@@ -50727,6 +51283,8 @@ var STEP_HANDLERS = {
   "enable-preview-urls": enablePreviewUrlsStep,
   "verify-cloudflare": reportOnly,
   "register-subdomain": registerSubdomainStep,
+  "create-worker": createWorkerStep,
+  "verify-workers-builds": reportOnly,
   "verify-github": reportOnly
 };
 function performWizardStep(request, dependencies) {
@@ -50744,7 +51302,7 @@ var GetSetupGuideInput = external_exports.object({
   id: external_exports.enum(SETUP_GUIDE_IDS).describe("The guide id a setup check returned, e.g. git-windows. Load only the guide for the failing check.")
 });
 var SetupWizardInput = CheckSetupInput.extend({
-  step: external_exports.enum(WIZARD_STEPS).default("next").describe("next = report what to do next. detect-tools / verify-cloudflare / verify-github = check those. create-env / open-env = open the settings file in the text editor. git-identity = set the history name/email. install-dependencies = run npm ci in the website folder. enable-preview-urls = turn on draft links in wrangler.jsonc. register-subdomain = register the workers.dev name."),
+  step: external_exports.enum(WIZARD_STEPS).default("next").describe('next = report what to do next. detect-tools / verify-cloudflare / verify-github = check those. create-env / open-env = open the settings file in the text editor. git-identity = set the history name/email. install-dependencies = run npm ci in the website folder. enable-preview-urls = turn on draft links in wrangler.jsonc. register-subdomain = register the workers.dev name. create-worker = git mode: create the Worker on Cloudflare (a "being prepared" page) so it can be connected to GitHub. verify-workers-builds = check the Worker builds from GitHub.'),
   gitName: external_exports.string().min(1).optional().describe("git-identity only: the name to show in the history, if the owner chose one."),
   gitEmail: external_exports.string().min(1).optional().describe("git-identity only: the email to show in the history, if the owner chose one."),
   subdomain: external_exports.string().min(1).optional().describe("register-subdomain only: the workers.dev name the owner chose.")

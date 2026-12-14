@@ -60,6 +60,13 @@ export async function readWorkerAddresses(target: CloudflareTarget): Promise<Wor
   };
 }
 
+/** The Worker's tag, an id that never changes: the Builds API addresses Workers by it. Undefined when the Worker doesn't exist. */
+export async function readWorkerTag(target: CloudflareTarget): Promise<string | undefined> {
+  const reply = await callWorkers(target, { method: 'GET', apiPath: `/accounts/${target.accountId}/workers/scripts` }, { allowMissingWorker: false });
+  const scripts = reply === undefined ? [] : parseResult(reply, z.array(z.object({ id: z.string(), tag: z.string().optional() })), 'scripts');
+  return scripts.find((script) => script.id === target.workerName)?.tag;
+}
+
 /** Turns on draft links for the Worker, keeping its workers.dev address as it is (what wrangler deploy does for preview_urls: true). */
 export async function enableDraftLinks(target: CloudflareTarget, workersDevEnabled: boolean): Promise<void> {
   const body = { enabled: workersDevEnabled, previews_enabled: true };

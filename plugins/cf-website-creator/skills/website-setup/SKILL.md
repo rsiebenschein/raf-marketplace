@@ -28,6 +28,8 @@ Call `check_setup` (or `setup_wizard` with step `next`). Each failing item has a
 | `github.repo` | missing / broken | `github-repo` | `github-repo` | Owner creates the repository |
 | `cloudflare.token` | missing / broken | `cloudflare-token` | `cloudflare-token` | Owner creates the token |
 | `cloudflare.account` | missing / broken | `cloudflare-account` (or `cloudflare-token` when the item says so) | same | Owner |
+| `cloudflare.builds` (git mode) | missing / broken | `workers-builds` (or `cloudflare-token` when the item says so) | same | `setup_wizard` step `create-worker` when the Worker is missing, then the owner connects it in the dashboard; `verify-workers-builds` re-checks |
+| `cloudflare.builds` (direct mode) | broken | `workers-builds` ("Disconnect") | same | Owner disconnects the repository or switches to git mode |
 | `cloudflare.subdomain` | missing | `cloudflare-account` | `cloudflare-account` | `setup_wizard` step `register-subdomain` after the owner picks a name |
 | `backup.dir` (optional) | missing / broken | `backup-folder` | `backup-folder` | Owner picks a folder |
 | `site` / `site.git` | missing / broken | (no guide) | (no guide) | Follow the item's `fix`: `detect_site`, `init_site_git` |
