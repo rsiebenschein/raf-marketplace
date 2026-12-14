@@ -166,12 +166,14 @@ To Cloudflare, publish and rollback are the same operation: a new deployment sen
 
 Prefer the **REST API** for publish, rollback and history (`POST …/deployments` with one version at 100%), because it's verified and avoids shelling out. Use wrangler (or `cf`) only for `versions upload`, which bundles the assets. Rollback via `wrangler rollback <id>` is also verified.
 
+**Built in M5 (D57–D63):** wrangler from the site's own `node_modules` for `versions upload` (and, for a site's very first upload, a placeholder `deploy` that creates the Worker, D58); the REST API for everything else. Every upload, publish and rollback ends with a health check with backoff (G9).
+
 ## Workflow
 
 ```
 ask  →  snapshot  →  edit files  →  validate/build  →  upload_draft  →  the owner reviews link
                                               ↑ fail: Claude fixes or restores
-review OK  →  publish  →  snapshot tagged "Published"
+review OK  →  publish  (Cloudflare's deployment history + the version's commit tag are the record, D60)
 ```
 
 ## Open items

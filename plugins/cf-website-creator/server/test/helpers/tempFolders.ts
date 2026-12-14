@@ -23,7 +23,7 @@ export class TempFolders {
   }
 
   async removeAll(): Promise<void> {
-    await Promise.all(this.#created.splice(0).map((folder) => rm(folder, { recursive: true, force: true })));
+    await Promise.all(this.#created.splice(0).map((folder) => rm(folder, { recursive: true, force: true, maxRetries: 3 })));
   }
 }
 
@@ -55,6 +55,7 @@ export function testDependencies(configHome: string, homeDir: string, overrides:
     pluginRoot: PLUGIN_ROOT, platform: 'darwin', nodeVersion: '24.21.0', fetch: fakeFetch([]),
     endpoints: DEFAULT_SERVICE_ENDPOINTS, npm: { executable: process.execPath, prefixArgs: [FAKE_NPM_SCRIPT] },
     loadImageLibrary: () => Promise.resolve(sharp), sessions: new EditingSessions(),
+    nodeExecutable: process.execPath, wait: () => Promise.resolve(),
     launchProcess: (command) => {
       launched.push(command);
       return Promise.resolve();

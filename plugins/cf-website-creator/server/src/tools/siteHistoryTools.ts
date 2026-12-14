@@ -43,7 +43,7 @@ function registerInitSiteGitTool(server: McpServer, dependencies: ServerDependen
 function registerListVersionsTool(server: McpServer, dependencies: ServerDependencies): void {
   server.registerTool('list_versions', {
     title: 'List saved versions',
-    description: 'Lists the saved versions of the website (every change is one), newest first, with when and what changed. Use the version id with restore_version. Cloudflare drafts and live versions come later.',
+    description: 'Lists the saved versions of the website (every change is one), newest first, with when and what changed. Use the version id with restore_version. What is or was live on the website: list_live_versions.',
     inputSchema: ListVersionsInput,
     annotations: { readOnlyHint: true },
   }, ({ folder, count }) => runToolBody(async () => {

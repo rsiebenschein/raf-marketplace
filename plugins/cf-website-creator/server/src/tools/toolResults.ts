@@ -17,7 +17,7 @@ export function siteErrorResult(error: SiteError): CallToolResult {
   return {
     isError: true,
     content: [{ type: 'text', text: error.ownerMessage }],
-    structuredContent: { errorCode: error.code },
+    structuredContent: { errorCode: error.code, ...error.details },
   };
 }
 

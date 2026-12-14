@@ -9,7 +9,8 @@ const NOT_FOUND_STATUS = 404;
 
 const CloudflareEnvelopeSchema = z.object({
   success: z.boolean(),
-  errors: z.array(z.object({ code: z.number(), message: z.string() })).default([]),
+  /** Some endpoints (versions?deployable=true) answer "errors": null on success. */
+  errors: z.array(z.object({ code: z.number(), message: z.string() })).nullish().transform((errors) => errors ?? []),
   result: z.unknown(),
 });
 
@@ -26,9 +27,22 @@ export interface CloudflareReply {
   result: unknown;
 }
 
+export interface CloudflareRequest {
+  method: 'GET' | 'PUT' | 'POST';
+  apiPath: string;
+  body?: object;
+  /** Extra headers for this call only, e.g. an API date that selects newer behaviour. */
+  headers?: Readonly<Record<string, string>>;
+}
+
 /** One Cloudflare API call. Network failures, 5xx and non-JSON answers become typed errors. */
 export async function requestCloudflare(client: CloudflareClient, method: 'GET' | 'PUT', apiPath: string, body?: object): Promise<CloudflareReply> {
-  const response = await sendCloudflareRequest(client, method, apiPath, body);
+  return sendCloudflare(client, { method, apiPath, body });
+}
+
+export async function sendCloudflare(client: CloudflareClient, request: CloudflareRequest): Promise<CloudflareReply> {
+  const { apiPath } = request;
+  const response = await sendCloudflareRequest(client, request);
   if (response.status >= SERVER_ERROR_STATUS) {
     throw new CloudflareUnexpectedResponseError(apiPath, `HTTP ${String(response.status)}`);
   }
@@ -39,14 +53,14 @@ export async function requestCloudflare(client: CloudflareClient, method: 'GET' 
   return { httpStatus: response.status, ...envelope.data };
 }
 
-async function sendCloudflareRequest(client: CloudflareClient, method: string, apiPath: string, body: object | undefined): Promise<Response> {
-  const headers = { 'Authorization': `Bearer ${client.token.reveal()}`, 'Content-Type': 'application/json' };
+async function sendCloudflareRequest(client: CloudflareClient, request: CloudflareRequest): Promise<Response> {
+  const headers = { 'Authorization': `Bearer ${client.token.reveal()}`, 'Content-Type': 'application/json', ...request.headers };
   try {
-    const init = { method, headers, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) };
-    return await client.fetch(`${client.baseUrl}${apiPath}`, body === undefined ? init : { ...init, body: JSON.stringify(body) });
+    const init = { method: request.method, headers, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) };
+    return await client.fetch(`${client.baseUrl}${request.apiPath}`, request.body === undefined ? init : { ...init, body: JSON.stringify(request.body) });
   } catch (error) {
     if (isNetworkFailure(error)) {
-      throw new CloudflareUnreachableError(apiPath, error);
+      throw new CloudflareUnreachableError(request.apiPath, error);
     }
     throw error;
   }
@@ -127,7 +141,7 @@ function subdomainOf(result: unknown): string | undefined {
   return subdomain === '' ? undefined : subdomain;
 }
 
-function describeErrors(reply: CloudflareReply): string {
+export function describeErrors(reply: CloudflareReply): string {
   const errors = reply.errors.map((error) => `${String(error.code)} ${error.message}`).join('; ');
   return `HTTP ${String(reply.httpStatus)}: ${errors || 'no error details'}`;
 }

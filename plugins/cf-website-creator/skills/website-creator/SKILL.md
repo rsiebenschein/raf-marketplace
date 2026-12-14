@@ -23,6 +23,17 @@ When the owner wants a new website (or `detect_site` finds an empty folder), fol
 
 Menus have at most two levels. Pages hold text plus ready-made blocks (pictures, gallery, buttons, quotes, YouTube/Vimeo videos, maps, event lists, cards, contact); raw scripts and embed codes aren't allowed. The draft shows a picker to try each look; the live site uses the chosen one.
 
+## Drafts, publishing and going back
+
+| The owner says | Do |
+|----------------|----|
+| "Show me", "make a draft" | `upload_draft`, then share its link. The live website doesn't change |
+| "Publish it", "make it live" | `publish` with `confirm: true`, only after they've seen the draft and said yes |
+| "Go back to how it was yesterday", "undo the last publish" | `list_live_versions`, confirm which one in plain words, then `rollback_live` with `confirm: true` |
+| "Undo the changes we made this morning" | `list_versions` + `restore_version` (files only), then a new draft |
+
+`build_site` checks the website builds without uploading; `upload_draft` builds by itself. Pass on its picture warnings (big files, missing descriptions) in plain words. A first upload puts a short "being prepared" page at the live address until the first publish.
+
 ## Setup problems (always route here first)
 
 **If the website-creator tools (`detect_site`, `check_setup`, …) are unavailable, or any setup check fails, load the `website-setup` skill.** With no tools, it starts with its bootstrap guide (layer 0); otherwise it opens only the guide the failing check names. Use `setup_wizard` to fix items one at a time.

@@ -55,7 +55,7 @@ describe('editing tools over MCP (M4)', () => {
       expect(tool?.inputSchema.required, name).toContain('folder');
       expect(tool?.annotations?.readOnlyHint, name).toBe(['read_file', 'list_versions', 'list_themes'].includes(name));
     }
-    const removal = tools.filter((tool) => tool.annotations?.destructiveHint === true).map((tool) => tool.name).sort();
+    const removal = tools.filter((tool) => EDITING_TOOLS.includes(tool.name) && tool.annotations?.destructiveHint === true).map((tool) => tool.name).sort();
     expect(removal).toEqual(['delete_file', 'remove_menu_item', 'remove_page']);
   });
 

@@ -32,4 +32,4 @@ Too-large images are **not rejected, just downsized automatically**. The user ge
 
 ## Audits
 
-`build_site` warns about images over 500 KB, missing alt text, and pages with more than ~5 MB of images in total.
+`build_site` warns about images over 500 KB, missing alt text, and pages with more than ~5 MB of images in total. Built in M5 (D63): the audit reads the built HTML, so it also covers pictures added by hand; `upload_draft` reports the same warnings.

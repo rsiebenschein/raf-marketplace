@@ -1,4 +1,5 @@
 import os from 'node:os';
+import { setTimeout as setTimeoutPromise } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { defaultConfigLocations, type ConfigLocations } from './config/locations.js';
 import { EditingSessions } from './history/editingSessions.js';
@@ -41,6 +42,10 @@ export interface ServerDependencies {
   loadImageLibrary: (siteFolder: string) => Promise<ImageLibrary>;
   /** Which site folders were already brought up to date from GitHub in this server process (G3). */
   sessions: EditingSessions;
+  /** The Node.js that runs this server; it also runs the site's own wrangler (never a shell). */
+  nodeExecutable: string;
+  /** Pauses between health-check attempts (G9); tests pass one that returns at once. */
+  wait: (milliseconds: number) => Promise<void>;
 }
 
 /**
@@ -68,5 +73,6 @@ export function defaultServerDependencies(): ServerDependencies {
     npm: defaultNpmCommand(process.execPath, process.platform),
     loadImageLibrary: loadImageLibraryFromSite,
     sessions: new EditingSessions(),
+    nodeExecutable: process.execPath, wait: (milliseconds) => setTimeoutPromise(milliseconds),
   };
 }

@@ -4,7 +4,7 @@ About 15 minutes. It's free, with no credit card needed for Workers. Dashboard l
 
 > **Dashboard UI as seen 2026-12-13:** the sidebar groups products under *Build → Compute → Workers & Pages*. Tokens are under *Manage account → API Credentials → API Tokens*, and the token form lists **Policies** (use *Start from scratch / Custom*, then add `Account · Workers Scripts · Edit`). No domain is needed: ignore *Domains → Add domain*. If the workers.dev subdomain prompt doesn't appear, the subdomain can be registered through the API (`PUT /accounts/:account_id/workers/subdomain`) with the same token.
 
-> **Status 2026-12-13:** done. Test account has subdomain `raf-test` (registered via API), Worker `cf-smoke`; verified upload → draft URL → promote → rollback via dashboard, wrangler 4.173.1 and the REST API. Credentials: `~/.cf-website-creator/sites/cf-smoke.env`.
+> **Status 2026-12-13:** done. Test account has subdomain `raf-test` (registered via API), Worker `cf-smoke`; verified upload → draft URL → promote → rollback via dashboard, wrangler 4.173.1 and the REST API. Credentials: `~/.cf-website-creator/sites/cf-smoke.env`. The M5 live test (`RUN_CF_TESTS=1`) also creates and deletes a throwaway Worker `cfwc-live-test` in this account on every run.
 
 ## A. Account (needed for both modes)
 

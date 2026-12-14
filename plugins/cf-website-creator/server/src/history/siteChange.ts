@@ -63,7 +63,8 @@ export async function saveSiteChange<T>(site: EditableSite, change: SiteChange<T
   return { result, saved: { version, description, savedOutsideChanges, sync, backup } };
 }
 
-async function snapshotOutsideChanges(folder: string, gitExecutable: string): Promise<boolean> {
+/** Commits anything changed outside Claude as its own version; true when there was something to save. */
+export async function snapshotOutsideChanges(folder: string, gitExecutable: string): Promise<boolean> {
   if (!(await hasPendingChanges(folder, gitExecutable))) {
     return false;
   }

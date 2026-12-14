@@ -1,9 +1,8 @@
 import { existsSync } from 'node:fs';
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import sharp from 'sharp';
-import { writeFile } from 'node:fs/promises';
 import { createSite } from '../../src/create/createSite.js';
 import { requireEditableSite } from '../../src/history/siteChange.js';
 import { addImage } from '../../src/media/addImage.js';
@@ -17,6 +16,7 @@ import { runSetupWizard } from '../../src/setup/setupWizard.js';
 import { defaultNpmCommand } from '../../src/system/npmCommand.js';
 import { runProgram } from '../../src/system/runProgram.js';
 import { creationFixture, sampleCreateRequest } from '../helpers/createSiteFixtures.js';
+import { isWorkingTreeClean } from '../helpers/editingSite.js';
 import { TempFolders } from '../helpers/tempFolders.js';
 
 /** Opt-in: needs the internet (npm ci downloads Astro, Tailwind and wrangler). RUN_BUILD_TESTS=1 npm test */
@@ -45,6 +45,8 @@ describe.runIf(RUN)('a created site installs and builds (npm ci && npm run build
     expect(home).toContain('data-theme="classic"');
     expect(home).toContain('data-worker="sunrise-yoga"');
     expect(home).toContain('hello@example.com');
+    // upload_draft tags a draft with the saved version it was built from: the build must not change saved files.
+    expect(await isWorkingTreeClean(folder)).toBe(true);
   }, BUILD_TIMEOUT_MS);
 
   it('a site changed by the M4 editing tools still builds, with redirects and pictures', async () => {

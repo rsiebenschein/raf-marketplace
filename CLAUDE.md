@@ -6,7 +6,7 @@ A Claude plugin marketplace: `.claude-plugin/marketplace.json` lists every plugi
 
 | Plugin | Status | Start here |
 |--------|--------|------------|
-| `cf-website-creator` (Raf's Cloudflare Website Creator) | M0 (scaffold), M1 (config & site detection), M2 (setup doctor + setup skill) and M3 (starter template + `create_site`) and M4 (editing tools + history) done; M5 next | `plugins/cf-website-creator/CLAUDE.md` |
+| `cf-website-creator` (Raf's Cloudflare Website Creator) | M0 (scaffold), M1 (config & site detection), M2 (setup doctor + setup skill), M3 (starter template + `create_site`), M4 (editing tools + history) and M5 (direct deploy) done; M6 next | `plugins/cf-website-creator/CLAUDE.md` |
 
 ## Conventions for every plugin
 

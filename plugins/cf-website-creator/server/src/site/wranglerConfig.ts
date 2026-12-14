@@ -7,6 +7,7 @@ export interface WranglerSettings {
   name?: unknown;
   preview_urls?: unknown;
   workers_dev?: unknown;
+  compatibility_date?: unknown;
 }
 
 /** Throws SyntaxError when the file isn't valid JSON with comments. */

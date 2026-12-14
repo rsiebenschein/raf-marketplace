@@ -116,17 +116,17 @@ var require_visit = __commonJS({
     visit2.BREAK = BREAK;
     visit2.SKIP = SKIP;
     visit2.REMOVE = REMOVE;
-    function visit_(key, node2, visitor, path43) {
-      const ctrl = callVisitor(key, node2, visitor, path43);
+    function visit_(key, node2, visitor, path49) {
+      const ctrl = callVisitor(key, node2, visitor, path49);
       if (identity.isNode(ctrl) || identity.isPair(ctrl)) {
-        replaceNode(key, path43, ctrl);
-        return visit_(key, ctrl, visitor, path43);
+        replaceNode(key, path49, ctrl);
+        return visit_(key, ctrl, visitor, path49);
       }
       if (typeof ctrl !== "symbol") {
         if (identity.isCollection(node2)) {
-          path43 = Object.freeze(path43.concat(node2));
+          path49 = Object.freeze(path49.concat(node2));
           for (let i = 0; i < node2.items.length; ++i) {
-            const ci = visit_(i, node2.items[i], visitor, path43);
+            const ci = visit_(i, node2.items[i], visitor, path49);
             if (typeof ci === "number")
               i = ci - 1;
             else if (ci === BREAK)
@@ -137,13 +137,13 @@ var require_visit = __commonJS({
             }
           }
         } else if (identity.isPair(node2)) {
-          path43 = Object.freeze(path43.concat(node2));
-          const ck = visit_("key", node2.key, visitor, path43);
+          path49 = Object.freeze(path49.concat(node2));
+          const ck = visit_("key", node2.key, visitor, path49);
           if (ck === BREAK)
             return BREAK;
           else if (ck === REMOVE)
             node2.key = null;
-          const cv = visit_("value", node2.value, visitor, path43);
+          const cv = visit_("value", node2.value, visitor, path49);
           if (cv === BREAK)
             return BREAK;
           else if (cv === REMOVE)
@@ -164,17 +164,17 @@ var require_visit = __commonJS({
     visitAsync.BREAK = BREAK;
     visitAsync.SKIP = SKIP;
     visitAsync.REMOVE = REMOVE;
-    async function visitAsync_(key, node2, visitor, path43) {
-      const ctrl = await callVisitor(key, node2, visitor, path43);
+    async function visitAsync_(key, node2, visitor, path49) {
+      const ctrl = await callVisitor(key, node2, visitor, path49);
       if (identity.isNode(ctrl) || identity.isPair(ctrl)) {
-        replaceNode(key, path43, ctrl);
-        return visitAsync_(key, ctrl, visitor, path43);
+        replaceNode(key, path49, ctrl);
+        return visitAsync_(key, ctrl, visitor, path49);
       }
       if (typeof ctrl !== "symbol") {
         if (identity.isCollection(node2)) {
-          path43 = Object.freeze(path43.concat(node2));
+          path49 = Object.freeze(path49.concat(node2));
           for (let i = 0; i < node2.items.length; ++i) {
-            const ci = await visitAsync_(i, node2.items[i], visitor, path43);
+            const ci = await visitAsync_(i, node2.items[i], visitor, path49);
             if (typeof ci === "number")
               i = ci - 1;
             else if (ci === BREAK)
@@ -185,13 +185,13 @@ var require_visit = __commonJS({
             }
           }
         } else if (identity.isPair(node2)) {
-          path43 = Object.freeze(path43.concat(node2));
-          const ck = await visitAsync_("key", node2.key, visitor, path43);
+          path49 = Object.freeze(path49.concat(node2));
+          const ck = await visitAsync_("key", node2.key, visitor, path49);
           if (ck === BREAK)
             return BREAK;
           else if (ck === REMOVE)
             node2.key = null;
-          const cv = await visitAsync_("value", node2.value, visitor, path43);
+          const cv = await visitAsync_("value", node2.value, visitor, path49);
           if (cv === BREAK)
             return BREAK;
           else if (cv === REMOVE)
@@ -218,23 +218,23 @@ var require_visit = __commonJS({
       }
       return visitor;
     }
-    function callVisitor(key, node2, visitor, path43) {
+    function callVisitor(key, node2, visitor, path49) {
       if (typeof visitor === "function")
-        return visitor(key, node2, path43);
+        return visitor(key, node2, path49);
       if (identity.isMap(node2))
-        return visitor.Map?.(key, node2, path43);
+        return visitor.Map?.(key, node2, path49);
       if (identity.isSeq(node2))
-        return visitor.Seq?.(key, node2, path43);
+        return visitor.Seq?.(key, node2, path49);
       if (identity.isPair(node2))
-        return visitor.Pair?.(key, node2, path43);
+        return visitor.Pair?.(key, node2, path49);
       if (identity.isScalar(node2))
-        return visitor.Scalar?.(key, node2, path43);
+        return visitor.Scalar?.(key, node2, path49);
       if (identity.isAlias(node2))
-        return visitor.Alias?.(key, node2, path43);
+        return visitor.Alias?.(key, node2, path49);
       return void 0;
     }
-    function replaceNode(key, path43, node2) {
-      const parent = path43[path43.length - 1];
+    function replaceNode(key, path49, node2) {
+      const parent = path49[path49.length - 1];
       if (identity.isCollection(parent)) {
         parent.items[key] = node2;
       } else if (identity.isPair(parent)) {
@@ -846,10 +846,10 @@ var require_Collection = __commonJS({
     var createNode = require_createNode();
     var identity = require_identity();
     var Node = require_Node();
-    function collectionFromPath(schema, path43, value) {
+    function collectionFromPath(schema, path49, value) {
       let v = value;
-      for (let i = path43.length - 1; i >= 0; --i) {
-        const k = path43[i];
+      for (let i = path49.length - 1; i >= 0; --i) {
+        const k = path49[i];
         if (typeof k === "number" && Number.isInteger(k) && k >= 0) {
           const a = [];
           a[k] = v;
@@ -868,7 +868,7 @@ var require_Collection = __commonJS({
         sourceObjects: /* @__PURE__ */ new Map()
       });
     }
-    var isEmptyPath = (path43) => path43 == null || typeof path43 === "object" && !!path43[Symbol.iterator]().next().done;
+    var isEmptyPath = (path49) => path49 == null || typeof path49 === "object" && !!path49[Symbol.iterator]().next().done;
     var Collection = class extends Node.NodeBase {
       constructor(type, schema) {
         super(type);
@@ -898,11 +898,11 @@ var require_Collection = __commonJS({
        * be a Pair instance or a `{ key, value }` object, which may not have a key
        * that already exists in the map.
        */
-      addIn(path43, value) {
-        if (isEmptyPath(path43))
+      addIn(path49, value) {
+        if (isEmptyPath(path49))
           this.add(value);
         else {
-          const [key, ...rest] = path43;
+          const [key, ...rest] = path49;
           const node2 = this.get(key, true);
           if (identity.isCollection(node2))
             node2.addIn(rest, value);
@@ -916,8 +916,8 @@ var require_Collection = __commonJS({
        * Removes a value from the collection.
        * @returns `true` if the item was found and removed.
        */
-      deleteIn(path43) {
-        const [key, ...rest] = path43;
+      deleteIn(path49) {
+        const [key, ...rest] = path49;
         if (rest.length === 0)
           return this.delete(key);
         const node2 = this.get(key, true);
@@ -931,8 +931,8 @@ var require_Collection = __commonJS({
        * scalar values from their surrounding node; to disable set `keepScalar` to
        * `true` (collections are always returned intact).
        */
-      getIn(path43, keepScalar) {
-        const [key, ...rest] = path43;
+      getIn(path49, keepScalar) {
+        const [key, ...rest] = path49;
         const node2 = this.get(key, true);
         if (rest.length === 0)
           return !keepScalar && identity.isScalar(node2) ? node2.value : node2;
@@ -950,8 +950,8 @@ var require_Collection = __commonJS({
       /**
        * Checks if the collection includes a value with the key `key`.
        */
-      hasIn(path43) {
-        const [key, ...rest] = path43;
+      hasIn(path49) {
+        const [key, ...rest] = path49;
         if (rest.length === 0)
           return this.has(key);
         const node2 = this.get(key, true);
@@ -961,8 +961,8 @@ var require_Collection = __commonJS({
        * Sets a value in this collection. For `!!set`, `value` needs to be a
        * boolean to add/remove the item from the set.
        */
-      setIn(path43, value) {
-        const [key, ...rest] = path43;
+      setIn(path49, value) {
+        const [key, ...rest] = path49;
         if (rest.length === 0) {
           this.set(key, value);
         } else {
@@ -3477,9 +3477,9 @@ var require_Document = __commonJS({
           this.contents.add(value);
       }
       /** Adds a value to the document. */
-      addIn(path43, value) {
+      addIn(path49, value) {
         if (assertCollection(this.contents))
-          this.contents.addIn(path43, value);
+          this.contents.addIn(path49, value);
       }
       /**
        * Create a new `Alias` node, ensuring that the target `node` has the required anchor.
@@ -3554,14 +3554,14 @@ var require_Document = __commonJS({
        * Removes a value from the document.
        * @returns `true` if the item was found and removed.
        */
-      deleteIn(path43) {
-        if (Collection.isEmptyPath(path43)) {
+      deleteIn(path49) {
+        if (Collection.isEmptyPath(path49)) {
           if (this.contents == null)
             return false;
           this.contents = null;
           return true;
         }
-        return assertCollection(this.contents) ? this.contents.deleteIn(path43) : false;
+        return assertCollection(this.contents) ? this.contents.deleteIn(path49) : false;
       }
       /**
        * Returns item at `key`, or `undefined` if not found. By default unwraps
@@ -3576,10 +3576,10 @@ var require_Document = __commonJS({
        * scalar values from their surrounding node; to disable set `keepScalar` to
        * `true` (collections are always returned intact).
        */
-      getIn(path43, keepScalar) {
-        if (Collection.isEmptyPath(path43))
+      getIn(path49, keepScalar) {
+        if (Collection.isEmptyPath(path49))
           return !keepScalar && identity.isScalar(this.contents) ? this.contents.value : this.contents;
-        return identity.isCollection(this.contents) ? this.contents.getIn(path43, keepScalar) : void 0;
+        return identity.isCollection(this.contents) ? this.contents.getIn(path49, keepScalar) : void 0;
       }
       /**
        * Checks if the document includes a value with the key `key`.
@@ -3590,10 +3590,10 @@ var require_Document = __commonJS({
       /**
        * Checks if the document includes a value at `path`.
        */
-      hasIn(path43) {
-        if (Collection.isEmptyPath(path43))
+      hasIn(path49) {
+        if (Collection.isEmptyPath(path49))
           return this.contents !== void 0;
-        return identity.isCollection(this.contents) ? this.contents.hasIn(path43) : false;
+        return identity.isCollection(this.contents) ? this.contents.hasIn(path49) : false;
       }
       /**
        * Sets a value in this document. For `!!set`, `value` needs to be a
@@ -3610,13 +3610,13 @@ var require_Document = __commonJS({
        * Sets a value in this document. For `!!set`, `value` needs to be a
        * boolean to add/remove the item from the set.
        */
-      setIn(path43, value) {
-        if (Collection.isEmptyPath(path43)) {
+      setIn(path49, value) {
+        if (Collection.isEmptyPath(path49)) {
           this.contents = value;
         } else if (this.contents == null) {
-          this.contents = Collection.collectionFromPath(this.schema, Array.from(path43), value);
+          this.contents = Collection.collectionFromPath(this.schema, Array.from(path49), value);
         } else if (assertCollection(this.contents)) {
-          this.contents.setIn(path43, value);
+          this.contents.setIn(path49, value);
         }
       }
       /**
@@ -5577,9 +5577,9 @@ var require_cst_visit = __commonJS({
     visit2.BREAK = BREAK;
     visit2.SKIP = SKIP;
     visit2.REMOVE = REMOVE;
-    visit2.itemAtPath = (cst, path43) => {
+    visit2.itemAtPath = (cst, path49) => {
       let item = cst;
-      for (const [field, index] of path43) {
+      for (const [field, index] of path49) {
         const tok = item?.[field];
         if (tok && "items" in tok) {
           item = tok.items[index];
@@ -5588,23 +5588,23 @@ var require_cst_visit = __commonJS({
       }
       return item;
     };
-    visit2.parentCollection = (cst, path43) => {
-      const parent = visit2.itemAtPath(cst, path43.slice(0, -1));
-      const field = path43[path43.length - 1][0];
+    visit2.parentCollection = (cst, path49) => {
+      const parent = visit2.itemAtPath(cst, path49.slice(0, -1));
+      const field = path49[path49.length - 1][0];
       const coll = parent?.[field];
       if (coll && "items" in coll)
         return coll;
       throw new Error("Parent collection not found");
     };
-    function _visit(path43, item, visitor) {
-      let ctrl = visitor(item, path43);
+    function _visit(path49, item, visitor) {
+      let ctrl = visitor(item, path49);
       if (typeof ctrl === "symbol")
         return ctrl;
       for (const field of ["key", "value"]) {
         const token = item[field];
         if (token && "items" in token) {
           for (let i = 0; i < token.items.length; ++i) {
-            const ci = _visit(Object.freeze(path43.concat([[field, i]])), token.items[i], visitor);
+            const ci = _visit(Object.freeze(path49.concat([[field, i]])), token.items[i], visitor);
             if (typeof ci === "number")
               i = ci - 1;
             else if (ci === BREAK)
@@ -5615,10 +5615,10 @@ var require_cst_visit = __commonJS({
             }
           }
           if (typeof ctrl === "function" && field === "key")
-            ctrl = ctrl(item, path43);
+            ctrl = ctrl(item, path49);
         }
       }
-      return typeof ctrl === "function" ? ctrl(item, path43) : ctrl;
+      return typeof ctrl === "function" ? ctrl(item, path49) : ctrl;
     }
     exports.visit = visit2;
   }
@@ -8230,10 +8230,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path43) {
-  if (!path43)
+function getElementAtPath(obj, path49) {
+  if (!path49)
     return obj;
-  return path43.reduce((acc, key) => acc?.[key], obj);
+  return path49.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -8573,11 +8573,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path43, issues) {
+function prefixIssues(path49, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path43);
+    iss.path.unshift(path49);
     return iss;
   });
 }
@@ -9039,16 +9039,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path43 = []) => {
+  const processError = (error63, path49 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path43, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path49, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path43, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path49, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path43, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path49, ...issue2.path]);
       } else {
-        const fullpath = [...path43, ...issue2.path];
+        const fullpath = [...path49, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -9087,17 +9087,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result = { errors: [] };
-  const processError = (error63, path43 = []) => {
+  const processError = (error63, path49 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path43, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path49, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path43, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path49, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path43, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path49, ...issue2.path]);
       } else {
-        const fullpath = [...path43, ...issue2.path];
+        const fullpath = [...path49, ...issue2.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue2));
           continue;
@@ -9136,8 +9136,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path43 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path43) {
+  const path49 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path49) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -26275,13 +26275,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path43 = ref.slice(1).split("/").filter(Boolean);
-  if (path43.length === 0) {
+  const path49 = ref.slice(1).split("/").filter(Boolean);
+  if (path49.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path43[0] === defsKey) {
-    const key = path43[1] === void 0 ? void 0 : decodeJSONPointerSegment(path43[1]);
+  if (path49[0] === defsKey) {
+    const key = path49[1] === void 0 ? void 0 : decodeJSONPointerSegment(path49[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -31600,9 +31600,9 @@ var rev2026Codec = {
     });
     const parsed = buildSchemas2026().RequestMetaEnvelopeSchema.safeParse(meta3);
     if (!parsed.success) for (const issue2 of parsed.error.issues) {
-      const path43 = issue2.path.map(String);
-      const key = path43.length > 0 ? path43.join(".") : "_meta";
-      if (path43.length === 1 && issues.some((existing) => existing.key === key && existing.problem === "missing")) continue;
+      const path49 = issue2.path.map(String);
+      const key = path49.length > 0 ? path49.join(".") : "_meta";
+      if (path49.length === 1 && issues.some((existing) => existing.key === key && existing.problem === "missing")) continue;
       issues.push({
         key,
         problem: issue2.message
@@ -31849,17 +31849,17 @@ function scanXMcpHeaderDeclarations(inputSchema) {
   const declarations = [];
   const seenLower = /* @__PURE__ */ new Map();
   let numberFault;
-  const visit2 = (node2, path43, reachable) => {
+  const visit2 = (node2, path49, reachable) => {
     if (node2 === null || typeof node2 !== "object") return void 0;
     const schema = node2;
     if (X_MCP_HEADER_KEY in schema) {
-      if (!reachable || path43.length === 0) return `${pathName(path43)}: x-mcp-header is only permitted on properties statically reachable via a chain of 'properties' keys (not under items, additionalProperties, oneOf/anyOf/allOf/not, if/then/else, or $ref)`;
+      if (!reachable || path49.length === 0) return `${pathName(path49)}: x-mcp-header is only permitted on properties statically reachable via a chain of 'properties' keys (not under items, additionalProperties, oneOf/anyOf/allOf/not, if/then/else, or $ref)`;
       const raw = schema[X_MCP_HEADER_KEY];
-      if (typeof raw !== "string" || raw.length === 0) return `${pathName(path43)}: x-mcp-header MUST be a non-empty string`;
-      if (!RFC9110_TOKEN.test(raw)) return `${pathName(path43)}: x-mcp-header '${raw}' is not a valid RFC 9110 token (no spaces, control characters or HTTP delimiters)`;
+      if (typeof raw !== "string" || raw.length === 0) return `${pathName(path49)}: x-mcp-header MUST be a non-empty string`;
+      if (!RFC9110_TOKEN.test(raw)) return `${pathName(path49)}: x-mcp-header '${raw}' is not a valid RFC 9110 token (no spaces, control characters or HTTP delimiters)`;
       const type = typeof schema.type === "string" ? schema.type : void 0;
       if (type === void 0 || !PERMITTED_X_MCP_HEADER_TYPES.has(type)) {
-        const fault$1 = `${pathName(path43)}: x-mcp-header is only permitted on primitive-typed properties (string, integer, boolean); got ${type ?? "<none>"}`;
+        const fault$1 = `${pathName(path49)}: x-mcp-header is only permitted on primitive-typed properties (string, integer, boolean); got ${type ?? "<none>"}`;
         if (type !== "number") return fault$1;
         numberFault ??= fault$1;
       }
@@ -31868,14 +31868,14 @@ function scanXMcpHeaderDeclarations(inputSchema) {
       if (prior !== void 0) return `x-mcp-header '${raw}' is not case-insensitively unique (also declared as '${prior}')`;
       seenLower.set(lower, raw);
       declarations.push({
-        path: path43,
+        path: path49,
         headerName: raw,
         type
       });
     }
     const properties = schema.properties;
     if (properties !== null && typeof properties === "object") for (const [key, child] of Object.entries(properties)) {
-      const fault$1 = visit2(child, [...path43, key], reachable);
+      const fault$1 = visit2(child, [...path49, key], reachable);
       if (fault$1 !== void 0) return fault$1;
     }
     for (const k of NON_REACHABLE_SUBSCHEMA_KEYWORDS) {
@@ -31883,7 +31883,7 @@ function scanXMcpHeaderDeclarations(inputSchema) {
       if (sub === void 0) continue;
       const branches = Array.isArray(sub) ? sub : sub !== null && typeof sub === "object" && OBJECT_VALUED_SUBSCHEMA_KEYWORDS.has(k) ? Object.values(sub) : [sub];
       for (const branch of branches) {
-        const fault$1 = visit2(branch, [...path43, `<${k}>`], false);
+        const fault$1 = visit2(branch, [...path49, `<${k}>`], false);
         if (fault$1 !== void 0) return fault$1;
       }
     }
@@ -31928,8 +31928,8 @@ var OBJECT_VALUED_SUBSCHEMA_KEYWORDS = /* @__PURE__ */ new Set([
   "$defs",
   "definitions"
 ]);
-function pathName(path43) {
-  return path43.length === 0 ? "<root>" : path43.join(".");
+function pathName(path49) {
+  return path49.length === 0 ? "<root>" : path49.join(".");
 }
 var HEADER_MISMATCH_ERROR_CODE = -32020;
 var LADDER_ERROR_HTTP_STATUS = {
@@ -32902,9 +32902,9 @@ var Protocol = class {
             }));
             return;
           }
-          validateStandardSchema(resultSchema, response.result).then((parseResult) => {
-            if (parseResult.success) resolve(parseResult.data);
-            else reject(new SdkError(SdkErrorCode.InvalidResult, `Invalid result for ${request.method}: ${parseResult.error}`));
+          validateStandardSchema(resultSchema, response.result).then((parseResult2) => {
+            if (parseResult2.success) resolve(parseResult2.data);
+            else reject(new SdkError(SdkErrorCode.InvalidResult, `Invalid result for ${request.method}: ${parseResult2.error}`));
           }, reject);
           return;
         }
@@ -32947,15 +32947,15 @@ var Protocol = class {
           return resolve(runInScope(scope, () => this._resolveNonCompleteResult(inputRequired$1, flow)));
         }
         const result = decoded.result;
-        validateStandardSchema(resultSchema, result).then((parseResult) => {
-          if (parseResult.success) {
+        validateStandardSchema(resultSchema, result).then((parseResult2) => {
+          if (parseResult2.success) {
             scope?.end({
               type: "result",
               result: response.result
             });
-            resolve(parseResult.data);
+            resolve(parseResult2.data);
           } else {
-            const error62 = new SdkError(SdkErrorCode.InvalidResult, `Invalid result for ${request.method}: ${parseResult.error}`);
+            const error62 = new SdkError(SdkErrorCode.InvalidResult, `Invalid result for ${request.method}: ${parseResult2.error}`);
             scope?.end({
               type: "failed",
               error: error62
@@ -36610,8 +36610,8 @@ var require_utils = /* @__PURE__ */ __commonJSMin(((exports, module) => {
     for (let i = 0; i < str.length; i++) if (str[i] === token) ind++;
     return ind;
   }
-  function removeDotSegments(path43) {
-    let input2 = path43;
+  function removeDotSegments(path49) {
+    let input2 = path49;
     const output2 = [];
     let nextSlash = -1;
     let len = 0;
@@ -36678,9 +36678,9 @@ var require_utils = /* @__PURE__ */ __commonJSMin(((exports, module) => {
     }
     return output2.join("");
   }
-  function removeDotSegmentsRelative(path43) {
-    if (path43 === "" || path43[0] === "/") return removeDotSegments(path43);
-    const segments = path43.split("/");
+  function removeDotSegmentsRelative(path49) {
+    if (path49 === "" || path49[0] === "/") return removeDotSegments(path49);
+    const segments = path49.split("/");
     const last = segments.length - 1;
     const output2 = [];
     let trailingDirectory = false;
@@ -36968,8 +36968,8 @@ var require_schemes = /* @__PURE__ */ __commonJSMin(((exports, module) => {
     }
     if (wsComponent.resourceName) {
       const queryIndex = wsComponent.resourceName.indexOf("?");
-      const path43 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-      wsComponent.path = path43 && path43 !== "/" ? path43 : void 0;
+      const path49 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+      wsComponent.path = path49 && path49 !== "/" ? path49 : void 0;
       wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
       wsComponent.resourceName = void 0;
     }
@@ -41675,8 +41675,8 @@ var Server = class extends Protocol {
     this.setRequestHandler("logging/setLevel", async (request, ctx) => {
       const transportSessionId = ctx.sessionId || ctx.http?.req?.headers.get("mcp-session-id") || void 0;
       const { level } = request.params;
-      const parseResult = parseSchema(LoggingLevelSchema, level);
-      if (parseResult.success) this._loggingLevels.set(transportSessionId, parseResult.data);
+      const parseResult2 = parseSchema(LoggingLevelSchema, level);
+      if (parseResult2.success) this._loggingLevels.set(transportSessionId, parseResult2.data);
       return {};
     });
   }
@@ -42403,9 +42403,9 @@ var McpServer = class {
   async validateToolInput(tool, args, toolName) {
     if (this._maxToolInputElements !== void 0 && toolInputElementCount(args, this._maxToolInputElements) > this._maxToolInputElements) throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Invalid arguments for tool ${toolName}: arguments contain more than the maximum of ${this._maxToolInputElements} elements`);
     if (!tool.inputSchema) return;
-    const parseResult = await validateStandardSchema(tool.inputSchema, args ?? {});
-    if (!parseResult.success) throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Input validation error: Invalid arguments for tool ${toolName}: ${parseResult.error}`);
-    return parseResult.data;
+    const parseResult2 = await validateStandardSchema(tool.inputSchema, args ?? {});
+    if (!parseResult2.success) throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Input validation error: Invalid arguments for tool ${toolName}: ${parseResult2.error}`);
+    return parseResult2.data;
   }
   /**
   * Validates tool output against the tool's output schema.
@@ -42415,8 +42415,8 @@ var McpServer = class {
     if (isInputRequiredResult(result)) return;
     if (result.isError) return;
     if (result.structuredContent === void 0) throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Output validation error: Tool ${toolName} has an output schema but no structured content was provided`);
-    const parseResult = await validateStandardSchema(tool.outputSchema, result.structuredContent);
-    if (!parseResult.success) throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Output validation error: Invalid structured content for tool ${toolName}: ${parseResult.error}`);
+    const parseResult2 = await validateStandardSchema(tool.outputSchema, result.structuredContent);
+    if (!parseResult2.success) throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Output validation error: Invalid structured content for tool ${toolName}: ${parseResult2.error}`);
   }
   /**
   * Executes a tool handler.
@@ -42856,9 +42856,9 @@ function createPromptHandler(name, argsSchema, callback) {
   if (argsSchema) {
     const typedCallback = callback;
     return async (args, ctx) => {
-      const parseResult = await validateStandardSchema(argsSchema, args ?? {});
-      if (!parseResult.success) throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Invalid arguments for prompt ${name}: ${parseResult.error}`);
-      return typedCallback(parseResult.data, ctx);
+      const parseResult2 = await validateStandardSchema(argsSchema, args ?? {});
+      if (!parseResult2.success) throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Invalid arguments for prompt ${name}: ${parseResult2.error}`);
+      return typedCallback(parseResult2.data, ctx);
     };
   } else {
     const typedCallback = callback;
@@ -43580,6 +43580,7 @@ var DEFAULT_MAX_REQUEST_BODY_SIZE = 4 * 1024 * 1024;
 
 // src/serverDependencies.ts
 import os2 from "node:os";
+import { setTimeout as setTimeoutPromise } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
 // src/config/locations.ts
@@ -43589,6 +43590,8 @@ import path from "node:path";
 // src/errors/siteError.ts
 var SiteError = class extends Error {
   ownerMessage;
+  /** Structured facts Claude needs to fix the problem (never a secret); returned beside the error code. */
+  details = {};
   constructor(ownerMessage, technicalDetail, options) {
     super(technicalDetail, options);
     this.name = new.target.name;
@@ -44116,18 +44119,21 @@ function defaultServerDependencies() {
     launchProcess: launchDetachedProcess,
     npm: defaultNpmCommand(process.execPath, process.platform),
     loadImageLibrary: loadImageLibraryFromSite,
-    sessions: new EditingSessions()
+    sessions: new EditingSessions(),
+    nodeExecutable: process.execPath,
+    wait: (milliseconds) => setTimeoutPromise(milliseconds)
   };
 }
 
 // src/serverIdentity.ts
 var SERVER_NAME = "cf-website-creator";
-var SERVER_VERSION = "0.5.0";
+var SERVER_VERSION = "0.6.0";
 var SERVER_INSTRUCTIONS = [
   "This server creates and maintains one person's static website, hosted on Cloudflare.",
   "The site owner may not be technical: talk in plain language and keep technical detail out of replies.",
   "Never ask for passwords or API tokens in chat; they live only in the per-site settings file on this computer.",
   "Changes always go to a draft first; nothing goes live until the owner has seen the draft and asked to publish it.",
+  "Show a draft with upload_draft and share its link. publish makes that draft live (only after a clear yes, confirm: true). To bring back what was live before, use list_live_versions and rollback_live (a rollback, not a publish); to undo file changes, use list_versions and restore_version, then a new draft.",
   "At the start of a session, call detect_site with the session's working folder (or without one in plain chat) to find out which website this is.",
   "To create a new website, follow the new-site prompt: start_site_interview, ask a few questions at a time, then create_site once the owner agrees.",
   "When something is missing or a tool reports a setup problem, call check_setup; for each failing item, load only the guide it names (website-setup skill, or get_setup_guide) and use setup_wizard to fix it step by step.",
@@ -44162,26 +44168,681 @@ function registerNewSitePrompt(server) {
   }));
 }
 
-// src/create/createSite.ts
-import path28 from "node:path";
+// src/build/siteBuild.ts
+import { existsSync as existsSync3 } from "node:fs";
+import path10 from "node:path";
 
-// src/config/siteRegistry.ts
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+// src/setup/siteFileChecks.ts
+import { existsSync as existsSync2, statSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import path5 from "node:path";
+
+// src/site/jsonc.ts
+function parseJsonc(text) {
+  return JSON.parse(removeTrailingCommas(removeComments(text)));
+}
+function removeComments(text) {
+  let output2 = "";
+  for (let index = 0; index < text.length; ) {
+    const token = readCommentOrChar(text, index);
+    output2 += token.text;
+    index = token.next;
+  }
+  return output2;
+}
+function readCommentOrChar(text, index) {
+  const pair = text.slice(index, index + 2);
+  if (text[index] === '"') {
+    const end = endOfString(text, index);
+    return { text: text.slice(index, end), next: end };
+  }
+  if (pair === "//") {
+    const end = text.indexOf("\n", index);
+    return { text: "", next: end === -1 ? text.length : end };
+  }
+  if (pair === "/*") {
+    const end = text.indexOf("*/", index + 2);
+    return { text: " ", next: end === -1 ? text.length : end + 2 };
+  }
+  return { text: text.charAt(index), next: index + 1 };
+}
+function removeTrailingCommas(text) {
+  let output2 = "";
+  for (let index = 0; index < text.length; ) {
+    const isString = text[index] === '"';
+    const end = isString ? endOfString(text, index) : index + 1;
+    const isTrailingComma = text[index] === "," && /^\s*[}\]]/.test(text.slice(end));
+    output2 += isTrailingComma ? "" : text.slice(index, end);
+    index = end;
+  }
+  return output2;
+}
+function endOfString(text, start) {
+  let index = start + 1;
+  while (index < text.length && text[index] !== '"') {
+    index += text[index] === "\\" ? 2 : 1;
+  }
+  return Math.min(index + 1, text.length);
+}
+
+// src/site/wranglerConfig.ts
+var WRANGLER_CONFIG_FILE_NAMES = ["wrangler.jsonc", "wrangler.json"];
+function readWranglerSettings(text) {
+  const parsed = parseJsonc(text);
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+    throw new SyntaxError("wrangler config is not an object");
+  }
+  return parsed;
+}
+function setWranglerValue(text, key, value) {
+  const json2 = JSON.stringify(value);
+  const existing = new RegExp(`("${key}"\\s*:\\s*)("(?:[^"\\\\]|\\\\.)*"|true|false|null|-?\\d+(?:\\.\\d+)?)`);
+  const edited = existing.test(text) ? text.replace(existing, (_match, prefix) => `${prefix}${json2}`) : insertAfterOpeningBrace(text, `"${key}": ${json2}`);
+  if (readWranglerSettings(edited)[key] !== value) {
+    throw new SyntaxError(`could not set ${key} in wrangler config`);
+  }
+  return edited;
+}
+function insertAfterOpeningBrace(text, entry) {
+  const brace = text.indexOf("{");
+  const hasOtherKeys = Object.keys(readWranglerSettings(text)).length > 0;
+  return `${text.slice(0, brace + 1)}
+  ${entry}${hasOtherKeys ? "," : "\n"}${text.slice(brace + 1)}`;
+}
+
+// src/setup/setupItems.ts
+var SETUP_CHECK_TITLES = {
+  "node": "Node.js",
+  "git": "Git",
+  "site": "Which website",
+  "env": "Settings file",
+  "env.site-folder": "Website folder in the settings file",
+  "site.git": "Website history",
+  "git.identity": "Name and email in the history",
+  "site.dependencies": "Website building tools (npm packages)",
+  "site.preview-urls": "Draft links (preview URLs)",
+  "cloudflare.token": "Cloudflare access key (API token)",
+  "cloudflare.account": "Cloudflare account",
+  "cloudflare.subdomain": "workers.dev address",
+  "github.auth": "GitHub access",
+  "github.repo": "GitHub repository",
+  "github.push": "Saving to GitHub",
+  "backup.dir": "Backup folder"
+};
+var WIZARD_STEPS = [
+  "next",
+  "detect-tools",
+  "create-env",
+  "open-env",
+  "git-identity",
+  "install-dependencies",
+  "enable-preview-urls",
+  "verify-cloudflare",
+  "register-subdomain",
+  "verify-github"
+];
+function passedCheck(id, explanation) {
+  return { id, status: "ok", title: SETUP_CHECK_TITLES[id], explanation, fix: "Nothing to do.", humanMustAct: false };
+}
+function failedCheck(id, status, details) {
+  return { id, status, title: SETUP_CHECK_TITLES[id], ...details };
+}
+function skipChecks(ids, waitingFor) {
+  return ids.map((id) => ({ id, waitingFor }));
+}
+function checkGroup(items, skipped = []) {
+  return { items, skipped };
+}
+function mergeCheckGroups(groups) {
+  return { items: groups.flatMap((group) => group.items), skipped: groups.flatMap((group) => group.skipped) };
+}
+
+// src/setup/siteFileChecks.ts
+var LOCKFILE_NAME = "package-lock.json";
+var INSTALLED_MARKER = path5.join("node_modules", ".package-lock.json");
+async function runSiteFileChecks(siteFolder) {
+  const dependencies = checkSiteDependencies(siteFolder);
+  const previewUrls = await checkPreviewUrls(siteFolder);
+  return checkGroup(dependencies === void 0 ? [previewUrls] : [dependencies, previewUrls]);
+}
+function checkSiteDependencies(siteFolder) {
+  if (!existsSync2(path5.join(siteFolder, "package.json"))) {
+    return void 0;
+  }
+  const lockfile = path5.join(siteFolder, LOCKFILE_NAME);
+  const marker = path5.join(siteFolder, INSTALLED_MARKER);
+  if (!existsSync2(lockfile)) {
+    return dependenciesFailure("broken", "The list of exact package versions (package-lock.json) is missing, so the website can't be built the same way every time.");
+  }
+  if (!existsSync2(marker)) {
+    return dependenciesFailure("missing", "The tools that build the website aren't installed in its folder yet.");
+  }
+  if (statSync(lockfile).mtimeMs > statSync(marker).mtimeMs) {
+    return dependenciesFailure("broken", "The package list changed since the tools were installed, so they need updating.");
+  }
+  return passedCheck("site.dependencies", "The tools that build the website are installed.");
+}
+function dependenciesFailure(status, explanation) {
+  return failedCheck("site.dependencies", status, {
+    explanation,
+    fix: "Run setup_wizard step install-dependencies: it runs npm ci in the website folder (about a minute, needs the internet).",
+    humanMustAct: false,
+    wizardStep: "install-dependencies"
+  });
+}
+async function checkPreviewUrls(siteFolder) {
+  const configName = findWranglerConfigName(siteFolder);
+  if (configName === void 0) {
+    return previewUrlsFailure("missing", "The website's Cloudflare settings file (wrangler.jsonc) is missing.");
+  }
+  const settings = await readSettingsOrUndefined(path5.join(siteFolder, configName));
+  if (settings === void 0) {
+    return failedCheck("site.preview-urls", "broken", {
+      explanation: `The website's Cloudflare settings file (${configName}) is damaged.`,
+      fix: `Restore ${configName} from the site's history, or correct the file so it is valid JSON with comments.`,
+      humanMustAct: false
+    });
+  }
+  if (settings.preview_urls !== true) {
+    return previewUrlsFailure("broken", `Draft links are turned off in ${configName}, so a draft would have no link to look at.`);
+  }
+  return passedCheck("site.preview-urls", `Every uploaded draft gets its own link (${configName}).`);
+}
+function previewUrlsFailure(status, explanation) {
+  return failedCheck("site.preview-urls", status, {
+    explanation,
+    fix: "Run setup_wizard step enable-preview-urls: it turns on draft links in the Cloudflare settings file.",
+    humanMustAct: false,
+    wizardStep: "enable-preview-urls"
+  });
+}
+function findWranglerConfigName(siteFolder) {
+  return WRANGLER_CONFIG_FILE_NAMES.find((name) => existsSync2(path5.join(siteFolder, name)));
+}
+async function readSettingsOrUndefined(configPath) {
+  try {
+    return readWranglerSettings(await readFile(configPath, "utf8"));
+  } catch (error62) {
+    if (error62 instanceof SyntaxError) {
+      return void 0;
+    }
+    throw error62;
+  }
+}
+
+// src/system/runProgram.ts
+import { execFile } from "node:child_process";
+function runProgram(executable, args, options) {
+  return new Promise((resolve, reject) => {
+    const execOptions = { cwd: options.cwd, timeout: options.timeoutMs, maxBuffer: 16 * 1024 * 1024, windowsHide: true, env: { ...process.env, ...options.extraEnv } };
+    execFile(executable, [...args], execOptions, (error62, stdout, stderr) => {
+      const outcome = programOutcome(error62, { stdout, stderr });
+      if (outcome.kind === "finished") {
+        resolve(outcome.result);
+      } else {
+        reject(outcome.kind === "not-found" ? new ProgramNotFoundError(executable, error62) : outcome.error);
+      }
+    });
+  });
+}
+function programOutcome(error62, output2) {
+  if (error62 === null) {
+    return { kind: "finished", result: { exitCode: 0, ...output2 } };
+  }
+  if (error62.code === "ENOENT") {
+    return { kind: "not-found" };
+  }
+  if (error62.killed === true) {
+    return { kind: "finished", result: "timed-out" };
+  }
+  return typeof error62.code === "number" ? { kind: "finished", result: { exitCode: error62.code, ...output2 } } : { kind: "failed", error: error62 };
+}
+
+// src/build/buildSettings.ts
+import path7 from "node:path";
+
+// src/config/siteEnvValues.ts
 import path6 from "node:path";
 
+// src/config/envFile.ts
+import { readFile as readFile2 } from "node:fs/promises";
+var BYTE_ORDER_MARK = "\uFEFF";
+var ASSIGNMENT_LINE = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=(.*)$/;
+var QUOTED_VALUE = /^(["'])(.*)\1\s*(?:#.*)?$/;
+var INLINE_COMMENT = /\s+#.*$/;
+function parseEnvText(text) {
+  const values = /* @__PURE__ */ new Map();
+  const badLineNumbers = [];
+  stripByteOrderMark(text).split(/\r?\n/).forEach((line, index) => {
+    const assignment = parseEnvLine(line);
+    if (assignment === "bad") {
+      badLineNumbers.push(index + 1);
+    } else if (assignment) {
+      values.set(assignment.key, assignment.value);
+    }
+  });
+  return { values, badLineNumbers };
+}
+function stripByteOrderMark(text) {
+  return text.startsWith(BYTE_ORDER_MARK) ? text.slice(BYTE_ORDER_MARK.length) : text;
+}
+function parseEnvLine(line) {
+  const trimmed = line.trim();
+  if (trimmed === "" || trimmed.startsWith("#")) {
+    return void 0;
+  }
+  const match = ASSIGNMENT_LINE.exec(line);
+  const [key, rawValue] = [match?.[1], match?.[2]];
+  if (key === void 0 || rawValue === void 0) {
+    return "bad";
+  }
+  const value = unquoteEnvValue(rawValue.trim());
+  return value === void 0 ? "bad" : { key, value };
+}
+function unquoteEnvValue(rawValue) {
+  const quoted = QUOTED_VALUE.exec(rawValue);
+  if (quoted) {
+    return quoted[2];
+  }
+  const startsWithQuote = rawValue.startsWith('"') || rawValue.startsWith("'");
+  return startsWithQuote ? void 0 : rawValue.replace(INLINE_COMMENT, "").trim();
+}
+async function readEnvFile(envPath) {
+  const parsed = parseEnvText(await readEnvFileText(envPath));
+  if (parsed.badLineNumbers.length > 0) {
+    throw new EnvSyntaxError(envPath, parsed.badLineNumbers);
+  }
+  return parsed.values;
+}
+async function readEnvFileText(envPath) {
+  try {
+    return await readFile2(envPath, "utf8");
+  } catch (error62) {
+    if (hasErrorCode(error62, "ENOENT")) {
+      throw new EnvFileNotFoundError(envPath);
+    }
+    throw new EnvFileUnreadableError(envPath, error62);
+  }
+}
+
+// src/config/envKeyRules.ts
+var DEPLOY_MODES = ["direct", "git"];
+var GIT_AUTH_MODES = ["https", "ssh"];
+var DEFAULT_DEPLOY_MODE = "direct";
+var DEFAULT_GIT_AUTH = "https";
+function effectiveEnvValue(values, rule) {
+  const value = values.get(rule.key)?.trim();
+  return value === void 0 || value === "" ? rule.defaultValue : value;
+}
+var always = () => true;
+var optional2 = () => false;
+var whenDirectDeploy = (values) => effectiveEnvValue(values, { key: "DEPLOY_MODE", defaultValue: DEFAULT_DEPLOY_MODE }) === "direct";
+var whenHttpsGitAuth = (values) => effectiveEnvValue(values, { key: "GIT_AUTH", defaultValue: DEFAULT_GIT_AUTH }) === "https";
+var matches = (pattern, problem) => (value) => pattern.test(value) ? void 0 : problem;
+var oneOf = (choices) => matches(new RegExp(`^(?:${choices.join("|")})$`), `must be one of: ${choices.join(", ")}`);
+var absoluteFolder = (value, flavor) => flavor.isAbsolute(value) ? void 0 : "must be a full folder location, not a relative one";
+var noWhitespace = matches(/^\S+$/, "must not contain spaces or line breaks (check the copy and paste)");
+var subfolderInsideSite = (value, flavor) => {
+  const escapes = flavor.isAbsolute(value) || value.split(/[\\/]/).includes("..");
+  return escapes ? "must be a folder inside the site folder, like dist" : void 0;
+};
+var httpsUrl = (value) => {
+  const isHttps = URL.canParse(value) && new URL(value).protocol === "https:";
+  return isHttps ? void 0 : "must be a web address starting with https://";
+};
+var ENV_KEY_RULES = [
+  { key: "SITE_DISPLAY_NAME", secret: false, isRequired: always },
+  { key: "SITE_SOURCE_DIR", secret: false, isRequired: always, findProblem: absoluteFolder },
+  { key: "SITE_BUILD_COMMAND", secret: false, defaultValue: "npm run build", isRequired: optional2 },
+  { key: "SITE_OUTPUT_DIR", secret: false, defaultValue: "dist", isRequired: optional2, findProblem: subfolderInsideSite },
+  { key: "CONTACT_EMAIL", secret: false, isRequired: optional2, findProblem: matches(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "must be an email address") },
+  { key: "DEPLOY_MODE", secret: false, defaultValue: DEFAULT_DEPLOY_MODE, isRequired: optional2, findProblem: oneOf(DEPLOY_MODES) },
+  { key: "CLOUDFLARE_ACCOUNT_ID", secret: false, isRequired: always, findProblem: matches(/^[0-9a-f]{32}$/i, "must be the 32-character Account ID from the Cloudflare dashboard") },
+  { key: "CLOUDFLARE_API_TOKEN", secret: true, isRequired: whenDirectDeploy, findProblem: noWhitespace },
+  { key: "CLOUDFLARE_WORKER_NAME", secret: false, isRequired: always, findProblem: matches(/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/, "must use only lowercase letters, numbers and dashes (63 at most)") },
+  { key: "SITE_PRODUCTION_URL", secret: false, isRequired: optional2, findProblem: httpsUrl },
+  { key: "BACKUP_DIR", secret: false, isRequired: optional2, findProblem: absoluteFolder },
+  { key: "BACKUP_KEEP_DAYS", secret: false, defaultValue: "90", isRequired: optional2, findProblem: matches(/^[1-9]\d{0,4}$/, "must be a whole number of days, like 90") },
+  { key: "GITHUB_REPO", secret: false, isRequired: always, findProblem: matches(/^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/, "must look like owner/repository") },
+  { key: "GITHUB_PRODUCTION_BRANCH", secret: false, defaultValue: "main", isRequired: optional2, findProblem: matches(/^(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9._/-]*$/, "must be a branch name, like main") },
+  { key: "GITHUB_DRAFT_BRANCH", secret: false, defaultValue: "draft", isRequired: optional2, findProblem: matches(/^(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9._/-]*$/, "must be a branch name, like draft") },
+  { key: "GIT_AUTH", secret: false, defaultValue: DEFAULT_GIT_AUTH, isRequired: optional2, findProblem: oneOf(GIT_AUTH_MODES) },
+  { key: "GITHUB_TOKEN", secret: true, isRequired: whenHttpsGitAuth, findProblem: noWhitespace },
+  { key: "CONTACT_FORM_KEY", secret: true, isRequired: optional2, findProblem: noWhitespace }
+];
+var SECRET_ENV_KEYS = ENV_KEY_RULES.filter((rule) => rule.secret).map((rule) => rule.key);
+
+// src/config/siteEnvValues.ts
+async function readSiteEnvValues(locations, siteId) {
+  try {
+    return await readEnvFile(siteEnvFilePath(locations, siteId));
+  } catch (error62) {
+    if (error62 instanceof EnvFileNotFoundError || error62 instanceof EnvSyntaxError || error62 instanceof EnvFileUnreadableError) {
+      return void 0;
+    }
+    throw error62;
+  }
+}
+function usableEnvValue(values, key) {
+  const rule = ENV_KEY_RULES.find((candidate) => candidate.key === key);
+  const value = rule === void 0 ? void 0 : effectiveEnvValue(values, rule);
+  return value === void 0 || rule?.findProblem?.(value, path6) !== void 0 ? void 0 : value;
+}
+
+// src/build/errors.ts
+var BuildToolsMissingError = class extends SiteError {
+  code = "BUILD_TOOLS_MISSING";
+  constructor(folder, missing) {
+    super(
+      "The tools that build and upload the website aren't installed in its folder yet (or need updating). setup_wizard step install-dependencies installs them: about a minute, and it needs the internet.",
+      `${missing} in ${folder}`
+    );
+  }
+};
+var BuildCommandUnsupportedError = class extends SiteError {
+  code = "BUILD_COMMAND_UNSUPPORTED";
+  constructor() {
+    super(
+      `The settings file names a build command I can't run safely (SITE_BUILD_COMMAND). It must look like "npm run build". Please correct that line or remove it to use the default.`,
+      'SITE_BUILD_COMMAND is not of the form "npm run <script>"'
+    );
+  }
+};
+var BuildFailedError = class extends SiteError {
+  code = "BUILD_FAILED";
+  details;
+  constructor(problem, outputTail) {
+    super(
+      `The website couldn't be built, so nothing was uploaded and the live website is unchanged. The problem: ${problem.problem}`,
+      `Site build failed: ${outputTail}`
+    );
+    this.details = problem;
+  }
+};
+var BuildTimedOutError = class extends SiteError {
+  code = "BUILD_TIMED_OUT";
+  constructor(folder, timeoutMs) {
+    super(
+      "Building the website took far too long and was stopped. Nothing was uploaded. Please try again; if it happens again, I'll look at the details.",
+      `Build in ${folder} did not finish within ${String(timeoutMs)} ms`
+    );
+  }
+};
+var BuildOutputMissingError = class extends SiteError {
+  code = "BUILD_OUTPUT_MISSING";
+  constructor(outputDir) {
+    super(
+      "The build finished but produced no home page, so there's nothing to upload. Check SITE_OUTPUT_DIR in the settings file (normally dist).",
+      `No index.html in ${outputDir} after the build`
+    );
+  }
+};
+
+// src/build/buildSettings.ts
+var NPM_RUN_COMMAND = /^npm\s+run\s+([A-Za-z0-9:._-]+)$/;
+var DEFAULT_BUILD_SCRIPT = "build";
+var DEFAULT_OUTPUT_DIR = "dist";
+async function readBuildSettings(site, locations) {
+  const values = await readSiteEnvValues(locations, site.manifest.siteId);
+  const command = values === void 0 ? void 0 : usableEnvValue(values, "SITE_BUILD_COMMAND");
+  const outputDir = values === void 0 ? void 0 : usableEnvValue(values, "SITE_OUTPUT_DIR");
+  return { script: npmScriptOf(command), outputDir: path7.join(site.folder, outputDir ?? DEFAULT_OUTPUT_DIR) };
+}
+function npmScriptOf(command) {
+  if (command === void 0) {
+    return DEFAULT_BUILD_SCRIPT;
+  }
+  const match = NPM_RUN_COMMAND.exec(command.trim());
+  if (match?.[1] === void 0) {
+    throw new BuildCommandUnsupportedError();
+  }
+  return match[1];
+}
+
+// src/build/buildFailure.ts
+import path8 from "node:path";
+import { stripVTControlCharacters } from "node:util";
+var STACK_LINE = /^at\s/;
+var SCHEMA_ERROR = /^\[InvalidContentEntryDataError\]\s+\S+\s+→\s+(.+?)\s+data does not match/;
+var ASTRO_ERROR = /^\[([A-Z]\w+)\]\s+(.+)$/;
+var GENERIC_ERROR = /^(?:Error|SyntaxError|TypeError):\s+(.+)$/;
+var TEMPLATE_GUARDS = [
+  /^The menu links to pages that don't exist/,
+  /^Page ".+" contains raw HTML/,
+  /^Menu .+ (needs|must|is nested)/,
+  /^src\/data\/\S+(:| needs)/
+];
+var UNKNOWN_PROBLEM = "the build stopped with an error I don't recognise yet; the technical details are in the log.";
+function explainBuildFailure(output2, siteFolder) {
+  const lines = meaningfulLines(output2);
+  const problem = schemaProblem(lines) ?? templateGuardProblem(lines) ?? namedErrorProblem(lines) ?? UNKNOWN_PROBLEM;
+  const file2 = reportedLocation(lines, siteFolder);
+  return file2 === void 0 ? { problem } : { problem, file: file2 };
+}
+function meaningfulLines(output2) {
+  return stripVTControlCharacters(output2).split(/\r?\n/).map((line) => line.trim()).filter((line) => line !== "" && !STACK_LINE.test(line));
+}
+function schemaProblem(lines) {
+  const index = lines.findIndex((line) => SCHEMA_ERROR.test(line));
+  if (index === -1) {
+    return void 0;
+  }
+  const page = SCHEMA_ERROR.exec(lines[index] ?? "")?.[1] ?? "a page";
+  const detail = lines.slice(index + 1, index + 3).map((line) => line.replace(/\*\*/g, "").replace(/^>\s*/, "")).join(" ");
+  return `The page "${page}" has settings at the top of its file (front matter) that don't fit the allowed blocks: ${detail}`;
+}
+function templateGuardProblem(lines) {
+  return lines.find((line) => TEMPLATE_GUARDS.some((guard) => guard.test(line)));
+}
+function namedErrorProblem(lines) {
+  for (const line of lines) {
+    const match = ASTRO_ERROR.exec(line) ?? GENERIC_ERROR.exec(line);
+    const message = match?.[2] ?? match?.[1];
+    if (message !== void 0) {
+      return message;
+    }
+  }
+  return void 0;
+}
+function reportedLocation(lines, siteFolder) {
+  const index = lines.indexOf("Location:");
+  const location = index === -1 ? void 0 : lines[index + 1]?.replace(/:\d+:\d+$/, "");
+  if (location === void 0) {
+    return void 0;
+  }
+  const relative = path8.relative(siteFolder, location);
+  const insideSite = relative !== "" && !relative.startsWith("..") && !path8.isAbsolute(relative);
+  return insideSite && !relative.split(path8.sep).includes("node_modules") ? relative.split(path8.sep).join("/") : void 0;
+}
+
+// src/build/imageAudit.ts
+import { readdir, readFile as readFile3, stat } from "node:fs/promises";
+import path9 from "node:path";
+var LARGE_IMAGE_BYTES = 500 * 1024;
+var HEAVY_PAGE_BYTES = 5 * 1024 * 1024;
+var IMAGE_EXTENSIONS = /* @__PURE__ */ new Set([".webp", ".jpg", ".jpeg", ".png", ".gif", ".avif", ".svg"]);
+var IMG_TAG = /<img\b[^>]*>/gi;
+var ATTRIBUTE = /\s([a-z-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/gi;
+async function auditBuiltImages(outputDir) {
+  const site = await readBuiltSite(outputDir);
+  const audit = { largeImages: largeImages(site.imageSizes), missingAlt: [], heavyPages: [] };
+  for (const [page, html] of site.pages) {
+    const images = imageTags(html);
+    audit.missingAlt.push(...images.filter((image) => (image.alt ?? "").trim() === "").map((image) => ({ page, image: image.src })));
+    const bytes = pageImageBytes(images, site.imageSizes);
+    if (bytes > HEAVY_PAGE_BYTES) {
+      audit.heavyPages.push({ page, megabytes: Math.round(bytes / 104857.6) / 10 });
+    }
+  }
+  return audit;
+}
+async function listBuiltFiles(outputDir) {
+  const entries = await readdir(outputDir, { recursive: true, withFileTypes: true });
+  return entries.filter((entry) => entry.isFile()).map((entry) => `/${path9.relative(outputDir, path9.join(entry.parentPath, entry.name)).split(path9.sep).join("/")}`);
+}
+async function readBuiltSite(outputDir) {
+  const site = { imageSizes: /* @__PURE__ */ new Map(), pages: /* @__PURE__ */ new Map() };
+  for (const address of await listBuiltFiles(outputDir)) {
+    const filePath = path9.join(outputDir, ...address.split("/"));
+    if (IMAGE_EXTENSIONS.has(path9.extname(address).toLowerCase())) {
+      site.imageSizes.set(address, (await stat(filePath)).size);
+    } else if (address.endsWith(".html")) {
+      site.pages.set(pageAddress(address), await readFile3(filePath, "utf8"));
+    }
+  }
+  return site;
+}
+function pageAddress(file2) {
+  const withoutIndex = file2.replace(/\/index\.html$/, "").replace(/\.html$/, "");
+  return withoutIndex === "" ? "/" : withoutIndex;
+}
+function largeImages(imageSizes) {
+  return [...imageSizes].filter(([, bytes]) => bytes > LARGE_IMAGE_BYTES).map(([image, bytes]) => ({ image, kilobytes: Math.round(bytes / 1024) }));
+}
+function imageTags(html) {
+  return [...html.matchAll(IMG_TAG)].map((match) => {
+    const attributes = new Map([...match[0].matchAll(ATTRIBUTE)].map((attribute) => [attribute[1]?.toLowerCase() ?? "", attribute[2] ?? attribute[3] ?? attribute[4] ?? ""]));
+    const alt = attributes.get("alt");
+    return alt === void 0 ? { src: attributes.get("src") ?? "" } : { src: attributes.get("src") ?? "", alt };
+  });
+}
+function pageImageBytes(images, imageSizes) {
+  const local = new Set(images.map((image) => image.src.split(/[?#]/)[0] ?? "").filter((src) => src.startsWith("/") && !src.startsWith("//")));
+  return [...local].reduce((total, src) => total + (imageSizes.get(decodeAddress(src)) ?? 0), 0);
+}
+function decodeAddress(src) {
+  try {
+    return decodeURI(src);
+  } catch (error62) {
+    if (error62 instanceof URIError) {
+      return src;
+    }
+    throw error62;
+  }
+}
+
+// src/build/siteBuild.ts
+var BUILD_TIMEOUT_MS = 10 * 60 * 1e3;
+var OUTPUT_TAIL_LENGTH = 4e3;
+var QUIET_BUILD_ENVIRONMENT = { ASTRO_TELEMETRY_DISABLED: "1", NO_COLOR: "1" };
+async function buildSite(site, dependencies) {
+  assertBuildToolsInstalled(site.folder);
+  const settings = await readBuildSettings(site, dependencies.locations);
+  await runBuildScript(site.folder, settings.script, dependencies);
+  if (!existsSync3(path10.join(settings.outputDir, "index.html"))) {
+    throw new BuildOutputMissingError(settings.outputDir);
+  }
+  const pageCount = (await listBuiltFiles(settings.outputDir)).filter((file2) => file2.endsWith(".html")).length;
+  return { outputDir: settings.outputDir, pageCount, audit: await auditBuiltImages(settings.outputDir) };
+}
+function assertBuildToolsInstalled(folder) {
+  const check2 = checkSiteDependencies(folder);
+  if (check2 === void 0) {
+    throw new BuildToolsMissingError(folder, "no package.json");
+  }
+  if (check2.status !== "ok") {
+    throw new BuildToolsMissingError(folder, `site.dependencies is ${check2.status}`);
+  }
+}
+async function runBuildScript(folder, script, dependencies) {
+  const { executable, prefixArgs } = dependencies.npm;
+  const result = await runProgram(executable, [...prefixArgs, "run", script], { cwd: folder, timeoutMs: BUILD_TIMEOUT_MS, extraEnv: QUIET_BUILD_ENVIRONMENT });
+  if (result === "timed-out") {
+    throw new BuildTimedOutError(folder, BUILD_TIMEOUT_MS);
+  }
+  if (result.exitCode !== 0) {
+    const output2 = `${result.stdout}
+${result.stderr}`;
+    throw new BuildFailedError(explainBuildFailure(output2, folder), output2.trim().slice(-OUTPUT_TAIL_LENGTH));
+  }
+}
+
+// src/history/errors.ts
+var GitNotInstalledError = class extends SiteError {
+  code = "GIT_NOT_INSTALLED";
+  constructor(gitExecutable, cause) {
+    super(
+      "Git isn't installed on this computer yet. The website keeps its history with Git, so it needs to be installed once. The setup check explains how.",
+      `Cannot start ${gitExecutable}: not found on PATH`,
+      { cause }
+    );
+  }
+};
+var GitCommandFailedError = class extends SiteError {
+  code = "GIT_COMMAND_FAILED";
+  exitCode;
+  constructor(args, exitCode, stderr) {
+    super(
+      "Something went wrong while saving the website's history. Nothing was lost. I'll look at the details.",
+      `git ${args.join(" ")} exited with ${String(exitCode)}: ${stderr.trim()}`
+    );
+    this.exitCode = exitCode;
+  }
+};
+var GitTimedOutError = class extends SiteError {
+  code = "GIT_TIMED_OUT";
+  constructor(args, timeoutMs) {
+    super(
+      "Saving the website's history took too long and was stopped. Nothing was lost. Please try again.",
+      `git ${args.join(" ")} did not finish within ${String(timeoutMs)} ms`
+    );
+  }
+};
+var UNSAFE_FOLDER_MESSAGES = {
+  "home-folder": "This is your whole personal folder, so I won't turn it into a website. Let's make a new folder for the site inside it instead.",
+  "drive-root": "This is the top of a whole drive, so I won't turn it into a website. Let's make a new folder for the site instead."
+};
+var UnsafeSiteFolderError = class extends SiteError {
+  code = "UNSAFE_SITE_FOLDER";
+  constructor(folder, reason) {
+    super(UNSAFE_FOLDER_MESSAGES[reason], `Refusing to use ${folder} as a site folder: ${reason}`);
+  }
+};
+var SiteHistoryDivergedError = class extends SiteError {
+  code = "SITE_HISTORY_DIVERGED";
+  constructor(branch) {
+    super(
+      "The copy of the website on GitHub has changes that this computer doesn't have, and this computer has changes GitHub doesn't have. I stopped before changing anything so nothing gets lost. Please ask the person who looks after the website's technical side to bring the two together.",
+      `Local HEAD and GitHub ${branch} have diverged; fast-forward impossible`
+    );
+  }
+};
+var NoSiteHistoryError = class extends SiteError {
+  code = "NO_SITE_HISTORY";
+  constructor(folder) {
+    super(
+      "This website doesn't keep a history yet, so I can't save changes safely. Starting the history (init_site_git) fixes that.",
+      `No git repository in ${folder}`
+    );
+  }
+};
+var VersionNotFoundError = class extends SiteError {
+  code = "VERSION_NOT_FOUND";
+  constructor(version2) {
+    super(
+      "I can't find that saved version. list_versions shows the ones I can go back to.",
+      `No commit ${JSON.stringify(version2)} in the site history`
+    );
+  }
+};
+
+// src/history/siteChange.ts
+import { readFile as readFile8, writeFile as writeFile2 } from "node:fs/promises";
+import path21 from "node:path";
+
 // src/config/folderPaths.ts
-import { stat } from "node:fs/promises";
-import path5 from "node:path";
-function isSamePath(first, second, flavor = path5) {
+import { stat as stat2 } from "node:fs/promises";
+import path11 from "node:path";
+function isSamePath(first, second, flavor = path11) {
   const normalize = (value) => stripTrailingSeparator(flavor.resolve(value), flavor);
   const [a, b] = [normalize(first), normalize(second)];
-  return flavor === path5.win32 ? a.toLowerCase() === b.toLowerCase() : a === b;
+  return flavor === path11.win32 ? a.toLowerCase() === b.toLowerCase() : a === b;
 }
 function stripTrailingSeparator(resolved, flavor) {
   const isRoot = flavor.parse(resolved).root === resolved;
   return isRoot ? resolved : resolved.replace(/[\\/]+$/, "");
 }
-function findUnsafeFolderReason(folder, homeDir, flavor = path5) {
+function findUnsafeFolderReason(folder, homeDir, flavor = path11) {
   const resolved = flavor.resolve(folder);
   if (flavor.parse(resolved).root === resolved) {
     return "drive-root";
@@ -44189,10 +44850,10 @@ function findUnsafeFolderReason(folder, homeDir, flavor = path5) {
   return isSamePath(resolved, homeDir, flavor) ? "home-folder" : void 0;
 }
 async function assertExistingFolder(folder) {
-  if (!path5.isAbsolute(folder)) {
+  if (!path11.isAbsolute(folder)) {
     throw new RelativeFolderError(folder);
   }
-  const resolved = path5.resolve(folder);
+  const resolved = path11.resolve(folder);
   const stats = await statOrNotFound(resolved);
   if (!stats.isDirectory()) {
     throw new NotAFolderError(resolved);
@@ -44201,7 +44862,7 @@ async function assertExistingFolder(folder) {
 }
 async function statOrNotFound(folder) {
   try {
-    return await stat(folder);
+    return await stat2(folder);
   } catch (error62) {
     if (hasErrorCode(error62, "ENOENT") || hasErrorCode(error62, "ENOTDIR")) {
       throw new FolderNotFoundError(folder);
@@ -44210,103 +44871,17 @@ async function statOrNotFound(folder) {
   }
 }
 
-// src/config/siteRegistry.ts
-var REGISTRY_FORMAT_VERSION = 1;
-var RegisteredSiteSchema = external_exports.object({
-  siteId: external_exports.string().regex(SITE_ID_PATTERN),
-  displayName: external_exports.string().min(1),
-  folder: external_exports.string().min(1),
-  registeredAt: external_exports.iso.datetime()
-});
-var SiteRegistrySchema = external_exports.object({
-  version: external_exports.literal(REGISTRY_FORMAT_VERSION),
-  sites: external_exports.array(RegisteredSiteSchema)
-});
-async function readSiteRegistry(locations) {
-  const registryPath = registryFilePath(locations);
-  const text = await readRegistryText(registryPath);
-  return text === void 0 ? emptyRegistry() : parseRegistryText(text, registryPath);
-}
-async function readRegistryText(registryPath) {
-  try {
-    return await readFile(registryPath, "utf8");
-  } catch (error62) {
-    if (hasErrorCode(error62, "ENOENT")) {
-      return void 0;
-    }
-    throw new RegistryUnreadableError(registryPath, error62);
-  }
-}
-function parseRegistryText(text, registryPath) {
-  const result = SiteRegistrySchema.safeParse(parseJsonOrCorrupt(text, registryPath));
-  if (!result.success) {
-    const fields = result.error.issues.map((issue2) => issue2.path.join(".") || "(root)");
-    throw new RegistryCorruptError(registryPath, `unexpected content at ${fields.join(", ")}`);
-  }
-  return result.data;
-}
-function parseJsonOrCorrupt(text, registryPath) {
-  try {
-    return JSON.parse(text);
-  } catch (error62) {
-    if (error62 instanceof SyntaxError) {
-      throw new RegistryCorruptError(registryPath, "not valid JSON");
-    }
-    throw error62;
-  }
-}
-function emptyRegistry() {
-  return { version: REGISTRY_FORMAT_VERSION, sites: [] };
-}
-async function registerSite(locations, registration, now = /* @__PURE__ */ new Date()) {
-  assertValidSiteId(registration.siteId);
-  const registry2 = await readSiteRegistry(locations);
-  const previous = registry2.sites.find((site) => site.siteId === registration.siteId);
-  const entry = { ...registration, registeredAt: previous?.registeredAt ?? now.toISOString() };
-  const others = registry2.sites.filter((site) => site.siteId !== registration.siteId);
-  await writeSiteRegistry(locations, { ...registry2, sites: [...others, entry] });
-  return entry;
-}
-async function findRegisteredSite(locations, siteId) {
-  assertValidSiteId(siteId);
-  const registry2 = await readSiteRegistry(locations);
-  const site = registry2.sites.find((candidate) => candidate.siteId === siteId);
-  if (!site) {
-    throw new SiteNotFoundError(siteId);
-  }
-  return site;
-}
-function isRegisteredAt(registry2, registration) {
-  return registry2.sites.some((site) => site.siteId === registration.siteId && site.displayName === registration.displayName && isSamePath(site.folder, registration.folder));
-}
-async function writeSiteRegistry(locations, registry2) {
-  const registryPath = registryFilePath(locations);
-  const temporaryPath = `${registryPath}.${String(process.pid)}.tmp`;
-  try {
-    await mkdir(path6.dirname(registryPath), { recursive: true });
-    await writeFile(temporaryPath, `${JSON.stringify(registry2, null, 2)}
-`, "utf8");
-    await rename(temporaryPath, registryPath);
-  } catch (error62) {
-    throw new RegistryWriteError(registryPath, error62);
-  }
-}
-
-// src/config/siteSummary.ts
-import { mkdir as mkdir2, writeFile as writeFile2 } from "node:fs/promises";
-import path14 from "node:path";
-
 // src/config/siteLayout.ts
-import path7 from "node:path";
-var SITE_SUMMARY_RELATIVE_PATH = path7.join("spec", "site-summary.md");
-var SITE_BRIEF_RELATIVE_PATH = path7.join("spec", "brief.md");
+import path12 from "node:path";
+var SITE_SUMMARY_RELATIVE_PATH = path12.join("spec", "site-summary.md");
+var SITE_BRIEF_RELATIVE_PATH = path12.join("spec", "brief.md");
 var CHANGELOG_RELATIVE_PATH = "CHANGELOG.md";
-var NAVIGATION_RELATIVE_PATH = path7.join("src", "data", "navigation.json");
+var NAVIGATION_RELATIVE_PATH = path12.join("src", "data", "navigation.json");
 
 // src/config/siteManifest.ts
-import { existsSync as existsSync2 } from "node:fs";
-import { readFile as readFile2 } from "node:fs/promises";
-import path8 from "node:path";
+import { existsSync as existsSync4 } from "node:fs";
+import { readFile as readFile4 } from "node:fs/promises";
+import path13 from "node:path";
 var MANIFEST_FILE_NAME = "site.manifest.json";
 var SiteManifestSchema = external_exports.object({
   siteId: external_exports.string().regex(SITE_ID_PATTERN),
@@ -44317,10 +44892,10 @@ var SiteManifestSchema = external_exports.object({
   activeTheme: external_exports.string().min(1)
 });
 function manifestPath(siteFolder) {
-  return path8.join(siteFolder, MANIFEST_FILE_NAME);
+  return path13.join(siteFolder, MANIFEST_FILE_NAME);
 }
 function hasSiteManifest(siteFolder) {
-  return existsSync2(manifestPath(siteFolder));
+  return existsSync4(manifestPath(siteFolder));
 }
 async function readSiteManifest(siteFolder) {
   const filePath = manifestPath(siteFolder);
@@ -44333,7 +44908,7 @@ async function readSiteManifest(siteFolder) {
 }
 async function readManifestText(filePath) {
   try {
-    return await readFile2(filePath, "utf8");
+    return await readFile4(filePath, "utf8");
   } catch (error62) {
     throw new ManifestUnreadableError(filePath, error62);
   }
@@ -44349,30 +44924,34 @@ function parseManifestJson(text, filePath) {
   }
 }
 
+// src/config/siteSummary.ts
+import { mkdir, writeFile } from "node:fs/promises";
+import path19 from "node:path";
+
 // src/config/siteSummaryFacts.ts
-import { readFile as readFile5 } from "node:fs/promises";
-import path13 from "node:path";
+import { readFile as readFile7 } from "node:fs/promises";
+import path18 from "node:path";
 
 // src/config/siteContentFacts.ts
-import { readFile as readFile4 } from "node:fs/promises";
-import path12 from "node:path";
+import { readFile as readFile6 } from "node:fs/promises";
+import path17 from "node:path";
 
 // src/site/sitePages.ts
-import { readdir } from "node:fs/promises";
-import path9 from "node:path";
-var PAGES_RELATIVE_PATH = path9.join("src", "content", "pages");
+import { readdir as readdir2 } from "node:fs/promises";
+import path14 from "node:path";
+var PAGES_RELATIVE_PATH = path14.join("src", "content", "pages");
 async function listSitePages(folder) {
-  const files = await listMarkdownFiles(path9.join(folder, PAGES_RELATIVE_PATH), "");
-  return files.map((file2) => ({ path: pagePathOfFile(file2), file: path9.join(PAGES_RELATIVE_PATH, file2) })).sort((first, second) => first.path.localeCompare(second.path));
+  const files = await listMarkdownFiles(path14.join(folder, PAGES_RELATIVE_PATH), "");
+  return files.map((file2) => ({ path: pagePathOfFile(file2), file: path14.join(PAGES_RELATIVE_PATH, file2) })).sort((first, second) => first.path.localeCompare(second.path));
 }
 function pagePathOfFile(relativeFile) {
-  const withoutExtension = relativeFile.split(path9.sep).join("/").replace(/\.md$/, "").replace(/(^|\/)index$/, "");
+  const withoutExtension = relativeFile.split(path14.sep).join("/").replace(/\.md$/, "").replace(/(^|\/)index$/, "");
   return `/${withoutExtension}`;
 }
 async function listMarkdownFiles(root, relativeFolder) {
-  const entries = await readEntriesIfPresent(path9.join(root, relativeFolder));
+  const entries = await readEntriesIfPresent(path14.join(root, relativeFolder));
   const nested = await Promise.all(entries.map((entry) => {
-    const relativePath = path9.join(relativeFolder, entry.name);
+    const relativePath = path14.join(relativeFolder, entry.name);
     if (entry.isDirectory()) {
       return listMarkdownFiles(root, relativePath);
     }
@@ -44382,7 +44961,7 @@ async function listMarkdownFiles(root, relativeFolder) {
 }
 async function readEntriesIfPresent(folder) {
   try {
-    return await readdir(folder, { withFileTypes: true });
+    return await readdir2(folder, { withFileTypes: true });
   } catch (error62) {
     if (hasErrorCode(error62, "ENOENT")) {
       return [];
@@ -44392,14 +44971,14 @@ async function readEntriesIfPresent(folder) {
 }
 
 // src/site/themeLibrary.ts
-import { readFile as readFile3 } from "node:fs/promises";
-import path11 from "node:path";
+import { readFile as readFile5 } from "node:fs/promises";
+import path16 from "node:path";
 
 // src/site/templateLocation.ts
-import path10 from "node:path";
-var STARTER_TEMPLATE_FOLDER = path10.join("templates", "astro-starter");
+import path15 from "node:path";
+var STARTER_TEMPLATE_FOLDER = path15.join("templates", "astro-starter");
 function starterTemplatePath(pluginRoot) {
-  return path10.join(pluginRoot, STARTER_TEMPLATE_FOLDER);
+  return path15.join(pluginRoot, STARTER_TEMPLATE_FOLDER);
 }
 
 // src/site/errors.ts
@@ -44549,7 +45128,7 @@ var NothingToChangeError = class extends SiteError {
 };
 
 // src/site/themeLibrary.ts
-var THEMES_RELATIVE_PATH = path11.join("src", "data", "themes.json");
+var THEMES_RELATIVE_PATH = path16.join("src", "data", "themes.json");
 var ThemeSchema = external_exports.object({
   id: external_exports.string().regex(/^[a-z0-9-]+$/),
   name: external_exports.string().min(1),
@@ -44564,9 +45143,9 @@ var ThemeSchema = external_exports.object({
 });
 var ThemesFileSchema = external_exports.object({ active: external_exports.string(), themes: external_exports.array(ThemeSchema).min(1) });
 async function readThemeLibrary(pluginRoot) {
-  const libraryPath = path11.join(pluginRoot, STARTER_TEMPLATE_FOLDER, THEMES_RELATIVE_PATH);
+  const libraryPath = path16.join(pluginRoot, STARTER_TEMPLATE_FOLDER, THEMES_RELATIVE_PATH);
   try {
-    return ThemesFileSchema.parse(JSON.parse(await readFile3(libraryPath, "utf8"))).themes;
+    return ThemesFileSchema.parse(JSON.parse(await readFile5(libraryPath, "utf8"))).themes;
   } catch (error62) {
     throw new ThemeLibraryUnreadableError(libraryPath, error62);
   }
@@ -44578,7 +45157,7 @@ function themesFileFor(selected, activeThemeId) {
 // src/config/siteContentFacts.ts
 var PLACEHOLDER_FLAG = /^---\r?\n[\s\S]*?^placeholder:\s*true\s*$[\s\S]*?^---/m;
 async function readAvailableThemeNames(folder) {
-  const text = await readOptionalText(path12.join(folder, THEMES_RELATIVE_PATH));
+  const text = await readOptionalText(path17.join(folder, THEMES_RELATIVE_PATH));
   try {
     const data = text === void 0 ? void 0 : JSON.parse(text);
     const names = data?.themes?.map((theme) => theme.name).filter((name) => typeof name === "string");
@@ -44593,14 +45172,14 @@ async function readAvailableThemeNames(folder) {
 async function findPlaceholderPagePaths(folder) {
   const pages = await listSitePages(folder);
   const flagged = await Promise.all(pages.map(async (page) => {
-    const text = await readFile4(path12.join(folder, page.file), "utf8");
+    const text = await readFile6(path17.join(folder, page.file), "utf8");
     return PLACEHOLDER_FLAG.test(text) ? [page.path] : [];
   }));
   return flagged.flat().sort();
 }
 async function readOptionalText(filePath) {
   try {
-    return await readFile4(filePath, "utf8");
+    return await readFile6(filePath, "utf8");
   } catch (error62) {
     if (hasErrorCode(error62, "ENOENT")) {
       return void 0;
@@ -44686,7 +45265,7 @@ async function collectSiteSummaryFacts(folder, manifest, now) {
 }
 async function readSiteTextFile(folder, relativePath) {
   try {
-    return await readFile5(path13.join(folder, relativePath), "utf8");
+    return await readFile7(path18.join(folder, relativePath), "utf8");
   } catch (error62) {
     if (hasErrorCode(error62, "ENOENT")) {
       return void 0;
@@ -44821,97 +45400,73 @@ async function writeSiteSummary(folder, now = /* @__PURE__ */ new Date()) {
     throw new NotAManagedSiteError(resolved);
   }
   const facts = await collectSiteSummaryFacts(resolved, await readSiteManifest(resolved), now);
-  const summaryPath = path14.join(resolved, SITE_SUMMARY_RELATIVE_PATH);
+  const summaryPath = path19.join(resolved, SITE_SUMMARY_RELATIVE_PATH);
   const markdown = renderSiteSummary(facts);
   await saveSummaryFile(summaryPath, markdown);
   return { summaryPath, markdown };
 }
 async function saveSummaryFile(summaryPath, markdown) {
   try {
-    await mkdir2(path14.dirname(summaryPath), { recursive: true });
-    await writeFile2(summaryPath, markdown, "utf8");
+    await mkdir(path19.dirname(summaryPath), { recursive: true });
+    await writeFile(summaryPath, markdown, "utf8");
   } catch (error62) {
     throw new SummaryWriteError(summaryPath, error62);
   }
 }
 
-// src/history/gitRepository.ts
-import { existsSync as existsSync3 } from "node:fs";
-import path15 from "node:path";
+// src/history/changelog.ts
+var CHANGELOG_HEADER = "# Changes\n\nWhat changed on this website, newest first. Written by cf-website-creator.\n";
+var BULLET_LINE = /^\s*[-*]\s+/;
+function changelogBullet(date5, description) {
+  return `- ${date5}: ${description.replace(/\s+/g, " ").trim()}`;
+}
+function addChangelogEntry(text, date5, description) {
+  const bullet = changelogBullet(date5, description);
+  const lines = (text ?? CHANGELOG_HEADER).replace(/\s+$/, "").split(/\r?\n/);
+  const firstBullet = lines.findIndex((line) => BULLET_LINE.test(line));
+  if (firstBullet === -1) {
+    return `${lines.join("\n")}
 
-// src/history/errors.ts
-var GitNotInstalledError = class extends SiteError {
-  code = "GIT_NOT_INSTALLED";
-  constructor(gitExecutable, cause) {
-    super(
-      "Git isn't installed on this computer yet. The website keeps its history with Git, so it needs to be installed once. The setup check explains how.",
-      `Cannot start ${gitExecutable}: not found on PATH`,
-      { cause }
-    );
+${bullet}
+`;
+  }
+  return [...lines.slice(0, firstBullet), bullet, ...lines.slice(firstBullet)].join("\n") + "\n";
+}
+
+// src/config/secret.ts
+var HIDDEN = "[hidden]";
+var Secret = class {
+  #value;
+  constructor(value) {
+    this.#value = value;
+  }
+  reveal() {
+    return this.#value;
+  }
+  toString() {
+    return HIDDEN;
+  }
+  toJSON() {
+    return HIDDEN;
+  }
+  [/* @__PURE__ */ Symbol.for("nodejs.util.inspect.custom")]() {
+    return `Secret(${HIDDEN})`;
   }
 };
-var GitCommandFailedError = class extends SiteError {
-  code = "GIT_COMMAND_FAILED";
-  exitCode;
-  constructor(args, exitCode, stderr) {
-    super(
-      "Something went wrong while saving the website's history. Nothing was lost. I'll look at the details.",
-      `git ${args.join(" ")} exited with ${String(exitCode)}: ${stderr.trim()}`
-    );
-    this.exitCode = exitCode;
-  }
-};
-var GitTimedOutError = class extends SiteError {
-  code = "GIT_TIMED_OUT";
-  constructor(args, timeoutMs) {
-    super(
-      "Saving the website's history took too long and was stopped. Nothing was lost. Please try again.",
-      `git ${args.join(" ")} did not finish within ${String(timeoutMs)} ms`
-    );
-  }
-};
-var UNSAFE_FOLDER_MESSAGES = {
-  "home-folder": "This is your whole personal folder, so I won't turn it into a website. Let's make a new folder for the site inside it instead.",
-  "drive-root": "This is the top of a whole drive, so I won't turn it into a website. Let's make a new folder for the site instead."
-};
-var UnsafeSiteFolderError = class extends SiteError {
-  code = "UNSAFE_SITE_FOLDER";
-  constructor(folder, reason) {
-    super(UNSAFE_FOLDER_MESSAGES[reason], `Refusing to use ${folder} as a site folder: ${reason}`);
-  }
-};
-var SiteHistoryDivergedError = class extends SiteError {
-  code = "SITE_HISTORY_DIVERGED";
-  constructor(branch) {
-    super(
-      "The copy of the website on GitHub has changes that this computer doesn't have, and this computer has changes GitHub doesn't have. I stopped before changing anything so nothing gets lost. Please ask the person who looks after the website's technical side to bring the two together.",
-      `Local HEAD and GitHub ${branch} have diverged; fast-forward impossible`
-    );
-  }
-};
-var NoSiteHistoryError = class extends SiteError {
-  code = "NO_SITE_HISTORY";
-  constructor(folder) {
-    super(
-      "This website doesn't keep a history yet, so I can't save changes safely. Starting the history (init_site_git) fixes that.",
-      `No git repository in ${folder}`
-    );
-  }
-};
-var VersionNotFoundError = class extends SiteError {
-  code = "VERSION_NOT_FOUND";
-  constructor(version2) {
-    super(
-      "I can't find that saved version. list_versions shows the ones I can go back to.",
-      `No commit ${JSON.stringify(version2)} in the site history`
-    );
-  }
-};
+
+// src/logging/technicalLog.ts
+var LOG_PREFIX = "[cf-website-creator]";
+function logTechnicalDetail(error62) {
+  console.error(`${LOG_PREFIX} ${error62.code}: ${error62.technicalDetail}`);
+}
+
+// src/setup/githubGitAccess.ts
+import os3 from "node:os";
 
 // src/history/git.ts
-import { execFile } from "node:child_process";
+import { execFile as execFile2 } from "node:child_process";
 import { promisify } from "node:util";
-var execFileAsync = promisify(execFile);
+var execFileAsync = promisify(execFile2);
 var DEFAULT_GIT_TIMEOUT_MS = 3e4;
 async function runGit(args, options) {
   const gitExecutable = options.gitExecutable ?? "git";
@@ -44940,11 +45495,139 @@ function toGitError(failure2, run) {
   return failure2;
 }
 
+// src/setup/githubGitAccess.ts
+var LS_REMOTE_TIMEOUT_MS = 3e4;
+function githubHttpsRemote(webBaseUrl, repo) {
+  return `${webBaseUrl}/${repo}.git`;
+}
+function githubSshRemote(repo) {
+  return `git@github.com:${repo}.git`;
+}
+function basicAuthorization(token) {
+  return `Basic ${Buffer.from(`x-access-token:${token.reveal()}`).toString("base64")}`;
+}
+function gitHttpsAuthEnvironment(webBaseUrl, token) {
+  return {
+    GIT_CONFIG_COUNT: "2",
+    GIT_CONFIG_KEY_0: `http.${webBaseUrl}/.extraHeader`,
+    GIT_CONFIG_VALUE_0: `Authorization: ${basicAuthorization(token)}`,
+    GIT_CONFIG_KEY_1: "credential.helper",
+    GIT_CONFIG_VALUE_1: "",
+    GCM_INTERACTIVE: "never"
+  };
+}
+var GIT_SSH_BATCH_ENVIRONMENT = { GIT_SSH_COMMAND: "ssh -o BatchMode=yes" };
+async function listRemoteAccess(remoteUrl, gitExecutable, extraEnv) {
+  try {
+    await runGit(["ls-remote", "--heads", remoteUrl], { cwd: os3.tmpdir(), gitExecutable, extraEnv, timeoutMs: LS_REMOTE_TIMEOUT_MS });
+    return "ok";
+  } catch (error62) {
+    if (error62 instanceof GitCommandFailedError) {
+      return "denied";
+    }
+    if (error62 instanceof GitTimedOutError) {
+      return "timed-out";
+    }
+    throw error62;
+  }
+}
+
+// src/history/githubBackup.ts
+var NETWORK_TIMEOUT_MS = 6e4;
+async function readBackupRemote(siteId, settings) {
+  const values = await readSiteEnvValues(settings.locations, siteId);
+  if (values === void 0) {
+    return { kind: "not-configured", reason: "the website's settings file is missing or can't be read" };
+  }
+  const read = (key) => usableEnvValue(values, key);
+  const repo = read("GITHUB_REPO");
+  if (repo === void 0) {
+    return { kind: "not-configured", reason: "no GitHub repository is set in the settings file" };
+  }
+  const branch = read("DEPLOY_MODE") === "git" ? read("GITHUB_DRAFT_BRANCH") : read("GITHUB_PRODUCTION_BRANCH");
+  return remoteForAuth({ repo, branch: branch ?? "main", auth: read("GIT_AUTH"), token: read("GITHUB_TOKEN") }, settings.githubWeb);
+}
+function remoteForAuth(choice, githubWeb) {
+  if (choice.auth === "ssh") {
+    return { kind: "configured", url: githubSshRemote(choice.repo), branch: choice.branch, extraEnv: { ...GIT_SSH_BATCH_ENVIRONMENT } };
+  }
+  if (choice.token === void 0) {
+    return { kind: "not-configured", reason: "the GitHub access key (GITHUB_TOKEN) is still empty in the settings file" };
+  }
+  const extraEnv = gitHttpsAuthEnvironment(githubWeb, new Secret(choice.token));
+  return { kind: "configured", url: githubHttpsRemote(githubWeb, choice.repo), branch: choice.branch, extraEnv };
+}
+async function pushToGitHub(folder, remote, gitExecutable) {
+  if (remote.kind === "not-configured") {
+    return { status: "not-configured", message: `Saved on this computer. Not copied to GitHub yet: ${remote.reason}.` };
+  }
+  try {
+    await runGit(["push", "--quiet", remote.url, `HEAD:refs/heads/${remote.branch}`], { cwd: folder, gitExecutable, extraEnv: remote.extraEnv, timeoutMs: NETWORK_TIMEOUT_MS });
+    return { status: "pushed", message: "Saved, and backed up to GitHub." };
+  } catch (error62) {
+    if (error62 instanceof GitCommandFailedError || error62 instanceof GitTimedOutError) {
+      logTechnicalDetail(error62);
+      return { status: "failed", message: "Saved on this computer. Copying it to GitHub didn't work just now (offline?); it goes along with the next change." };
+    }
+    throw error62;
+  }
+}
+
+// src/history/githubSync.ts
+var NOT_AN_ANCESTOR_EXIT_CODE = 1;
+async function syncFromGitHub(folder, remote, gitExecutable) {
+  if (remote.kind === "not-configured") {
+    return "not-configured";
+  }
+  const run = (args) => runGit(args, { cwd: folder, gitExecutable, extraEnv: remote.extraEnv, timeoutMs: NETWORK_TIMEOUT_MS });
+  const fetched = await fetchRemoteBranch(run, remote);
+  if (fetched !== "fetched") {
+    return fetched;
+  }
+  if (await isAncestor(run, "FETCH_HEAD", "HEAD")) {
+    return "up-to-date";
+  }
+  if (!await isAncestor(run, "HEAD", "FETCH_HEAD")) {
+    throw new SiteHistoryDivergedError(remote.branch);
+  }
+  await run(["merge", "--ff-only", "--quiet", "FETCH_HEAD"]);
+  return "fast-forwarded";
+}
+async function fetchRemoteBranch(run, remote) {
+  try {
+    const { stdout } = await run(["ls-remote", remote.url, `refs/heads/${remote.branch}`]);
+    if (stdout.trim() === "") {
+      return "no-backup-yet";
+    }
+    await run(["fetch", "--quiet", "--no-tags", remote.url, `refs/heads/${remote.branch}`]);
+    return "fetched";
+  } catch (error62) {
+    if (error62 instanceof GitCommandFailedError || error62 instanceof GitTimedOutError) {
+      logTechnicalDetail(error62);
+      return "unreachable";
+    }
+    throw error62;
+  }
+}
+async function isAncestor(run, ancestor, descendant) {
+  try {
+    await run(["merge-base", "--is-ancestor", ancestor, descendant]);
+    return true;
+  } catch (error62) {
+    if (error62 instanceof GitCommandFailedError && error62.exitCode === NOT_AN_ANCESTOR_EXIT_CODE) {
+      return false;
+    }
+    throw error62;
+  }
+}
+
 // src/history/gitRepository.ts
+import { existsSync as existsSync5 } from "node:fs";
+import path20 from "node:path";
 var GIT_FOLDER_NAME = ".git";
 var INITIAL_BRANCH = "main";
 function hasGitRepository(folder) {
-  return existsSync3(path15.join(folder, GIT_FOLDER_NAME));
+  return existsSync5(path20.join(folder, GIT_FOLDER_NAME));
 }
 async function initSiteRepository(folder, options) {
   const resolved = await assertExistingFolder(folder);
@@ -44989,316 +45672,574 @@ async function hasSavedVersion(folder, gitExecutable) {
   }
 }
 
-// src/setup/backupCheck.ts
-import { rm, stat as stat2, writeFile as writeFile3 } from "node:fs/promises";
-import path18 from "node:path";
-
-// src/setup/setupItems.ts
-var SETUP_CHECK_TITLES = {
-  "node": "Node.js",
-  "git": "Git",
-  "site": "Which website",
-  "env": "Settings file",
-  "env.site-folder": "Website folder in the settings file",
-  "site.git": "Website history",
-  "git.identity": "Name and email in the history",
-  "site.dependencies": "Website building tools (npm packages)",
-  "site.preview-urls": "Draft links (preview URLs)",
-  "cloudflare.token": "Cloudflare access key (API token)",
-  "cloudflare.account": "Cloudflare account",
-  "cloudflare.subdomain": "workers.dev address",
-  "github.auth": "GitHub access",
-  "github.repo": "GitHub repository",
-  "github.push": "Saving to GitHub",
-  "backup.dir": "Backup folder"
-};
-var WIZARD_STEPS = [
-  "next",
-  "detect-tools",
-  "create-env",
-  "open-env",
-  "git-identity",
-  "install-dependencies",
-  "enable-preview-urls",
-  "verify-cloudflare",
-  "register-subdomain",
-  "verify-github"
-];
-function passedCheck(id, explanation) {
-  return { id, status: "ok", title: SETUP_CHECK_TITLES[id], explanation, fix: "Nothing to do.", humanMustAct: false };
-}
-function failedCheck(id, status, details) {
-  return { id, status, title: SETUP_CHECK_TITLES[id], ...details };
-}
-function skipChecks(ids, waitingFor) {
-  return ids.map((id) => ({ id, waitingFor }));
-}
-function checkGroup(items, skipped = []) {
-  return { items, skipped };
-}
-function mergeCheckGroups(groups) {
-  return { items: groups.flatMap((group) => group.items), skipped: groups.flatMap((group) => group.skipped) };
-}
-
-// src/config/envFile.ts
-import { readFile as readFile6 } from "node:fs/promises";
-var BYTE_ORDER_MARK = "\uFEFF";
-var ASSIGNMENT_LINE = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=(.*)$/;
-var QUOTED_VALUE = /^(["'])(.*)\1\s*(?:#.*)?$/;
-var INLINE_COMMENT = /\s+#.*$/;
-function parseEnvText(text) {
-  const values = /* @__PURE__ */ new Map();
-  const badLineNumbers = [];
-  stripByteOrderMark(text).split(/\r?\n/).forEach((line, index) => {
-    const assignment = parseEnvLine(line);
-    if (assignment === "bad") {
-      badLineNumbers.push(index + 1);
-    } else if (assignment) {
-      values.set(assignment.key, assignment.value);
-    }
-  });
-  return { values, badLineNumbers };
-}
-function stripByteOrderMark(text) {
-  return text.startsWith(BYTE_ORDER_MARK) ? text.slice(BYTE_ORDER_MARK.length) : text;
-}
-function parseEnvLine(line) {
-  const trimmed = line.trim();
-  if (trimmed === "" || trimmed.startsWith("#")) {
-    return void 0;
+// src/history/siteChange.ts
+var OUTSIDE_CHANGES_MESSAGE = "Saved changes made outside Claude";
+async function requireEditableSite(folder) {
+  const resolved = await assertExistingFolder(folder);
+  if (!hasSiteManifest(resolved)) {
+    throw new NotAManagedSiteError(resolved);
   }
-  const match = ASSIGNMENT_LINE.exec(line);
-  const [key, rawValue] = [match?.[1], match?.[2]];
-  if (key === void 0 || rawValue === void 0) {
-    return "bad";
+  if (!hasGitRepository(resolved)) {
+    throw new NoSiteHistoryError(resolved);
   }
-  const value = unquoteEnvValue(rawValue.trim());
-  return value === void 0 ? "bad" : { key, value };
+  return { folder: resolved, manifest: await readSiteManifest(resolved) };
 }
-function unquoteEnvValue(rawValue) {
-  const quoted = QUOTED_VALUE.exec(rawValue);
-  if (quoted) {
-    return quoted[2];
+async function saveSiteChange(site, change, dependencies) {
+  const remote = await readBackupRemote(site.manifest.siteId, { locations: dependencies.locations, githubWeb: dependencies.endpoints.githubWeb });
+  const savedOutsideChanges = await snapshotOutsideChanges(site.folder, dependencies.gitExecutable);
+  const sync = await syncOncePerSession(site.folder, remote, dependencies);
+  const result = await applyOrDiscard(site.folder, change.apply, dependencies.gitExecutable);
+  const description = change.describe(result);
+  const version2 = await recordChange(site.folder, description, dependencies);
+  const backup = await pushToGitHub(site.folder, remote, dependencies.gitExecutable);
+  return { result, saved: { version: version2, description, savedOutsideChanges, sync, backup } };
+}
+async function snapshotOutsideChanges(folder, gitExecutable) {
+  if (!await hasPendingChanges(folder, gitExecutable)) {
+    return false;
   }
-  const startsWithQuote = rawValue.startsWith('"') || rawValue.startsWith("'");
-  return startsWithQuote ? void 0 : rawValue.replace(INLINE_COMMENT, "").trim();
+  await snapshotAllChanges(folder, OUTSIDE_CHANGES_MESSAGE, gitExecutable);
+  return true;
 }
-async function readEnvFile(envPath) {
-  const parsed = parseEnvText(await readEnvFileText(envPath));
-  if (parsed.badLineNumbers.length > 0) {
-    throw new EnvSyntaxError(envPath, parsed.badLineNumbers);
+async function syncOncePerSession(folder, remote, dependencies) {
+  if (dependencies.sessions.isSynced(folder)) {
+    return "already-synced";
   }
-  return parsed.values;
+  const outcome = await syncFromGitHub(folder, remote, dependencies.gitExecutable);
+  if (outcome !== "unreachable") {
+    dependencies.sessions.markSynced(folder);
+  }
+  return outcome;
 }
-async function readEnvFileText(envPath) {
+async function applyOrDiscard(folder, apply, gitExecutable) {
   try {
-    return await readFile6(envPath, "utf8");
+    return await apply();
+  } catch (error62) {
+    await discardUnsavedEdits(folder, gitExecutable);
+    throw error62;
+  }
+}
+async function recordChange(folder, description, dependencies) {
+  const now = dependencies.now();
+  await prependChangelogLine(folder, now.toISOString().slice(0, 10), description);
+  await writeSiteSummary(folder, now);
+  const snapshot = await snapshotAllChanges(folder, description, dependencies.gitExecutable);
+  return snapshot.commit;
+}
+async function prependChangelogLine(folder, date5, description) {
+  const changelogPath = path21.join(folder, CHANGELOG_RELATIVE_PATH);
+  await writeFile2(changelogPath, addChangelogEntry(await readTextIfPresent(changelogPath), date5, description), "utf8");
+}
+async function readTextIfPresent(filePath) {
+  try {
+    return await readFile8(filePath, "utf8");
   } catch (error62) {
     if (hasErrorCode(error62, "ENOENT")) {
-      throw new EnvFileNotFoundError(envPath);
-    }
-    throw new EnvFileUnreadableError(envPath, error62);
-  }
-}
-
-// src/config/envKeyRules.ts
-var DEPLOY_MODES = ["direct", "git"];
-var GIT_AUTH_MODES = ["https", "ssh"];
-var DEFAULT_DEPLOY_MODE = "direct";
-var DEFAULT_GIT_AUTH = "https";
-function effectiveEnvValue(values, rule) {
-  const value = values.get(rule.key)?.trim();
-  return value === void 0 || value === "" ? rule.defaultValue : value;
-}
-var always = () => true;
-var optional2 = () => false;
-var whenDirectDeploy = (values) => effectiveEnvValue(values, { key: "DEPLOY_MODE", defaultValue: DEFAULT_DEPLOY_MODE }) === "direct";
-var whenHttpsGitAuth = (values) => effectiveEnvValue(values, { key: "GIT_AUTH", defaultValue: DEFAULT_GIT_AUTH }) === "https";
-var matches = (pattern, problem) => (value) => pattern.test(value) ? void 0 : problem;
-var oneOf = (choices) => matches(new RegExp(`^(?:${choices.join("|")})$`), `must be one of: ${choices.join(", ")}`);
-var absoluteFolder = (value, flavor) => flavor.isAbsolute(value) ? void 0 : "must be a full folder location, not a relative one";
-var noWhitespace = matches(/^\S+$/, "must not contain spaces or line breaks (check the copy and paste)");
-var subfolderInsideSite = (value, flavor) => {
-  const escapes = flavor.isAbsolute(value) || value.split(/[\\/]/).includes("..");
-  return escapes ? "must be a folder inside the site folder, like dist" : void 0;
-};
-var httpsUrl = (value) => {
-  const isHttps = URL.canParse(value) && new URL(value).protocol === "https:";
-  return isHttps ? void 0 : "must be a web address starting with https://";
-};
-var ENV_KEY_RULES = [
-  { key: "SITE_DISPLAY_NAME", secret: false, isRequired: always },
-  { key: "SITE_SOURCE_DIR", secret: false, isRequired: always, findProblem: absoluteFolder },
-  { key: "SITE_BUILD_COMMAND", secret: false, defaultValue: "npm run build", isRequired: optional2 },
-  { key: "SITE_OUTPUT_DIR", secret: false, defaultValue: "dist", isRequired: optional2, findProblem: subfolderInsideSite },
-  { key: "CONTACT_EMAIL", secret: false, isRequired: optional2, findProblem: matches(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "must be an email address") },
-  { key: "DEPLOY_MODE", secret: false, defaultValue: DEFAULT_DEPLOY_MODE, isRequired: optional2, findProblem: oneOf(DEPLOY_MODES) },
-  { key: "CLOUDFLARE_ACCOUNT_ID", secret: false, isRequired: always, findProblem: matches(/^[0-9a-f]{32}$/i, "must be the 32-character Account ID from the Cloudflare dashboard") },
-  { key: "CLOUDFLARE_API_TOKEN", secret: true, isRequired: whenDirectDeploy, findProblem: noWhitespace },
-  { key: "CLOUDFLARE_WORKER_NAME", secret: false, isRequired: always, findProblem: matches(/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/, "must use only lowercase letters, numbers and dashes (63 at most)") },
-  { key: "SITE_PRODUCTION_URL", secret: false, isRequired: optional2, findProblem: httpsUrl },
-  { key: "BACKUP_DIR", secret: false, isRequired: optional2, findProblem: absoluteFolder },
-  { key: "BACKUP_KEEP_DAYS", secret: false, defaultValue: "90", isRequired: optional2, findProblem: matches(/^[1-9]\d{0,4}$/, "must be a whole number of days, like 90") },
-  { key: "GITHUB_REPO", secret: false, isRequired: always, findProblem: matches(/^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/, "must look like owner/repository") },
-  { key: "GITHUB_PRODUCTION_BRANCH", secret: false, defaultValue: "main", isRequired: optional2, findProblem: matches(/^(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9._/-]*$/, "must be a branch name, like main") },
-  { key: "GITHUB_DRAFT_BRANCH", secret: false, defaultValue: "draft", isRequired: optional2, findProblem: matches(/^(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9._/-]*$/, "must be a branch name, like draft") },
-  { key: "GIT_AUTH", secret: false, defaultValue: DEFAULT_GIT_AUTH, isRequired: optional2, findProblem: oneOf(GIT_AUTH_MODES) },
-  { key: "GITHUB_TOKEN", secret: true, isRequired: whenHttpsGitAuth, findProblem: noWhitespace },
-  { key: "CONTACT_FORM_KEY", secret: true, isRequired: optional2, findProblem: noWhitespace }
-];
-var SECRET_ENV_KEYS = ENV_KEY_RULES.filter((rule) => rule.secret).map((rule) => rule.key);
-
-// src/config/secret.ts
-var HIDDEN = "[hidden]";
-var Secret = class {
-  #value;
-  constructor(value) {
-    this.#value = value;
-  }
-  reveal() {
-    return this.#value;
-  }
-  toString() {
-    return HIDDEN;
-  }
-  toJSON() {
-    return HIDDEN;
-  }
-  [/* @__PURE__ */ Symbol.for("nodejs.util.inspect.custom")]() {
-    return `Secret(${HIDDEN})`;
-  }
-};
-
-// src/config/siteConfigStatus.ts
-import path17 from "node:path";
-
-// src/config/siteConfig.ts
-import path16 from "node:path";
-function validateSiteEnv(values, flavor = path16) {
-  const report = { missingKeys: [], invalidKeys: [], unknownKeys: findUnknownKeys(values) };
-  for (const rule of ENV_KEY_RULES) {
-    const value = effectiveEnvValue(values, rule);
-    const problem = value === void 0 ? void 0 : rule.findProblem?.(value, flavor);
-    if (value === void 0 && rule.isRequired(values)) {
-      report.missingKeys.push(rule.key);
-    } else if (problem !== void 0) {
-      report.invalidKeys.push({ key: rule.key, reason: problem });
-    }
-  }
-  return report;
-}
-function findUnknownKeys(values) {
-  const known = new Set(ENV_KEY_RULES.map((rule) => rule.key));
-  return [...values.keys()].filter((key) => !known.has(key));
-}
-function isUsableReport(report) {
-  return report.missingKeys.length === 0 && report.invalidKeys.length === 0;
-}
-
-// src/config/siteConfigStatus.ts
-async function checkSiteConfig(locations, siteId, flavor = path17) {
-  const envFile = siteEnvFilePath(locations, siteId);
-  try {
-    const report = validateSiteEnv(await readEnvFile(envFile), flavor);
-    return { status: isUsableReport(report) ? "ready" : "needs-attention", envFile, ...report };
-  } catch (error62) {
-    return configStatusForReadError(error62, envFile);
-  }
-}
-function configStatusForReadError(error62, envFile) {
-  if (error62 instanceof EnvFileNotFoundError) {
-    return { status: "missing", envFile };
-  }
-  if (error62 instanceof EnvFileUnreadableError) {
-    return { status: "unreadable", envFile };
-  }
-  if (error62 instanceof EnvSyntaxError) {
-    return { status: "syntax-error", envFile, lineNumbers: error62.lineNumbers };
-  }
-  throw error62;
-}
-
-// src/setup/setupEnv.ts
-async function loadSetupEnv(locations, siteId) {
-  const status = await checkSiteConfig(locations, siteId);
-  const hasValues = status.status === "ready" || status.status === "needs-attention";
-  return { status, values: hasValues ? await readEnvFile(status.envFile) : /* @__PURE__ */ new Map() };
-}
-function usableEnvValue(env, key) {
-  const rule = ENV_KEY_RULES.find((candidate) => candidate.key === key);
-  if (rule === void 0) {
-    throw new RangeError(`No .env rule for ${key}`);
-  }
-  return isFlaggedInvalid(env.status, key) ? void 0 : effectiveEnvValue(env.values, rule);
-}
-function isFlaggedInvalid(status, key) {
-  return "invalidKeys" in status && status.invalidKeys.some((invalid) => invalid.key === key);
-}
-function usableEnvSecret(env, key) {
-  const value = usableEnvValue(env, key);
-  return value === void 0 ? void 0 : new Secret(value);
-}
-function deployModeOf(env) {
-  return usableEnvValue(env, "DEPLOY_MODE") === "git" ? "git" : "direct";
-}
-function gitAuthModeOf(env) {
-  return usableEnvValue(env, "GIT_AUTH") === "ssh" ? "ssh" : "https";
-}
-function hasEnvValue(env, key) {
-  return (env.values.get(key)?.trim() ?? "") !== "";
-}
-
-// src/setup/backupCheck.ts
-var WRITE_DENIED_CODES = ["EACCES", "EPERM", "EROFS"];
-var ACCESS_PROBLEMS = {
-  "not-found": "doesn't exist (if it's on Google Drive, check that Drive for desktop is running)",
-  "not-a-folder": "is a file, not a folder",
-  "read-only": "can't be written to"
-};
-async function checkBackupFolder(env) {
-  const folder = usableEnvValue(env, "BACKUP_DIR");
-  if (folder === void 0) {
-    const explanation = hasEnvValue(env, "BACKUP_DIR") ? "BACKUP_DIR in the settings file must be a full folder location." : "No backup folder is set, so copies of the website are kept only on this computer and on GitHub.";
-    return backupFailure("missing", explanation);
-  }
-  const access = await probeFolderAccess(folder);
-  if (access === "writable") {
-    return passedCheck("backup.dir", `Backups go to ${folder}.`);
-  }
-  return backupFailure("broken", `The backup folder ${folder} ${ACCESS_PROBLEMS[access]}.`);
-}
-function backupFailure(status, explanation) {
-  return failedCheck("backup.dir", status, {
-    explanation,
-    fix: "Pick a folder that is synced to the cloud (for example in Google Drive), then put its full location on the BACKUP_DIR line of the settings file (setup_wizard step open-env).",
-    humanMustAct: true,
-    guide: "backup-folder",
-    wizardStep: "open-env",
-    optional: true
-  });
-}
-async function probeFolderAccess(folder) {
-  try {
-    if (!(await stat2(folder)).isDirectory()) {
-      return "not-a-folder";
-    }
-  } catch (error62) {
-    if (hasErrorCode(error62, "ENOENT") || hasErrorCode(error62, "ENOTDIR")) {
-      return "not-found";
+      return void 0;
     }
     throw error62;
   }
-  return await canWriteInto(folder) ? "writable" : "read-only";
 }
-async function canWriteInto(folder) {
-  const probePath = path18.join(folder, `.cf-website-creator-write-test-${String(process.pid)}`);
+
+// src/history/versions.ts
+var DEFAULT_VERSION_COUNT = 20;
+var FIELD_SEPARATOR = "";
+var VERSION_ID = /^[0-9a-f]{7,40}$/i;
+async function listSiteVersions(folder, gitExecutable, count = DEFAULT_VERSION_COUNT) {
+  if (!await hasSavedVersion(folder, gitExecutable)) {
+    return [];
+  }
+  const format = ["%h", "%H", "%aI", "%s"].join(FIELD_SEPARATOR);
+  const { stdout } = await runGit(["log", `--max-count=${String(count)}`, `--format=${format}`], { cwd: folder, gitExecutable });
+  return stdout.split("\n").filter((line) => line !== "").map(parseVersionLine);
+}
+function parseVersionLine(line) {
+  const [version2 = "", fullId = "", savedAt = "", ...description] = line.split(FIELD_SEPARATOR);
+  return { version: version2, fullId, savedAt, description: description.join(FIELD_SEPARATOR) };
+}
+async function findSiteVersion(folder, version2, gitExecutable) {
+  if (!VERSION_ID.test(version2.trim())) {
+    throw new VersionNotFoundError(version2);
+  }
+  const format = ["%h", "%H", "%aI", "%s"].join(FIELD_SEPARATOR);
   try {
-    await writeFile3(probePath, "");
-    await rm(probePath, { force: true });
-    return true;
+    const { stdout } = await runGit(["show", "--no-patch", `--format=${format}`, `${version2.trim()}^{commit}`, "--"], { cwd: folder, gitExecutable });
+    return parseVersionLine(stdout.trim());
   } catch (error62) {
-    if (WRITE_DENIED_CODES.some((code) => hasErrorCode(error62, code))) {
-      return false;
+    if (error62 instanceof GitCommandFailedError) {
+      throw new VersionNotFoundError(version2);
+    }
+    throw error62;
+  }
+}
+async function restoreFilesFrom(folder, version2, gitExecutable) {
+  const keepChangelog = `:(exclude)${CHANGELOG_RELATIVE_PATH}`;
+  await runGit(["restore", `--source=${version2.fullId}`, "--staged", "--worktree", "--", ".", keepChangelog], { cwd: folder, gitExecutable });
+}
+function describeSavedAt(savedAt) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(savedAt);
+  if (match === null) {
+    return savedAt;
+  }
+  const [, year, month, day, hour, minute] = match;
+  const monthName = new Date(Date.UTC(2e3, Number(month) - 1, 1)).toLocaleString("en-US", { month: "short", timeZone: "UTC" });
+  return `${monthName} ${String(Number(day))}, ${year ?? ""} ${hour ?? ""}:${minute ?? ""}`;
+}
+
+// src/sandbox/errors.ts
+var PathOutsideSiteError = class extends SiteError {
+  code = "PATH_OUTSIDE_SITE";
+  constructor(requested, siteRoot) {
+    super(
+      "That file isn't inside the website folder, so I won't touch it. I can only read and change the website's own files.",
+      `Path ${JSON.stringify(requested)} resolves outside the site root ${siteRoot}`
+    );
+  }
+};
+var InvalidSitePathError = class extends SiteError {
+  code = "INVALID_SITE_PATH";
+  constructor(requested, reason) {
+    super(
+      `"${requested}" isn't a file name I can use in the website folder (${reason}). Use a path inside the site like src/content/pages/about.md.`,
+      `Rejected site path ${JSON.stringify(requested)}: ${reason}`
+    );
+  }
+};
+var ProtectedSitePathError = class extends SiteError {
+  code = "PROTECTED_SITE_PATH";
+  constructor(requested, protectedPart) {
+    super(
+      `"${requested}" belongs to the website's machinery (${protectedPart}), not its content, so I leave it alone.`,
+      `Path ${JSON.stringify(requested)} touches the protected entry ${protectedPart}`
+    );
+  }
+};
+var SymlinkInSitePathError = class extends SiteError {
+  code = "SYMLINK_IN_SITE_PATH";
+  constructor(requested, linkPath) {
+    super(
+      `"${requested}" goes through a shortcut (link) to somewhere else, so I won't follow it. Only real files inside the website folder can be changed.`,
+      `Path ${JSON.stringify(requested)} passes through the symbolic link ${linkPath}`
+    );
+  }
+};
+var SiteFileNotFoundError = class extends SiteError {
+  code = "SITE_FILE_NOT_FOUND";
+  constructor(relativePath) {
+    super(`There's no file called ${relativePath} in the website folder.`, `File not found in site: ${relativePath}`);
+  }
+};
+var NotASiteFileError = class extends SiteError {
+  code = "NOT_A_SITE_FILE";
+  constructor(relativePath) {
+    super(`${relativePath} is a folder, not a file. Name one file inside it.`, `Not a regular file: ${relativePath}`);
+  }
+};
+var SiteFileTooLargeError = class extends SiteError {
+  code = "SITE_FILE_TOO_LARGE";
+  constructor(relativePath, bytes, limitBytes) {
+    super(
+      `${relativePath} is too big to handle as text (${String(Math.round(bytes / 1024))} KB). Pictures go in with add_image instead.`,
+      `${relativePath} is ${String(bytes)} bytes; text file limit is ${String(limitBytes)}`
+    );
+  }
+};
+var NotATextFileError = class extends SiteError {
+  code = "NOT_A_TEXT_FILE";
+  constructor(relativePath) {
+    super(
+      `${relativePath} isn't a text file (it looks like a picture or another binary file), so I can't show or edit it as text.`,
+      `${relativePath} contains NUL bytes or is not valid UTF-8`
+    );
+  }
+};
+var EditTextNotFoundError = class extends SiteError {
+  code = "EDIT_TEXT_NOT_FOUND";
+  constructor(relativePath) {
+    super(
+      `I couldn't find the text to replace in ${relativePath}, so nothing changed. Read the file again and copy the exact text.`,
+      `old_text not found in ${relativePath}`
+    );
+  }
+};
+var EditTextAmbiguousError = class extends SiteError {
+  code = "EDIT_TEXT_AMBIGUOUS";
+  constructor(relativePath, occurrences) {
+    super(
+      `The text to replace appears ${String(occurrences)} times in ${relativePath}, so I didn't guess which one. Include a little more of the surrounding text.`,
+      `old_text occurs ${String(occurrences)} times in ${relativePath}`
+    );
+  }
+};
+var ConfirmationRequiredError = class extends SiteError {
+  code = "CONFIRMATION_REQUIRED";
+  constructor(action) {
+    super(
+      `${action} needs the owner's clear yes first. Ask them, and only if they agree, call again with confirm: true.`,
+      `${action} called without confirm: true`
+    );
+  }
+};
+
+// src/deploy/cloudflareTime.ts
+function describeCloudflareTime(timestamp) {
+  const date5 = new Date(timestamp);
+  if (Number.isNaN(date5.getTime())) {
+    return timestamp;
+  }
+  const day = date5.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  const time3 = date5.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
+  return `${day} ${time3}`;
+}
+
+// src/deploy/errors.ts
+var DeployModeNotReadyError = class extends SiteError {
+  code = "DEPLOY_MODE_NOT_READY";
+  constructor(mode) {
+    super(
+      "This website is set to go online through GitHub (DEPLOY_MODE=git), which this version of the plugin can't do yet. To upload drafts from this computer, set DEPLOY_MODE=direct in the settings file (setup_wizard step open-env).",
+      `Deploy mode ${mode} is not implemented yet (M6)`
+    );
+  }
+};
+var DeploySettingsMissingError = class extends SiteError {
+  code = "DEPLOY_SETTINGS_MISSING";
+  details;
+  constructor(missingKeys) {
+    super(
+      `The settings file doesn't have everything needed to put the website on Cloudflare yet (${missingKeys.join(", ")}). check_setup shows what to fill in.`,
+      `Deploy settings missing or invalid: ${missingKeys.join(", ")}`
+    );
+    this.details = { missingKeys };
+  }
+};
+var CloudflareAccessDeniedError = class extends SiteError {
+  code = "CLOUDFLARE_ACCESS_DENIED";
+  constructor(what, detail) {
+    super(
+      `Cloudflare didn't accept the website's access key for this. It may have expired or been deleted, or it lacks the "Workers Scripts: Edit" permission. check_setup tells exactly what's wrong.`,
+      `Cloudflare refused ${what}: ${detail}`
+    );
+  }
+};
+var DraftUploadFailedError = class extends SiteError {
+  code = "DRAFT_UPLOAD_FAILED";
+  constructor(outputTail) {
+    super(
+      "Uploading to Cloudflare didn't work. The live website is unchanged. I'll look at the details.",
+      `wrangler failed: ${outputTail}`
+    );
+  }
+};
+var DraftUploadTimedOutError = class extends SiteError {
+  code = "DRAFT_UPLOAD_TIMED_OUT";
+  constructor(timeoutMs) {
+    super(
+      "Uploading to Cloudflare took far too long and was stopped. The live website is unchanged. Please check the internet connection and try again.",
+      `wrangler did not finish within ${String(timeoutMs)} ms`
+    );
+  }
+};
+var DraftLinkMissingError = class extends SiteError {
+  code = "DRAFT_LINK_MISSING";
+  constructor(versionId) {
+    super(
+      "The draft was uploaded, but Cloudflare gave it no link to look at, so draft links seem to be switched off for this website on Cloudflare. I'll look at the details; the live website is unchanged.",
+      `versions upload of ${versionId} returned no preview URL although previews were enabled`
+    );
+  }
+};
+var FilesChangedSinceDraftError = class extends SiteError {
+  code = "FILES_CHANGED_SINCE_DRAFT";
+  constructor() {
+    super(
+      "Some of the website's files changed after the last saved version, so no draft shows them yet. Make a new draft first (upload_draft), let the owner look at it, then publish.",
+      "Working tree has uncommitted changes; publish refused"
+    );
+  }
+};
+var NoDraftForCurrentFilesError = class extends SiteError {
+  code = "NO_DRAFT_FOR_CURRENT_FILES";
+  constructor(commit) {
+    super(
+      "The latest changes haven't been uploaded as a draft yet, so there's nothing the owner has seen to publish. Make a draft first (upload_draft) and share its link.",
+      `No Cloudflare version tagged ${commit}`
+    );
+  }
+};
+var LiveVersionNotFoundError = class extends SiteError {
+  code = "LIVE_VERSION_NOT_FOUND";
+  constructor(reference) {
+    super(
+      "I can't find that version on Cloudflare. list_live_versions shows the ones I can bring back. Cloudflare keeps only the newest 100 versions: an older one comes back by going back to its saved version (restore_version), making a draft and publishing it.",
+      `No deployable Cloudflare version matches ${JSON.stringify(reference)}`
+    );
+  }
+};
+var VersionNeverLiveError = class extends SiteError {
+  code = "VERSION_NEVER_LIVE";
+  constructor(versionId) {
+    super(
+      "That version was never live: it's a draft, so going back to it isn't a rollback. A draft goes live with publish, and only when it matches the website's current files.",
+      `Version ${versionId} never appears in the deployment history`
+    );
+  }
+};
+var RollbackSourceMissingError = class extends SiteError {
+  code = "ROLLBACK_SOURCE_MISSING";
+  constructor(versionId, reason) {
+    super(
+      "That version wasn't uploaded from this website's saved history, so after going back I couldn't bring the website's files in line with it, and the next change would quietly undo the rollback. I stopped before changing anything. The person who looks after the website's technical side can do this rollback in the Cloudflare dashboard.",
+      `Rollback to ${versionId} refused: ${reason}`
+    );
+  }
+};
+var DeploymentRejectedError = class extends SiteError {
+  code = "CLOUDFLARE_DEPLOY_REJECTED";
+  constructor(versionId, detail) {
+    super(
+      "Cloudflare didn't make that version live; the live website is unchanged. I'll look at the details.",
+      `POST deployments for ${versionId} failed: ${detail}`
+    );
+  }
+};
+
+// src/deploy/deploySettings.ts
+var CLOUDFLARE_KEYS = ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_WORKER_NAME"];
+async function readDirectDeployTarget(siteId, sources) {
+  const values = await readSiteEnvValues(sources.locations, siteId);
+  if (values === void 0) {
+    throw new DeploySettingsMissingError(["the settings file"]);
+  }
+  const mode = usableEnvValue(values, "DEPLOY_MODE") ?? "direct";
+  if (mode !== "direct") {
+    throw new DeployModeNotReadyError(mode);
+  }
+  return targetFromValues(values, sources);
+}
+function targetFromValues(values, sources) {
+  const missingKeys = CLOUDFLARE_KEYS.filter((key) => usableEnvValue(values, key) === void 0);
+  const [token, accountId, workerName] = CLOUDFLARE_KEYS.map((key) => usableEnvValue(values, key));
+  if (token === void 0 || accountId === void 0 || workerName === void 0) {
+    throw new DeploySettingsMissingError(missingKeys);
+  }
+  const client = { fetch: sources.fetch, baseUrl: sources.cloudflareApi, token: new Secret(token) };
+  const productionUrl = usableEnvValue(values, "SITE_PRODUCTION_URL");
+  return productionUrl === void 0 ? { client, accountId, workerName } : { client, accountId, workerName, productionUrl };
+}
+
+// src/deploy/liveHistory.ts
+var PUBLISH_MESSAGE_PREFIX = "Published: ";
+var ROLLBACK_MESSAGE_PREFIX = "Went back to: ";
+var COMMIT_TAG = /^[0-9a-f]{7,40}$/i;
+var SHORT_ID_LENGTH = 8;
+var MAX_DRAFTS_SHOWN = 5;
+function cloudflareState(versions, deployments) {
+  const known = versions.map(toCloudflareVersion);
+  const byId = new Map(known.map((version2) => [version2.versionId, version2]));
+  const entries = deployments.map((deployment) => toLiveEntry(deployment, byId));
+  return { versions: known, liveEntries: entries.filter((entry, index) => entries[index - 1]?.versionId !== entry.versionId) };
+}
+function toCloudflareVersion(record2) {
+  const tag = record2.annotations?.["workers/tag"];
+  const version2 = {
+    versionId: record2.id,
+    shortId: record2.id.slice(0, SHORT_ID_LENGTH),
+    number: record2.number,
+    uploadedAt: record2.metadata.created_on,
+    message: record2.annotations?.["workers/message"] ?? ""
+  };
+  return tag !== void 0 && COMMIT_TAG.test(tag) ? { ...version2, commit: tag.toLowerCase() } : version2;
+}
+function toLiveEntry(deployment, byId) {
+  const [main, ...others] = [...deployment.versions].sort((left, right) => right.percentage - left.percentage);
+  const versionId = main?.version_id ?? "";
+  const entry = { since: deployment.created_on, by: deployedBy(deployment), versionId };
+  const version2 = byId.get(versionId);
+  const withVersion = version2 === void 0 ? entry : { ...entry, version: version2 };
+  return others.length === 0 ? withVersion : { ...withVersion, splitWith: others.map((other) => other.version_id) };
+}
+function deployedBy(deployment) {
+  const message = deployment.annotations?.["workers/message"] ?? "";
+  if (deployment.source === "api" && (message.startsWith(PUBLISH_MESSAGE_PREFIX) || message.startsWith(ROLLBACK_MESSAGE_PREFIX))) {
+    return "claude";
+  }
+  const known = { dash: "dashboard", wrangler: "wrangler", api: "api" };
+  return known[deployment.source ?? ""] ?? "other";
+}
+function versionState(state, versionId) {
+  if (state.liveEntries[0]?.versionId === versionId) {
+    return "live";
+  }
+  const wasLive = state.liveEntries.some((entry) => entry.versionId === versionId || (entry.splitWith ?? []).includes(versionId));
+  return wasLive ? "was-live" : "draft";
+}
+function newestVersionForCommit(state, commit) {
+  const wanted = commit.toLowerCase();
+  return state.versions.find((version2) => version2.commit !== void 0 && (wanted.startsWith(version2.commit) || version2.commit.startsWith(wanted)));
+}
+function findVersionByReference(state, reference) {
+  const wanted = reference.trim().toLowerCase();
+  const number4 = /^#?(\d{1,7})$/.exec(wanted)?.[1];
+  if (number4 !== void 0) {
+    return state.versions.find((version2) => version2.number === Number(number4));
+  }
+  return wanted.length < SHORT_ID_LENGTH ? void 0 : state.versions.find((version2) => version2.versionId.toLowerCase().startsWith(wanted));
+}
+function liveHistory(state, count) {
+  const everLive = new Set(state.liveEntries.flatMap((entry) => [entry.versionId, ...entry.splitWith ?? []]));
+  const drafts = state.versions.filter((version2) => !everLive.has(version2.versionId)).slice(0, MAX_DRAFTS_SHOWN);
+  const [live, ...earlier] = state.liveEntries;
+  return live === void 0 ? { earlier: [], drafts } : { live, earlier: earlier.slice(0, count), drafts };
+}
+
+// src/deploy/versionUpload.ts
+import { mkdir as mkdir2, mkdtemp as mkdtemp2, readFile as readFile10, rm as rm2, writeFile as writeFile3 } from "node:fs/promises";
+import os5 from "node:os";
+import path23 from "node:path";
+
+// src/deploy/wrangler.ts
+import { existsSync as existsSync6 } from "node:fs";
+import { mkdtemp, readFile as readFile9, rm } from "node:fs/promises";
+import os4 from "node:os";
+import path22 from "node:path";
+var WRANGLER_TIMEOUT_MS = 10 * 60 * 1e3;
+var OUTPUT_TAIL_LENGTH2 = 3e3;
+var AUTH_FAILURE = /Authentication error|\[code: 10000\]|Unable to authenticate|Invalid API Token/i;
+var NETWORK_FAILURE = /fetch failed|ENOTFOUND|ECONNRESET|ECONNREFUSED|ETIMEDOUT|EAI_AGAIN|getaddrinfo/i;
+var OutputEntrySchema = external_exports.object({ type: external_exports.string() }).loose();
+async function runWrangler(run, target, nodeExecutable) {
+  const script = path22.join(run.siteFolder, "node_modules", "wrangler", "bin", "wrangler.js");
+  if (!existsSync6(script)) {
+    throw new BuildToolsMissingError(run.siteFolder, "node_modules/wrangler is missing");
+  }
+  const workFolder = await mkdtemp(path22.join(os4.tmpdir(), "cfwc-wrangler-"));
+  try {
+    return await runWranglerScript({ script, run, target, nodeExecutable, workFolder });
+  } finally {
+    await rm(workFolder, { recursive: true, force: true });
+  }
+}
+async function runWranglerScript(invocation) {
+  const { script, run, target, workFolder } = invocation;
+  const outputFile = path22.join(workFolder, "output.ndjson");
+  const extraEnv = wranglerEnvironment(target, outputFile, workFolder);
+  const result = await runProgram(invocation.nodeExecutable, [script, ...run.args], { cwd: run.cwd, timeoutMs: WRANGLER_TIMEOUT_MS, extraEnv });
+  if (result === "timed-out") {
+    throw new DraftUploadTimedOutError(WRANGLER_TIMEOUT_MS);
+  }
+  if (result.exitCode !== 0) {
+    throw wranglerFailure(hideToken(`${result.stdout}
+${result.stderr}`, target));
+  }
+  return readOutputEntries(outputFile);
+}
+function wranglerEnvironment(target, outputFile, workFolder) {
+  return {
+    CLOUDFLARE_API_TOKEN: target.client.token.reveal(),
+    CLOUDFLARE_ACCOUNT_ID: target.accountId,
+    WRANGLER_OUTPUT_FILE_PATH: outputFile,
+    WRANGLER_LOG_PATH: path22.join(workFolder, "logs"),
+    WRANGLER_SEND_METRICS: "false",
+    NO_COLOR: "1",
+    FORCE_COLOR: "0"
+  };
+}
+function hideToken(output2, target) {
+  return output2.split(target.client.token.reveal()).join("[hidden]").trim();
+}
+function wranglerFailure(output2) {
+  const tail = output2.slice(-OUTPUT_TAIL_LENGTH2);
+  if (AUTH_FAILURE.test(output2)) {
+    return new CloudflareAccessDeniedError("the upload", tail);
+  }
+  if (NETWORK_FAILURE.test(output2)) {
+    return new CloudflareUnreachableError("wrangler", new Error(tail));
+  }
+  return new DraftUploadFailedError(tail);
+}
+async function readOutputEntries(outputFile) {
+  const text = await readFileIfPresent(outputFile);
+  return text.split("\n").filter((line) => line.trim() !== "").flatMap((line) => {
+    const entry = OutputEntrySchema.safeParse(parseJsonLine(line));
+    return entry.success ? [entry.data] : [];
+  });
+}
+async function readFileIfPresent(filePath) {
+  try {
+    return await readFile9(filePath, "utf8");
+  } catch (error62) {
+    if (hasErrorCode(error62, "ENOENT")) {
+      return "";
+    }
+    throw error62;
+  }
+}
+function parseJsonLine(line) {
+  try {
+    return JSON.parse(line);
+  } catch (error62) {
+    if (error62 instanceof SyntaxError) {
+      return void 0;
+    }
+    throw error62;
+  }
+}
+
+// src/deploy/versionUpload.ts
+var VERSION_MESSAGE_LIMIT = 100;
+var PLACEHOLDER_MESSAGE = "Placeholder page until the first publish";
+var FALLBACK_COMPATIBILITY_DATE = "2026-12-12";
+var VersionUploadEntrySchema = external_exports.object({ type: external_exports.literal("version-upload"), version_id: external_exports.string(), preview_url: external_exports.string().nullish() });
+async function uploadVersion(request, target, nodeExecutable) {
+  const args = ["versions", "upload", "--name", target.workerName, "--message", shortMessage(request.message), "--tag", request.commit];
+  const entries = await runWrangler({ siteFolder: request.siteFolder, cwd: request.siteFolder, args }, target, nodeExecutable);
+  const upload = findVersionUpload(entries);
+  return upload.preview_url ? { versionId: upload.version_id, previewUrl: upload.preview_url } : { versionId: upload.version_id };
+}
+function shortMessage(message) {
+  const oneLine2 = message.replace(/\s+/g, " ").trim();
+  return oneLine2.length <= VERSION_MESSAGE_LIMIT ? oneLine2 : `${oneLine2.slice(0, VERSION_MESSAGE_LIMIT - 1)}\u2026`;
+}
+function findVersionUpload(entries) {
+  for (const entry of entries) {
+    const upload = VersionUploadEntrySchema.safeParse(entry);
+    if (upload.success) {
+      return upload.data;
+    }
+  }
+  throw new DraftUploadFailedError("wrangler exited 0 but wrote no version-upload entry to its output file");
+}
+async function createPlaceholderWorker(siteFolder, displayName, target, nodeExecutable) {
+  const folder = await mkdtemp2(path23.join(os5.tmpdir(), "cfwc-placeholder-"));
+  try {
+    await writePlaceholderSite(folder, displayName, target.workerName, await readCompatibilityDate(siteFolder));
+    await runWrangler({ siteFolder, cwd: folder, args: ["deploy", "--message", PLACEHOLDER_MESSAGE] }, target, nodeExecutable);
+  } finally {
+    await rm2(folder, { recursive: true, force: true });
+  }
+}
+async function writePlaceholderSite(folder, displayName, workerName, compatibilityDate) {
+  const config2 = { name: workerName, compatibility_date: compatibilityDate, assets: { directory: "./public" }, workers_dev: true, preview_urls: true };
+  await mkdir2(path23.join(folder, "public"));
+  await writeFile3(path23.join(folder, "wrangler.json"), JSON.stringify(config2, null, 2), "utf8");
+  await writeFile3(path23.join(folder, "public", "index.html"), placeholderPage(displayName), "utf8");
+}
+function placeholderPage(displayName) {
+  const name = displayName.replace(/[&<>"']/g, (character) => `&#${String(character.charCodeAt(0))};`);
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${name}</title></head>
+<body style="font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:90vh;text-align:center"><main><h1>${name}</h1><p>This website is being prepared. Please check back soon.</p></main></body></html>
+`;
+}
+async function readCompatibilityDate(siteFolder) {
+  const configName = findWranglerConfigName(siteFolder);
+  try {
+    const value = configName === void 0 ? void 0 : readWranglerSettings(await readFile10(path23.join(siteFolder, configName), "utf8")).compatibility_date;
+    return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : FALLBACK_COMPATIBILITY_DATE;
+  } catch (error62) {
+    if (error62 instanceof SyntaxError || hasErrorCode(error62, "ENOENT")) {
+      return FALLBACK_COMPATIBILITY_DATE;
     }
     throw error62;
   }
@@ -45318,11 +46259,16 @@ var SERVER_ERROR_STATUS = 500;
 var NOT_FOUND_STATUS = 404;
 var CloudflareEnvelopeSchema = external_exports.object({
   success: external_exports.boolean(),
-  errors: external_exports.array(external_exports.object({ code: external_exports.number(), message: external_exports.string() })).default([]),
+  /** Some endpoints (versions?deployable=true) answer "errors": null on success. */
+  errors: external_exports.array(external_exports.object({ code: external_exports.number(), message: external_exports.string() })).nullish().transform((errors) => errors ?? []),
   result: external_exports.unknown()
 });
 async function requestCloudflare(client, method, apiPath, body) {
-  const response = await sendCloudflareRequest(client, method, apiPath, body);
+  return sendCloudflare(client, { method, apiPath, body });
+}
+async function sendCloudflare(client, request) {
+  const { apiPath } = request;
+  const response = await sendCloudflareRequest(client, request);
   if (response.status >= SERVER_ERROR_STATUS) {
     throw new CloudflareUnexpectedResponseError(apiPath, `HTTP ${String(response.status)}`);
   }
@@ -45332,14 +46278,14 @@ async function requestCloudflare(client, method, apiPath, body) {
   }
   return { httpStatus: response.status, ...envelope.data };
 }
-async function sendCloudflareRequest(client, method, apiPath, body) {
-  const headers = { "Authorization": `Bearer ${client.token.reveal()}`, "Content-Type": "application/json" };
+async function sendCloudflareRequest(client, request) {
+  const headers = { "Authorization": `Bearer ${client.token.reveal()}`, "Content-Type": "application/json", ...request.headers };
   try {
-    const init = { method, headers, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) };
-    return await client.fetch(`${client.baseUrl}${apiPath}`, body === void 0 ? init : { ...init, body: JSON.stringify(body) });
+    const init = { method: request.method, headers, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) };
+    return await client.fetch(`${client.baseUrl}${request.apiPath}`, request.body === void 0 ? init : { ...init, body: JSON.stringify(request.body) });
   } catch (error62) {
     if (isNetworkFailure(error62)) {
-      throw new CloudflareUnreachableError(apiPath, error62);
+      throw new CloudflareUnreachableError(request.apiPath, error62);
     }
     throw error62;
   }
@@ -45404,10 +46350,736 @@ function describeErrors(reply) {
   return `HTTP ${String(reply.httpStatus)}: ${errors || "no error details"}`;
 }
 
+// src/deploy/workersApi.ts
+var WORKER_NOT_FOUND_CODE = 10007;
+var AUTH_ERROR_CODES = /* @__PURE__ */ new Set([1e4, 9106, 9109]);
+var AUTH_STATUSES = /* @__PURE__ */ new Set([401, 403]);
+var SCRIPT_API_DATE_HEADER = { "Cloudflare-Workers-Script-Api-Date": "2025-08-01" };
+var VersionSchema = external_exports.object({
+  id: external_exports.string(),
+  number: external_exports.number(),
+  metadata: external_exports.object({ created_on: external_exports.string(), source: external_exports.string().optional(), has_preview: external_exports.boolean().optional() }),
+  annotations: external_exports.record(external_exports.string(), external_exports.string()).optional()
+});
+var DeploymentSchema = external_exports.object({
+  id: external_exports.string(),
+  created_on: external_exports.string(),
+  source: external_exports.string().optional(),
+  author_email: external_exports.string().optional(),
+  annotations: external_exports.record(external_exports.string(), external_exports.string()).optional(),
+  versions: external_exports.array(external_exports.object({ version_id: external_exports.string(), percentage: external_exports.number() }))
+});
+var WorkerSubdomainSchema = external_exports.object({
+  enabled: external_exports.boolean().optional(),
+  previews_enabled: external_exports.boolean().optional(),
+  url: external_exports.string().optional(),
+  preview_url_suffix: external_exports.string().optional()
+});
+var workerPath = (target) => `/accounts/${target.accountId}/workers/scripts/${target.workerName}`;
+async function readWorkerAddresses(target) {
+  const reply = await callWorkers(target, { method: "GET", apiPath: `/accounts/${target.accountId}/workers/workers/${target.workerName}` }, { allowMissingWorker: true });
+  if (reply === void 0) {
+    return void 0;
+  }
+  const subdomain = external_exports.object({ subdomain: WorkerSubdomainSchema }).safeParse(reply.result).data?.subdomain ?? {};
+  return {
+    workersDevEnabled: subdomain.enabled ?? false,
+    previewsEnabled: subdomain.previews_enabled ?? false,
+    ...subdomain.url === void 0 ? {} : { liveUrl: subdomain.url },
+    ...subdomain.preview_url_suffix === void 0 ? {} : { previewUrlSuffix: subdomain.preview_url_suffix }
+  };
+}
+async function enableDraftLinks(target, workersDevEnabled) {
+  const body = { enabled: workersDevEnabled, previews_enabled: true };
+  await callWorkers(target, { method: "POST", apiPath: `${workerPath(target)}/subdomain`, body, headers: SCRIPT_API_DATE_HEADER }, { allowMissingWorker: false });
+}
+async function listDeployableVersions(target) {
+  const reply = await callWorkers(target, { method: "GET", apiPath: `${workerPath(target)}/versions?deployable=true` }, { allowMissingWorker: true });
+  const items = reply === void 0 ? [] : parseResult(reply, external_exports.object({ items: external_exports.array(VersionSchema) }), "versions").items;
+  return items.sort((left, right) => right.number - left.number);
+}
+async function listDeployments(target) {
+  const reply = await callWorkers(target, { method: "GET", apiPath: `${workerPath(target)}/deployments?per_page=100` }, { allowMissingWorker: true });
+  const deployments = reply === void 0 ? [] : parseResult(reply, external_exports.object({ deployments: external_exports.array(DeploymentSchema) }), "deployments").deployments;
+  return deployments.sort((left, right) => right.created_on.localeCompare(left.created_on));
+}
+async function createDeployment(target, versionId, message) {
+  const body = { strategy: "percentage", versions: [{ version_id: versionId, percentage: 100 }], annotations: { "workers/message": message } };
+  const reply = await sendCloudflare(target.client, { method: "POST", apiPath: `${workerPath(target)}/deployments`, body });
+  if (!reply.success) {
+    throw isAuthFailure(reply) ? new CloudflareAccessDeniedError("a deployment", describeErrors(reply)) : new DeploymentRejectedError(versionId, describeErrors(reply));
+  }
+  return parseResult(reply, external_exports.object({ id: external_exports.string() }), "deployment").id;
+}
+async function callWorkers(target, request, options) {
+  const reply = await sendCloudflare(target.client, request);
+  if (reply.success) {
+    return reply;
+  }
+  if (options.allowMissingWorker && reply.errors.some((error62) => error62.code === WORKER_NOT_FOUND_CODE)) {
+    return void 0;
+  }
+  throw isAuthFailure(reply) ? new CloudflareAccessDeniedError(request.apiPath, describeErrors(reply)) : new CloudflareUnexpectedResponseError(request.apiPath, describeErrors(reply));
+}
+function isAuthFailure(reply) {
+  return AUTH_STATUSES.has(reply.httpStatus) || reply.errors.some((error62) => AUTH_ERROR_CODES.has(error62.code));
+}
+function parseResult(reply, schema, what) {
+  const parsed = schema.safeParse(reply.result);
+  if (!parsed.success) {
+    throw new CloudflareUnexpectedResponseError(what, `result does not have the expected shape: ${parsed.error.issues.map((issue2) => issue2.path.join(".")).join(", ")}`);
+  }
+  return parsed.data;
+}
+
+// src/deploy/directDeploy.ts
+var DirectDeployStrategy = class {
+  mode = "direct";
+  #target;
+  #dependencies;
+  constructor(target, dependencies) {
+    this.#target = target;
+    this.#dependencies = dependencies;
+  }
+  uploadDraft = async (request) => {
+    const addresses = await readWorkerAddresses(this.#target);
+    const existing = addresses === void 0 ? void 0 : await this.#existingDraft(request.commit, addresses);
+    return existing ?? this.#buildAndUpload(request, addresses);
+  };
+  planPublish = async (commit) => {
+    const state = await this.#state();
+    const version2 = newestVersionForCommit(state, commit);
+    if (version2 === void 0) {
+      throw new NoDraftForCurrentFilesError(commit);
+    }
+    return { kind: versionState(state, version2.versionId) === "live" ? "already-live" : "ready", version: version2 };
+  };
+  publish = async (version2) => {
+    await createDeployment(this.#target, version2.versionId, shortMessage(`${PUBLISH_MESSAGE_PREFIX}${version2.message}`));
+    return this.#wentLive();
+  };
+  listLiveVersions = async (count) => {
+    const history = liveHistory(await this.#state(), count);
+    return { ...history, ...await this.#wentLive() };
+  };
+  planRollback = async (reference) => {
+    const state = await this.#state();
+    const version2 = findVersionByReference(state, reference);
+    if (version2 === void 0) {
+      throw new LiveVersionNotFoundError(reference);
+    }
+    return rollbackPlanFor(state, version2);
+  };
+  rollback = async (version2) => {
+    await createDeployment(this.#target, version2.versionId, shortMessage(`${ROLLBACK_MESSAGE_PREFIX}${version2.message}`));
+    return this.#wentLive();
+  };
+  /** Cloudflare already has these exact files: nothing to build or upload again. */
+  async #existingDraft(commit, addresses) {
+    const state = await this.#state();
+    const existing = newestVersionForCommit(state, commit);
+    if (existing === void 0 || addresses.previewUrlSuffix === void 0) {
+      return void 0;
+    }
+    const versionUrl = `https://${existing.shortId}${addresses.previewUrlSuffix}`;
+    return { versionId: existing.versionId, versionUrl, state: versionState(state, existing.versionId), reused: true, createdWorker: false };
+  }
+  async #buildAndUpload(request, addresses) {
+    const build2 = await buildSite(request.site, this.#dependencies);
+    await this.#prepareWorker(request.site, addresses);
+    const upload = await uploadVersion({ siteFolder: request.site.folder, commit: request.commit, message: request.message }, this.#target, this.#dependencies.nodeExecutable);
+    if (upload.previewUrl === void 0) {
+      throw new DraftLinkMissingError(upload.versionId);
+    }
+    return { versionId: upload.versionId, versionUrl: upload.previewUrl, state: "draft", reused: false, build: build2, createdWorker: addresses === void 0 };
+  }
+  async #state() {
+    const [versions, deployments] = await Promise.all([listDeployableVersions(this.#target), listDeployments(this.#target)]);
+    return cloudflareState(versions, deployments);
+  }
+  async #wentLive() {
+    const liveUrl = this.#target.productionUrl ?? (await readWorkerAddresses(this.#target))?.liveUrl;
+    return liveUrl === void 0 ? {} : { liveUrl };
+  }
+  /** A first upload creates the Worker (D58); draft links are switched on when the dashboard turned them off. */
+  async #prepareWorker(site, addresses) {
+    if (addresses === void 0) {
+      await createPlaceholderWorker(site.folder, site.manifest.displayName, this.#target, this.#dependencies.nodeExecutable);
+      const created = await readWorkerAddresses(this.#target);
+      if (created === void 0) {
+        throw new DraftUploadFailedError("placeholder deploy succeeded but the Worker is still not found");
+      }
+      return this.#prepareWorker(site, created);
+    }
+    if (!addresses.previewsEnabled) {
+      await enableDraftLinks(this.#target, addresses.workersDevEnabled);
+    }
+  }
+};
+function rollbackPlanFor(state, version2) {
+  const status = versionState(state, version2.versionId);
+  if (status === "live") {
+    return { kind: "already-live", version: version2 };
+  }
+  if (status === "draft") {
+    throw new VersionNeverLiveError(version2.versionId);
+  }
+  if (version2.commit === void 0) {
+    throw new RollbackSourceMissingError(version2.versionId, "the version has no commit tag");
+  }
+  const liveSince = state.liveEntries.find((entry) => entry.versionId === version2.versionId)?.since ?? version2.uploadedAt;
+  return { kind: "ready", version: { ...version2, commit: version2.commit }, liveSince };
+}
+
+// src/deploy/healthCheck.ts
+var HEALTH_CHECK_PAUSES_MS = [0, 2e3, 4e3, 8e3, 15e3, 3e4, 3e4, 3e4, 3e4];
+var REQUEST_TIMEOUT_MS2 = 1e4;
+async function waitUntilReachable(url2, tools, pauses = HEALTH_CHECK_PAUSES_MS) {
+  let lastAnswer = "no-answer";
+  for (const [index, pause] of pauses.entries()) {
+    if (pause > 0) {
+      await tools.wait(pause);
+    }
+    lastAnswer = await openOnce(url2, tools.fetch);
+    if (typeof lastAnswer === "number" && lastAnswer >= 200 && lastAnswer < 300) {
+      return { url: url2, reachable: true, attempts: index + 1, lastAnswer };
+    }
+  }
+  return { url: url2, reachable: false, attempts: pauses.length, lastAnswer };
+}
+async function openOnce(url2, fetchImpl) {
+  try {
+    const response = await fetchImpl(url2, { method: "GET", redirect: "follow", signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS2) });
+    await response.body?.cancel();
+    return response.status;
+  } catch (error62) {
+    if (isNetworkFailure(error62)) {
+      return "no-answer";
+    }
+    throw error62;
+  }
+}
+
+// src/deploy/siteDeploy.ts
+async function deployStrategyFor(site, dependencies) {
+  const sources = { locations: dependencies.locations, fetch: dependencies.fetch, cloudflareApi: dependencies.endpoints.cloudflareApi };
+  return new DirectDeployStrategy(await readDirectDeployTarget(site.manifest.siteId, sources), dependencies);
+}
+async function uploadSiteDraft(folder, dependencies) {
+  const site = await requireEditableSite(folder);
+  const strategy = await deployStrategyFor(site, dependencies);
+  const savedOutsideChanges = await snapshotOutsideChanges(site.folder, dependencies.gitExecutable);
+  const head = await latestSavedVersion(site.folder, dependencies.gitExecutable);
+  const draft = await strategy.uploadDraft({ site, commit: head.fullId, message: head.description });
+  const health = await waitUntilReachable(draft.versionUrl, dependencies);
+  return { ...draft, savedVersion: head.version, description: head.description, savedOutsideChanges, health };
+}
+async function publishSiteDraft(folder, confirm, dependencies) {
+  const site = await requireEditableSite(folder);
+  const strategy = await deployStrategyFor(site, dependencies);
+  if (await hasPendingChanges(site.folder, dependencies.gitExecutable)) {
+    throw new FilesChangedSinceDraftError();
+  }
+  const head = await latestSavedVersion(site.folder, dependencies.gitExecutable);
+  const plan = await strategy.planPublish(head.fullId);
+  if (plan.kind === "already-live") {
+    return { alreadyLive: true, version: plan.version };
+  }
+  requireConfirmation(confirm, `Publishing the draft "${plan.version.message}"`);
+  const live = await strategy.publish(plan.version);
+  return { ...live, alreadyLive: false, version: plan.version, ...await checkLiveSite(live, dependencies) };
+}
+async function listSiteLiveVersions(folder, count, dependencies) {
+  const site = await requireEditableSite(folder);
+  return (await deployStrategyFor(site, dependencies)).listLiveVersions(count);
+}
+async function rollbackSiteLive(folder, reference, confirm, dependencies) {
+  const site = await requireEditableSite(folder);
+  const strategy = await deployStrategyFor(site, dependencies);
+  const plan = await strategy.planRollback(reference);
+  if (plan.kind === "already-live") {
+    return { alreadyLive: true, version: plan.version };
+  }
+  requireConfirmation(confirm, `Going back to the live version "${plan.version.message}"`);
+  const { result: live, saved } = await saveSiteChange(site, {
+    apply: () => rollbackAndSyncFiles(site, plan.version, strategy, dependencies.gitExecutable),
+    describe: () => `Went back to the version that was live on ${describeCloudflareTime(plan.liveSince)} (${plan.version.message})`
+  }, dependencies);
+  return { ...live, alreadyLive: false, version: plan.version, liveSince: plan.liveSince, saved, ...await checkLiveSite(live, dependencies) };
+}
+async function rollbackAndSyncFiles(site, version2, strategy, gitExecutable) {
+  const savedVersion = await savedVersionOf(site.folder, version2, gitExecutable);
+  const live = await strategy.rollback(version2);
+  await restoreFilesFrom(site.folder, savedVersion, gitExecutable);
+  return live;
+}
+async function savedVersionOf(folder, version2, gitExecutable) {
+  try {
+    return await findSiteVersion(folder, version2.commit, gitExecutable);
+  } catch (error62) {
+    if (error62 instanceof VersionNotFoundError) {
+      throw new RollbackSourceMissingError(version2.versionId, `commit ${version2.commit} is not in the site history`);
+    }
+    throw error62;
+  }
+}
+async function latestSavedVersion(folder, gitExecutable) {
+  const [head] = await listSiteVersions(folder, gitExecutable, 1);
+  if (head === void 0) {
+    throw new NoSiteHistoryError(folder);
+  }
+  return head;
+}
+async function checkLiveSite(live, dependencies) {
+  return live.liveUrl === void 0 ? {} : { health: await waitUntilReachable(live.liveUrl, dependencies) };
+}
+function requireConfirmation(confirm, action) {
+  if (confirm !== true) {
+    throw new ConfirmationRequiredError(action);
+  }
+}
+
+// src/tools/deployMessages.ts
+var DEPLOYED_BY = {
+  claude: "by Claude",
+  dashboard: "in the Cloudflare dashboard",
+  wrangler: "with wrangler (command line)",
+  api: "through the Cloudflare API",
+  other: "by another tool"
+};
+var SLOW_ADDRESS = "The address didn't open yet: a brand-new address can take a few minutes to get its security certificate. Try it again in a few minutes.";
+function describeBuild(build2) {
+  return [`The website builds without problems (${String(build2.pageCount)} pages).`, ...describeAudit(build2.audit)].join("\n");
+}
+function describeAudit(audit) {
+  return [
+    ...audit.largeImages.map(({ image, kilobytes }) => `- The picture ${image} is ${String(kilobytes)} KB; pictures over 500 KB slow pages down (add it again with add_image to shrink it).`),
+    ...audit.missingAlt.map(({ page, image }) => `- On ${page}, the picture ${image || "(no file)"} has no description (alt text) for people who can't see it.`),
+    ...audit.heavyPages.map(({ page, megabytes }) => `- The page ${page} has ${String(megabytes)} MB of pictures; over about 5 MB it loads slowly on phones.`)
+  ];
+}
+function describeDraft(draft) {
+  const lines = [
+    draftHeadline(draft),
+    draft.savedOutsideChanges ? "Changes made outside Claude were saved as their own version first, so the draft includes them." : "",
+    draft.createdWorker ? `This was the website's first upload, so its live address now shows a short "being prepared" page until the first publish.` : "",
+    draft.health.reachable ? "" : SLOW_ADDRESS,
+    ...draft.build === void 0 ? [] : describeAudit(draft.build.audit),
+    draft.state === "live" ? "" : "Publish only after the owner has looked at the draft and said yes."
+  ];
+  return lines.filter((line) => line !== "").join("\n");
+}
+function draftHeadline(draft) {
+  if (draft.state === "live") {
+    return `These exact files are already live, so there was nothing to upload. Their draft link: ${draft.versionUrl}`;
+  }
+  const again = draft.reused ? " (Cloudflare already had a draft of exactly these files, so nothing was uploaded again)" : "";
+  return `Here is the draft: ${draft.versionUrl}${again}. It shows the latest saved change ("${draft.description}"). The live website hasn't changed.`;
+}
+function describePublish(outcome) {
+  if (outcome.alreadyLive) {
+    return `"${versionLabel(outcome.version)}" is already live; nothing changed.`;
+  }
+  const where = outcome.liveUrl === void 0 ? "" : ` at ${outcome.liveUrl}`;
+  return [`"${versionLabel(outcome.version)}" is now live${where}.`, healthNote(outcome.health), "If anything looks wrong, rollback_live brings back what was live before."].filter((line) => line !== "").join(" ");
+}
+function describeRollback(outcome) {
+  if (outcome.alreadyLive) {
+    return `"${versionLabel(outcome.version)}" is already live; nothing changed.`;
+  }
+  const since = outcome.liveSince === void 0 ? "" : ` (live on ${describeCloudflareTime(outcome.liveSince)})`;
+  return [
+    `The live website is back to "${versionLabel(outcome.version)}"${since}.`,
+    "The website's files were brought back to match it, so the next change builds on this version. This is itself a saved version, so it can be undone.",
+    outcome.saved?.backup.message ?? "",
+    healthNote(outcome.health)
+  ].filter((line) => line !== "").join(" ");
+}
+function describeLiveVersions(history) {
+  if (history.live === void 0) {
+    return history.drafts.length === 0 ? "Nothing has been uploaded to Cloudflare yet." : ["Nothing is live yet.", ...describeDrafts(history.drafts)].join("\n");
+  }
+  const where = history.liveUrl === void 0 ? "" : ` at ${history.liveUrl}`;
+  const lines = [`Live now${where}: ${describeEntry(history.live)}`];
+  if (history.earlier.length > 0) {
+    lines.push("Before that:", ...history.earlier.map((entry) => `- ${describeEntry(entry)}`));
+  }
+  return [...lines, ...describeDrafts(history.drafts)].join("\n");
+}
+function describeEntry(entry) {
+  const what = entry.version === void 0 ? "an older version Cloudflare no longer keeps" : `"${versionLabel(entry.version)}"`;
+  const split = entry.splitWith === void 0 ? "" : ", shared with other versions";
+  return `${what} (since ${describeCloudflareTime(entry.since)}, ${DEPLOYED_BY[entry.by]}${split}) [version ${entry.versionId.slice(0, 8)}]`;
+}
+function describeDrafts(drafts) {
+  if (drafts.length === 0) {
+    return [];
+  }
+  return ["Drafts never published:", ...drafts.map((draft) => `- "${versionLabel(draft)}" (uploaded ${describeCloudflareTime(draft.uploadedAt)}) [version ${draft.shortId}]`)];
+}
+function versionLabel(version2) {
+  return version2.message === "" ? `version ${String(version2.number)}` : version2.message;
+}
+function healthNote(health) {
+  return health === void 0 || health.reachable ? "" : SLOW_ADDRESS;
+}
+
+// src/tools/toolResults.ts
+function successResult(message, details) {
+  const structuredContent = JSON.parse(JSON.stringify(details));
+  return {
+    content: [{ type: "text", text: message }, { type: "text", text: JSON.stringify(structuredContent, null, 2) }],
+    structuredContent
+  };
+}
+function siteErrorResult(error62) {
+  logTechnicalDetail(error62);
+  return {
+    isError: true,
+    content: [{ type: "text", text: error62.ownerMessage }],
+    structuredContent: { errorCode: error62.code, ...error62.details }
+  };
+}
+async function runToolBody(body) {
+  try {
+    return await body();
+  } catch (error62) {
+    if (error62 instanceof SiteError) {
+      return siteErrorResult(error62);
+    }
+    throw error62;
+  }
+}
+
+// src/tools/siteChangeResults.ts
+var SiteFolderField = external_exports.string().min(1).describe("Full path of the website folder, as detect_site returned it.");
+var ConfirmField = external_exports.boolean().optional().describe("true only after the owner clearly said yes to exactly this in the conversation. Without it nothing is changed.");
+async function changeSiteAndReport(folder, change, dependencies) {
+  const site = await requireEditableSite(folder);
+  const { result, saved } = await saveSiteChange(site, { apply: () => change.apply(site), describe: change.describe }, dependencies);
+  return successResult(`${change.tell(result)} ${describeSavedChange(saved)}`, { ...result, saved });
+}
+function describeSavedChange(saved) {
+  const notes = [
+    saved.sync === "fast-forwarded" ? "First brought in the newer version from GitHub." : "",
+    saved.savedOutsideChanges ? "Changes made outside Claude were saved as their own version first." : "",
+    saved.backup.message,
+    "Nothing is live yet: the owner sees it in the next draft."
+  ];
+  return notes.filter((note) => note !== "").join(" ");
+}
+function assertConfirmed(confirm, action) {
+  if (confirm !== true) {
+    throw new ConfirmationRequiredError(action);
+  }
+}
+
+// src/tools/deployTools.ts
+var DEFAULT_LIVE_HISTORY_COUNT = 10;
+var FolderInput = external_exports.object({ folder: SiteFolderField });
+var PublishInput = external_exports.object({ folder: SiteFolderField, confirm: ConfirmField });
+var ListLiveVersionsInput = external_exports.object({
+  folder: SiteFolderField,
+  count: external_exports.number().int().min(1).max(100).optional().describe(`How many earlier live versions to show (default ${String(DEFAULT_LIVE_HISTORY_COUNT)}).`)
+});
+var RollbackInput = external_exports.object({
+  folder: SiteFolderField,
+  version: external_exports.string().min(1).describe("The version from list_live_versions: its 8-character id (e.g. 3f2a9c1b) or full id."),
+  confirm: ConfirmField
+});
+function registerDeployTools(server, dependencies) {
+  registerBuildSiteTool(server, dependencies);
+  registerUploadDraftTool(server, dependencies);
+  registerPublishTool(server, dependencies);
+  registerListLiveVersionsTool(server, dependencies);
+  registerRollbackLiveTool(server, dependencies);
+}
+function registerBuildSiteTool(server, dependencies) {
+  server.registerTool("build_site", {
+    title: "Check the website builds",
+    description: "Builds the website on this computer to check it: build problems come back in plain words (with the file to fix), plus warnings about big pictures, pictures without a description (alt text) and picture-heavy pages. Uploads nothing; upload_draft builds by itself.",
+    inputSchema: FolderInput,
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }
+  }, ({ folder }) => runToolBody(async () => {
+    const build2 = await buildSite(await requireEditableSite(folder), dependencies);
+    return successResult(describeBuild(build2), build2);
+  }));
+}
+function registerUploadDraftTool(server, dependencies) {
+  server.registerTool("upload_draft", {
+    title: "Make a draft to look at",
+    description: "Builds the latest saved version and uploads it to Cloudflare as a draft with its own link (Version URL), then checks the link opens. Never changes the live website. Changes made outside Claude are saved first. Share the link with the owner; publish only after they said yes. Takes about a minute; a brand-new address can take a few minutes more to open.",
+    inputSchema: FolderInput,
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true }
+  }, ({ folder }) => runToolBody(async () => {
+    const draft = await uploadSiteDraft(folder, dependencies);
+    return successResult(describeDraft(draft), draft);
+  }));
+}
+function registerPublishTool(server, dependencies) {
+  server.registerTool("publish", {
+    title: "Publish the draft",
+    description: "Makes the draft of the current files live: only a draft uploaded from exactly the website's current saved version, which the owner has seen. Needs confirm: true after the owner's clear yes. To bring back something that was live before, use rollback_live instead.",
+    inputSchema: PublishInput,
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true }
+  }, ({ folder, confirm }) => runToolBody(async () => {
+    const outcome = await publishSiteDraft(folder, confirm, dependencies);
+    return successResult(describePublish(outcome), outcome);
+  }));
+}
+function registerListLiveVersionsTool(server, dependencies) {
+  server.registerTool("list_live_versions", {
+    title: "What was live, and when",
+    description: "Reads from Cloudflare what is live now, what was live before (when, and whether Claude, the dashboard or another tool did it) and drafts never published. Always current: the owner may have used the Cloudflare dashboard. Use a version's 8-character id with rollback_live.",
+    inputSchema: ListLiveVersionsInput,
+    annotations: { readOnlyHint: true, openWorldHint: true }
+  }, ({ folder, count }) => runToolBody(async () => {
+    const history = await listSiteLiveVersions(folder, count ?? DEFAULT_LIVE_HISTORY_COUNT, dependencies);
+    return successResult(describeLiveVersions(history), history);
+  }));
+}
+function registerRollbackLiveTool(server, dependencies) {
+  server.registerTool("rollback_live", {
+    title: "Bring back what was live before",
+    description: "Makes a previously live version (from list_live_versions) live again, then brings the website's files back to match it, so the next change doesn't quietly undo the rollback. The current files are saved first and the history keeps everything. A draft that was never live is refused: that's publish. Needs confirm: true after the owner's clear yes; if the request is ambiguous, ask which version they mean.",
+    inputSchema: RollbackInput,
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true }
+  }, ({ folder, version: version2, confirm }) => runToolBody(async () => {
+    const outcome = await rollbackSiteLive(folder, version2, confirm, dependencies);
+    return successResult(describeRollback(outcome), outcome);
+  }));
+}
+
+// src/create/createSite.ts
+import path36 from "node:path";
+
+// src/config/siteRegistry.ts
+import { mkdir as mkdir3, readFile as readFile11, rename, writeFile as writeFile4 } from "node:fs/promises";
+import path24 from "node:path";
+var REGISTRY_FORMAT_VERSION = 1;
+var RegisteredSiteSchema = external_exports.object({
+  siteId: external_exports.string().regex(SITE_ID_PATTERN),
+  displayName: external_exports.string().min(1),
+  folder: external_exports.string().min(1),
+  registeredAt: external_exports.iso.datetime()
+});
+var SiteRegistrySchema = external_exports.object({
+  version: external_exports.literal(REGISTRY_FORMAT_VERSION),
+  sites: external_exports.array(RegisteredSiteSchema)
+});
+async function readSiteRegistry(locations) {
+  const registryPath = registryFilePath(locations);
+  const text = await readRegistryText(registryPath);
+  return text === void 0 ? emptyRegistry() : parseRegistryText(text, registryPath);
+}
+async function readRegistryText(registryPath) {
+  try {
+    return await readFile11(registryPath, "utf8");
+  } catch (error62) {
+    if (hasErrorCode(error62, "ENOENT")) {
+      return void 0;
+    }
+    throw new RegistryUnreadableError(registryPath, error62);
+  }
+}
+function parseRegistryText(text, registryPath) {
+  const result = SiteRegistrySchema.safeParse(parseJsonOrCorrupt(text, registryPath));
+  if (!result.success) {
+    const fields = result.error.issues.map((issue2) => issue2.path.join(".") || "(root)");
+    throw new RegistryCorruptError(registryPath, `unexpected content at ${fields.join(", ")}`);
+  }
+  return result.data;
+}
+function parseJsonOrCorrupt(text, registryPath) {
+  try {
+    return JSON.parse(text);
+  } catch (error62) {
+    if (error62 instanceof SyntaxError) {
+      throw new RegistryCorruptError(registryPath, "not valid JSON");
+    }
+    throw error62;
+  }
+}
+function emptyRegistry() {
+  return { version: REGISTRY_FORMAT_VERSION, sites: [] };
+}
+async function registerSite(locations, registration, now = /* @__PURE__ */ new Date()) {
+  assertValidSiteId(registration.siteId);
+  const registry2 = await readSiteRegistry(locations);
+  const previous = registry2.sites.find((site) => site.siteId === registration.siteId);
+  const entry = { ...registration, registeredAt: previous?.registeredAt ?? now.toISOString() };
+  const others = registry2.sites.filter((site) => site.siteId !== registration.siteId);
+  await writeSiteRegistry(locations, { ...registry2, sites: [...others, entry] });
+  return entry;
+}
+async function findRegisteredSite(locations, siteId) {
+  assertValidSiteId(siteId);
+  const registry2 = await readSiteRegistry(locations);
+  const site = registry2.sites.find((candidate) => candidate.siteId === siteId);
+  if (!site) {
+    throw new SiteNotFoundError(siteId);
+  }
+  return site;
+}
+function isRegisteredAt(registry2, registration) {
+  return registry2.sites.some((site) => site.siteId === registration.siteId && site.displayName === registration.displayName && isSamePath(site.folder, registration.folder));
+}
+async function writeSiteRegistry(locations, registry2) {
+  const registryPath = registryFilePath(locations);
+  const temporaryPath = `${registryPath}.${String(process.pid)}.tmp`;
+  try {
+    await mkdir3(path24.dirname(registryPath), { recursive: true });
+    await writeFile4(temporaryPath, `${JSON.stringify(registry2, null, 2)}
+`, "utf8");
+    await rename(temporaryPath, registryPath);
+  } catch (error62) {
+    throw new RegistryWriteError(registryPath, error62);
+  }
+}
+
+// src/setup/backupCheck.ts
+import { rm as rm3, stat as stat3, writeFile as writeFile5 } from "node:fs/promises";
+import path27 from "node:path";
+
+// src/config/siteConfigStatus.ts
+import path26 from "node:path";
+
+// src/config/siteConfig.ts
+import path25 from "node:path";
+function validateSiteEnv(values, flavor = path25) {
+  const report = { missingKeys: [], invalidKeys: [], unknownKeys: findUnknownKeys(values) };
+  for (const rule of ENV_KEY_RULES) {
+    const value = effectiveEnvValue(values, rule);
+    const problem = value === void 0 ? void 0 : rule.findProblem?.(value, flavor);
+    if (value === void 0 && rule.isRequired(values)) {
+      report.missingKeys.push(rule.key);
+    } else if (problem !== void 0) {
+      report.invalidKeys.push({ key: rule.key, reason: problem });
+    }
+  }
+  return report;
+}
+function findUnknownKeys(values) {
+  const known = new Set(ENV_KEY_RULES.map((rule) => rule.key));
+  return [...values.keys()].filter((key) => !known.has(key));
+}
+function isUsableReport(report) {
+  return report.missingKeys.length === 0 && report.invalidKeys.length === 0;
+}
+
+// src/config/siteConfigStatus.ts
+async function checkSiteConfig(locations, siteId, flavor = path26) {
+  const envFile = siteEnvFilePath(locations, siteId);
+  try {
+    const report = validateSiteEnv(await readEnvFile(envFile), flavor);
+    return { status: isUsableReport(report) ? "ready" : "needs-attention", envFile, ...report };
+  } catch (error62) {
+    return configStatusForReadError(error62, envFile);
+  }
+}
+function configStatusForReadError(error62, envFile) {
+  if (error62 instanceof EnvFileNotFoundError) {
+    return { status: "missing", envFile };
+  }
+  if (error62 instanceof EnvFileUnreadableError) {
+    return { status: "unreadable", envFile };
+  }
+  if (error62 instanceof EnvSyntaxError) {
+    return { status: "syntax-error", envFile, lineNumbers: error62.lineNumbers };
+  }
+  throw error62;
+}
+
+// src/setup/setupEnv.ts
+async function loadSetupEnv(locations, siteId) {
+  const status = await checkSiteConfig(locations, siteId);
+  const hasValues = status.status === "ready" || status.status === "needs-attention";
+  return { status, values: hasValues ? await readEnvFile(status.envFile) : /* @__PURE__ */ new Map() };
+}
+function usableEnvValue2(env, key) {
+  const rule = ENV_KEY_RULES.find((candidate) => candidate.key === key);
+  if (rule === void 0) {
+    throw new RangeError(`No .env rule for ${key}`);
+  }
+  return isFlaggedInvalid(env.status, key) ? void 0 : effectiveEnvValue(env.values, rule);
+}
+function isFlaggedInvalid(status, key) {
+  return "invalidKeys" in status && status.invalidKeys.some((invalid) => invalid.key === key);
+}
+function usableEnvSecret(env, key) {
+  const value = usableEnvValue2(env, key);
+  return value === void 0 ? void 0 : new Secret(value);
+}
+function deployModeOf(env) {
+  return usableEnvValue2(env, "DEPLOY_MODE") === "git" ? "git" : "direct";
+}
+function gitAuthModeOf(env) {
+  return usableEnvValue2(env, "GIT_AUTH") === "ssh" ? "ssh" : "https";
+}
+function hasEnvValue(env, key) {
+  return (env.values.get(key)?.trim() ?? "") !== "";
+}
+
+// src/setup/backupCheck.ts
+var WRITE_DENIED_CODES = ["EACCES", "EPERM", "EROFS"];
+var ACCESS_PROBLEMS = {
+  "not-found": "doesn't exist (if it's on Google Drive, check that Drive for desktop is running)",
+  "not-a-folder": "is a file, not a folder",
+  "read-only": "can't be written to"
+};
+async function checkBackupFolder(env) {
+  const folder = usableEnvValue2(env, "BACKUP_DIR");
+  if (folder === void 0) {
+    const explanation = hasEnvValue(env, "BACKUP_DIR") ? "BACKUP_DIR in the settings file must be a full folder location." : "No backup folder is set, so copies of the website are kept only on this computer and on GitHub.";
+    return backupFailure("missing", explanation);
+  }
+  const access = await probeFolderAccess(folder);
+  if (access === "writable") {
+    return passedCheck("backup.dir", `Backups go to ${folder}.`);
+  }
+  return backupFailure("broken", `The backup folder ${folder} ${ACCESS_PROBLEMS[access]}.`);
+}
+function backupFailure(status, explanation) {
+  return failedCheck("backup.dir", status, {
+    explanation,
+    fix: "Pick a folder that is synced to the cloud (for example in Google Drive), then put its full location on the BACKUP_DIR line of the settings file (setup_wizard step open-env).",
+    humanMustAct: true,
+    guide: "backup-folder",
+    wizardStep: "open-env",
+    optional: true
+  });
+}
+async function probeFolderAccess(folder) {
+  try {
+    if (!(await stat3(folder)).isDirectory()) {
+      return "not-a-folder";
+    }
+  } catch (error62) {
+    if (hasErrorCode(error62, "ENOENT") || hasErrorCode(error62, "ENOTDIR")) {
+      return "not-found";
+    }
+    throw error62;
+  }
+  return await canWriteInto(folder) ? "writable" : "read-only";
+}
+async function canWriteInto(folder) {
+  const probePath = path27.join(folder, `.cf-website-creator-write-test-${String(process.pid)}`);
+  try {
+    await writeFile5(probePath, "");
+    await rm3(probePath, { force: true });
+    return true;
+  } catch (error62) {
+    if (WRITE_DENIED_CODES.some((code) => hasErrorCode(error62, code))) {
+      return false;
+    }
+    throw error62;
+  }
+}
+
 // src/setup/cloudflareChecks.ts
 async function runCloudflareChecks(env, context2) {
   const token = usableEnvSecret(env, "CLOUDFLARE_API_TOKEN");
-  const accountId = usableEnvValue(env, "CLOUDFLARE_ACCOUNT_ID");
+  const accountId = usableEnvValue2(env, "CLOUDFLARE_ACCOUNT_ID");
   if (token === void 0) {
     return checkGroup([tokenNotSet(env), accountIdItem(env, accountId)], skipChecks(["cloudflare.subdomain"], "cloudflare.token"));
   }
@@ -45500,46 +47172,8 @@ function subdomainItemFor(subdomain) {
   });
 }
 
-// src/setup/githubGitAccess.ts
-import os3 from "node:os";
-var LS_REMOTE_TIMEOUT_MS = 3e4;
-function githubHttpsRemote(webBaseUrl, repo) {
-  return `${webBaseUrl}/${repo}.git`;
-}
-function githubSshRemote(repo) {
-  return `git@github.com:${repo}.git`;
-}
-function basicAuthorization(token) {
-  return `Basic ${Buffer.from(`x-access-token:${token.reveal()}`).toString("base64")}`;
-}
-function gitHttpsAuthEnvironment(webBaseUrl, token) {
-  return {
-    GIT_CONFIG_COUNT: "2",
-    GIT_CONFIG_KEY_0: `http.${webBaseUrl}/.extraHeader`,
-    GIT_CONFIG_VALUE_0: `Authorization: ${basicAuthorization(token)}`,
-    GIT_CONFIG_KEY_1: "credential.helper",
-    GIT_CONFIG_VALUE_1: "",
-    GCM_INTERACTIVE: "never"
-  };
-}
-var GIT_SSH_BATCH_ENVIRONMENT = { GIT_SSH_COMMAND: "ssh -o BatchMode=yes" };
-async function listRemoteAccess(remoteUrl, gitExecutable, extraEnv) {
-  try {
-    await runGit(["ls-remote", "--heads", remoteUrl], { cwd: os3.tmpdir(), gitExecutable, extraEnv, timeoutMs: LS_REMOTE_TIMEOUT_MS });
-    return "ok";
-  } catch (error62) {
-    if (error62 instanceof GitCommandFailedError) {
-      return "denied";
-    }
-    if (error62 instanceof GitTimedOutError) {
-      return "timed-out";
-    }
-    throw error62;
-  }
-}
-
 // src/setup/githubApi.ts
-var REQUEST_TIMEOUT_MS2 = 15e3;
+var REQUEST_TIMEOUT_MS3 = 15e3;
 var USER_AGENT = "cf-website-creator";
 async function lookUpRepository(client, repo) {
   const response = await sendGitHubRequest(client, `${client.apiBaseUrl}/repos/${repo}`, {
@@ -45570,41 +47204,13 @@ async function probePushAccess(client, repo) {
 }
 async function sendGitHubRequest(client, url2, headers) {
   try {
-    return await client.fetch(url2, { headers: { ...headers, "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS2) });
+    return await client.fetch(url2, { headers: { ...headers, "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS3) });
   } catch (error62) {
     if (isNetworkFailure(error62)) {
       throw new GitHubUnreachableError(new URL(url2).origin, error62);
     }
     throw error62;
   }
-}
-
-// src/system/runProgram.ts
-import { execFile as execFile2 } from "node:child_process";
-function runProgram(executable, args, options) {
-  return new Promise((resolve, reject) => {
-    const execOptions = { cwd: options.cwd, timeout: options.timeoutMs, maxBuffer: 16 * 1024 * 1024, windowsHide: true, env: { ...process.env, ...options.extraEnv } };
-    execFile2(executable, [...args], execOptions, (error62, stdout, stderr) => {
-      const outcome = programOutcome(error62, { stdout, stderr });
-      if (outcome.kind === "finished") {
-        resolve(outcome.result);
-      } else {
-        reject(outcome.kind === "not-found" ? new ProgramNotFoundError(executable, error62) : outcome.error);
-      }
-    });
-  });
-}
-function programOutcome(error62, output2) {
-  if (error62 === null) {
-    return { kind: "finished", result: { exitCode: 0, ...output2 } };
-  }
-  if (error62.code === "ENOENT") {
-    return { kind: "not-found" };
-  }
-  if (error62.killed === true) {
-    return { kind: "finished", result: "timed-out" };
-  }
-  return typeof error62.code === "number" ? { kind: "finished", result: { exitCode: error62.code, ...output2 } } : { kind: "failed", error: error62 };
 }
 
 // src/setup/githubSsh.ts
@@ -45671,7 +47277,7 @@ function sshRepoItem(repo, readable, account) {
 // src/setup/githubChecks.ts
 var TOKEN_FIX = 'Create a fine-grained GitHub token for this one repository with "Contents: Read and write" and paste it on the GITHUB_TOKEN line of the settings file (setup_wizard step open-env). Never paste it into the chat.';
 async function runGitHubChecks(env, context2) {
-  const repo = usableEnvValue(env, "GITHUB_REPO");
+  const repo = usableEnvValue2(env, "GITHUB_REPO");
   if (repo === void 0) {
     return checkGroup([repoNotSet(env)], skipChecks(["github.auth", "github.push"], "github.repo"));
   }
@@ -45789,162 +47395,11 @@ function osFamilyOf(platform) {
 function isSetupGuideId(value) {
   return SETUP_GUIDE_IDS.includes(value);
 }
-function nodeGuideFor(os6) {
-  return os6 === "windows" ? "node-windows" : "node-macos";
+function nodeGuideFor(os8) {
+  return os8 === "windows" ? "node-windows" : "node-macos";
 }
-function gitGuideFor(os6) {
-  return os6 === "windows" ? "git-windows" : "git-macos";
-}
-
-// src/setup/siteFileChecks.ts
-import { existsSync as existsSync4, statSync } from "node:fs";
-import { readFile as readFile7 } from "node:fs/promises";
-import path19 from "node:path";
-
-// src/site/jsonc.ts
-function parseJsonc(text) {
-  return JSON.parse(removeTrailingCommas(removeComments(text)));
-}
-function removeComments(text) {
-  let output2 = "";
-  for (let index = 0; index < text.length; ) {
-    const token = readCommentOrChar(text, index);
-    output2 += token.text;
-    index = token.next;
-  }
-  return output2;
-}
-function readCommentOrChar(text, index) {
-  const pair = text.slice(index, index + 2);
-  if (text[index] === '"') {
-    const end = endOfString(text, index);
-    return { text: text.slice(index, end), next: end };
-  }
-  if (pair === "//") {
-    const end = text.indexOf("\n", index);
-    return { text: "", next: end === -1 ? text.length : end };
-  }
-  if (pair === "/*") {
-    const end = text.indexOf("*/", index + 2);
-    return { text: " ", next: end === -1 ? text.length : end + 2 };
-  }
-  return { text: text.charAt(index), next: index + 1 };
-}
-function removeTrailingCommas(text) {
-  let output2 = "";
-  for (let index = 0; index < text.length; ) {
-    const isString = text[index] === '"';
-    const end = isString ? endOfString(text, index) : index + 1;
-    const isTrailingComma = text[index] === "," && /^\s*[}\]]/.test(text.slice(end));
-    output2 += isTrailingComma ? "" : text.slice(index, end);
-    index = end;
-  }
-  return output2;
-}
-function endOfString(text, start) {
-  let index = start + 1;
-  while (index < text.length && text[index] !== '"') {
-    index += text[index] === "\\" ? 2 : 1;
-  }
-  return Math.min(index + 1, text.length);
-}
-
-// src/site/wranglerConfig.ts
-var WRANGLER_CONFIG_FILE_NAMES = ["wrangler.jsonc", "wrangler.json"];
-function readWranglerSettings(text) {
-  const parsed = parseJsonc(text);
-  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-    throw new SyntaxError("wrangler config is not an object");
-  }
-  return parsed;
-}
-function setWranglerValue(text, key, value) {
-  const json2 = JSON.stringify(value);
-  const existing = new RegExp(`("${key}"\\s*:\\s*)("(?:[^"\\\\]|\\\\.)*"|true|false|null|-?\\d+(?:\\.\\d+)?)`);
-  const edited = existing.test(text) ? text.replace(existing, (_match, prefix) => `${prefix}${json2}`) : insertAfterOpeningBrace(text, `"${key}": ${json2}`);
-  if (readWranglerSettings(edited)[key] !== value) {
-    throw new SyntaxError(`could not set ${key} in wrangler config`);
-  }
-  return edited;
-}
-function insertAfterOpeningBrace(text, entry) {
-  const brace = text.indexOf("{");
-  const hasOtherKeys = Object.keys(readWranglerSettings(text)).length > 0;
-  return `${text.slice(0, brace + 1)}
-  ${entry}${hasOtherKeys ? "," : "\n"}${text.slice(brace + 1)}`;
-}
-
-// src/setup/siteFileChecks.ts
-var LOCKFILE_NAME = "package-lock.json";
-var INSTALLED_MARKER = path19.join("node_modules", ".package-lock.json");
-async function runSiteFileChecks(siteFolder) {
-  const dependencies = checkSiteDependencies(siteFolder);
-  const previewUrls = await checkPreviewUrls(siteFolder);
-  return checkGroup(dependencies === void 0 ? [previewUrls] : [dependencies, previewUrls]);
-}
-function checkSiteDependencies(siteFolder) {
-  if (!existsSync4(path19.join(siteFolder, "package.json"))) {
-    return void 0;
-  }
-  const lockfile = path19.join(siteFolder, LOCKFILE_NAME);
-  const marker = path19.join(siteFolder, INSTALLED_MARKER);
-  if (!existsSync4(lockfile)) {
-    return dependenciesFailure("broken", "The list of exact package versions (package-lock.json) is missing, so the website can't be built the same way every time.");
-  }
-  if (!existsSync4(marker)) {
-    return dependenciesFailure("missing", "The tools that build the website aren't installed in its folder yet.");
-  }
-  if (statSync(lockfile).mtimeMs > statSync(marker).mtimeMs) {
-    return dependenciesFailure("broken", "The package list changed since the tools were installed, so they need updating.");
-  }
-  return passedCheck("site.dependencies", "The tools that build the website are installed.");
-}
-function dependenciesFailure(status, explanation) {
-  return failedCheck("site.dependencies", status, {
-    explanation,
-    fix: "Run setup_wizard step install-dependencies: it runs npm ci in the website folder (about a minute, needs the internet).",
-    humanMustAct: false,
-    wizardStep: "install-dependencies"
-  });
-}
-async function checkPreviewUrls(siteFolder) {
-  const configName = findWranglerConfigName(siteFolder);
-  if (configName === void 0) {
-    return previewUrlsFailure("missing", "The website's Cloudflare settings file (wrangler.jsonc) is missing.");
-  }
-  const settings = await readSettingsOrUndefined(path19.join(siteFolder, configName));
-  if (settings === void 0) {
-    return failedCheck("site.preview-urls", "broken", {
-      explanation: `The website's Cloudflare settings file (${configName}) is damaged.`,
-      fix: `Restore ${configName} from the site's history, or correct the file so it is valid JSON with comments.`,
-      humanMustAct: false
-    });
-  }
-  if (settings.preview_urls !== true) {
-    return previewUrlsFailure("broken", `Draft links are turned off in ${configName}, so a draft would have no link to look at.`);
-  }
-  return passedCheck("site.preview-urls", `Every uploaded draft gets its own link (${configName}).`);
-}
-function previewUrlsFailure(status, explanation) {
-  return failedCheck("site.preview-urls", status, {
-    explanation,
-    fix: "Run setup_wizard step enable-preview-urls: it turns on draft links in the Cloudflare settings file.",
-    humanMustAct: false,
-    wizardStep: "enable-preview-urls"
-  });
-}
-function findWranglerConfigName(siteFolder) {
-  return WRANGLER_CONFIG_FILE_NAMES.find((name) => existsSync4(path19.join(siteFolder, name)));
-}
-async function readSettingsOrUndefined(configPath) {
-  try {
-    return readWranglerSettings(await readFile7(configPath, "utf8"));
-  } catch (error62) {
-    if (error62 instanceof SyntaxError) {
-      return void 0;
-    }
-    throw error62;
-  }
+function gitGuideFor(os8) {
+  return os8 === "windows" ? "git-windows" : "git-macos";
 }
 
 // src/setup/gitIdentity.ts
@@ -46018,7 +47473,7 @@ function envBroken(explanation) {
   });
 }
 function checkEnvSiteFolder(env, siteFolder) {
-  const configured = usableEnvValue(env, "SITE_SOURCE_DIR");
+  const configured = usableEnvValue2(env, "SITE_SOURCE_DIR");
   if (configured === void 0) {
     return void 0;
   }
@@ -46058,7 +47513,7 @@ async function checkGitIdentity(siteFolder, gitExecutable) {
 }
 
 // src/setup/setupTarget.ts
-import { existsSync as existsSync5 } from "node:fs";
+import { existsSync as existsSync7 } from "node:fs";
 async function resolveSetupTarget(request, locations) {
   if (request.folder !== void 0) {
     return resolveFromFolder(request.folder, locations);
@@ -46086,7 +47541,7 @@ async function resolveFromFolder(folder, locations) {
 }
 async function siteFromRegistration(registered) {
   const base = { siteId: registered.siteId, displayName: registered.displayName, folder: registered.folder };
-  const folderIsManagedSite = existsSync5(registered.folder) && hasSiteManifest(registered.folder);
+  const folderIsManagedSite = existsSync7(registered.folder) && hasSiteManifest(registered.folder);
   if (!folderIsManagedSite) {
     return { ...base, folderIsManagedSite };
   }
@@ -46126,7 +47581,7 @@ async function requireSetupSite(request, locations) {
 }
 
 // src/setup/toolChecks.ts
-import os4 from "node:os";
+import os6 from "node:os";
 var MINIMUM_NODE_VERSION = { major: 22, minor: 23, patch: 4 };
 var MINIMUM_NODE_TEXT = `${String(MINIMUM_NODE_VERSION.major)}.${String(MINIMUM_NODE_VERSION.minor)}.${String(MINIMUM_NODE_VERSION.patch)}`;
 var MINIMUM_GIT_VERSION = { major: 2, minor: 31 };
@@ -46170,7 +47625,7 @@ async function checkGitInstalled(gitExecutable, osFamily) {
 }
 async function readGitVersion(gitExecutable) {
   try {
-    const { stdout } = await runGit(["--version"], { cwd: os4.tmpdir(), gitExecutable });
+    const { stdout } = await runGit(["--version"], { cwd: os6.tmpdir(), gitExecutable });
     return parseGitVersion(stdout);
   } catch (error62) {
     if (error62 instanceof GitNotInstalledError || error62 instanceof GitCommandFailedError) {
@@ -46257,16 +47712,16 @@ function assembleSetupReport(osFamily, target, group) {
 }
 
 // src/setup/envFileCreation.ts
-import { mkdir as mkdir3, readFile as readFile8, writeFile as writeFile4 } from "node:fs/promises";
-import path20 from "node:path";
+import { mkdir as mkdir4, readFile as readFile12, writeFile as writeFile6 } from "node:fs/promises";
+import path28 from "node:path";
 var ENV_TEMPLATE_FILE_NAME = ".env.example";
 var OWNER_ONLY_FILE = 384;
 var OWNER_ONLY_FOLDER = 448;
 async function createSiteEnvFile(request) {
   const text = fillEnvTemplate(await readEnvTemplate(request.templatePath), request.prefill);
   try {
-    await mkdir3(path20.dirname(request.envPath), { recursive: true, mode: OWNER_ONLY_FOLDER });
-    await writeFile4(request.envPath, text, { encoding: "utf8", flag: "wx", mode: OWNER_ONLY_FILE });
+    await mkdir4(path28.dirname(request.envPath), { recursive: true, mode: OWNER_ONLY_FOLDER });
+    await writeFile6(request.envPath, text, { encoding: "utf8", flag: "wx", mode: OWNER_ONLY_FILE });
     return true;
   } catch (error62) {
     if (hasErrorCode(error62, "EEXIST")) {
@@ -46277,7 +47732,7 @@ async function createSiteEnvFile(request) {
 }
 async function readEnvTemplate(templatePath) {
   try {
-    return await readFile8(templatePath, "utf8");
+    return await readFile12(templatePath, "utf8");
   } catch (error62) {
     throw new EnvTemplateMissingError(templatePath, error62);
   }
@@ -46318,13 +47773,13 @@ function assertNoSecretInInput(fields) {
 }
 
 // src/setup/wizardEnvSteps.ts
-import { existsSync as existsSync6 } from "node:fs";
-import path21 from "node:path";
+import { existsSync as existsSync8 } from "node:fs";
+import path29 from "node:path";
 var SAVE_SHORTCUT = { darwin: "Command+S", win32: "Ctrl+S" };
 async function createEnvStep(request, dependencies) {
   const site = await requireSetupSite(request, dependencies.locations);
   const envPath = siteEnvFilePath(dependencies.locations, site.siteId);
-  const templatePath = path21.join(dependencies.pluginRoot, ENV_TEMPLATE_FILE_NAME);
+  const templatePath = path29.join(dependencies.pluginRoot, ENV_TEMPLATE_FILE_NAME);
   const created = await createSiteEnvFile({ envPath, templatePath, prefill: envPrefillFor(site) });
   await dependencies.launchProcess(editorCommandFor(dependencies.platform, envPath));
   const opened = openedMessage(dependencies.platform);
@@ -46334,7 +47789,7 @@ async function createEnvStep(request, dependencies) {
 async function openEnvStep(request, dependencies) {
   const site = await requireSetupSite(request, dependencies.locations);
   const envPath = siteEnvFilePath(dependencies.locations, site.siteId);
-  if (!existsSync6(envPath)) {
+  if (!existsSync8(envPath)) {
     return createEnvStep(request, dependencies);
   }
   await dependencies.launchProcess(editorCommandFor(dependencies.platform, envPath));
@@ -46362,8 +47817,8 @@ function freeTextFieldsOf(request) {
 }
 
 // src/create/unfinishedSite.ts
-import { readdir as readdir2, rm as rm2 } from "node:fs/promises";
-import path22 from "node:path";
+import { readdir as readdir3, rm as rm4 } from "node:fs/promises";
+import path30 from "node:path";
 
 // src/create/errors.ts
 var SiteAlreadyManagedError = class extends SiteError {
@@ -46453,13 +47908,13 @@ async function writeSiteOrUndo(prepared, write) {
 }
 async function removeUnfinishedSite(prepared) {
   if (prepared.createdFolder) {
-    await rm2(prepared.folder, { recursive: true, force: true });
+    await rm4(prepared.folder, { recursive: true, force: true });
     return;
   }
   const before = new Set(prepared.existingEntries);
-  const now = await readdir2(prepared.folder);
+  const now = await readdir3(prepared.folder);
   const added = now.filter((name) => !before.has(name) && !PRESERVED_ENTRIES.has(name));
-  await Promise.all(added.map((name) => rm2(path22.join(prepared.folder, name), { recursive: true, force: true })));
+  await Promise.all(added.map((name) => rm4(path30.join(prepared.folder, name), { recursive: true, force: true })));
 }
 var PRESERVED_ENTRIES = /* @__PURE__ */ new Set([".DS_Store", ".localized", "Thumbs.db", "desktop.ini"]);
 function isFileSystemError(error62) {
@@ -46486,7 +47941,7 @@ async function chooseFirstCommitIdentity(request, homeDir, gitExecutable) {
 }
 
 // src/site/sitePlan.ts
-import path23 from "node:path";
+import path31 from "node:path";
 
 // src/site/presets.ts
 var SITE_PRESETS = ["author", "small-business", "portfolio", "event", "blank"];
@@ -46598,9 +48053,9 @@ var SitePlanBuilder = class {
     const kind = kindOf(item);
     const isHome = kind === "home" && parentPath === "" && !this.#hasHome;
     this.#hasHome ||= isHome;
-    const path43 = isHome ? "/" : `${parentPath}/${this.#claimSlug(item.title, parentPath)}`;
-    this.pages.push({ path: path43, title: item.title, kind: isHome || kind !== "home" ? kind : "generic", inMenu });
-    return path43;
+    const path49 = isHome ? "/" : `${parentPath}/${this.#claimSlug(item.title, parentPath)}`;
+    this.pages.push({ path: path49, title: item.title, kind: isHome || kind !== "home" ? kind : "generic", inMenu });
+    return path49;
   }
   #addSection(item, children) {
     const sectionPath = `/${this.#claimSlug(item.title, "")}`;
@@ -46620,7 +48075,7 @@ var SitePlanBuilder = class {
     return existing;
   }
 };
-function pageFileRelativePath(pagePath, flavor = path23) {
+function pageFileRelativePath(pagePath, flavor = path31) {
   const segments = pagePath === "/" ? ["index"] : pagePath.split("/").filter((segment) => segment !== "");
   const fileName = `${segments.pop() ?? "index"}.md`;
   return flavor.join("src", "content", "pages", ...segments, fileName);
@@ -46676,12 +48131,12 @@ async function assertSiteIdFree(locations, siteId, folder) {
 }
 
 // src/create/siteFolder.ts
-import { mkdir as mkdir4, readdir as readdir4, stat as stat3 } from "node:fs/promises";
-import path25 from "node:path";
+import { mkdir as mkdir5, readdir as readdir5, stat as stat4 } from "node:fs/promises";
+import path33 from "node:path";
 
 // src/config/websiteMarkers.ts
-import { readdir as readdir3 } from "node:fs/promises";
-import path24 from "node:path";
+import { readdir as readdir4 } from "node:fs/promises";
+import path32 from "node:path";
 var GENERATOR_MARKER_FILES = [
   { generator: "astro", fileNames: ["astro.config.mjs", "astro.config.js", "astro.config.ts", "astro.config.mts", "astro.config.cjs"] },
   { generator: "eleventy", fileNames: ["eleventy.config.js", "eleventy.config.mjs", "eleventy.config.cjs", ".eleventy.js"] },
@@ -46696,7 +48151,7 @@ var HTML_EXTENSIONS = /* @__PURE__ */ new Set([".html", ".htm"]);
 var HTML_SEARCH_DEPTH = 3;
 var HTML_COUNT_LIMIT = 1e3;
 async function inspectFolderContents(folder) {
-  const entries = await readdir3(folder, { withFileTypes: true });
+  const entries = await readdir4(folder, { withFileTypes: true });
   const fileNames = new Set(entries.filter((entry) => entry.isFile()).map((entry) => entry.name));
   const htmlPageCount = await countHtmlPages(folder, entries, HTML_SEARCH_DEPTH);
   const marker = GENERATOR_MARKER_FILES.find(({ fileNames: markers }) => markers.some((name) => fileNames.has(name)));
@@ -46707,26 +48162,26 @@ async function inspectFolderContents(folder) {
   };
 }
 async function listVisibleEntryNames(folder) {
-  return visibleNames(await readdir3(folder, { withFileTypes: true }));
+  return visibleNames(await readdir4(folder, { withFileTypes: true }));
 }
 function visibleNames(entries) {
   return entries.map((entry) => entry.name).filter((name) => !SYSTEM_ENTRY_NAMES.has(name));
 }
 async function countHtmlPages(folder, entries, depthLeft) {
-  let count = entries.filter((entry) => entry.isFile() && HTML_EXTENSIONS.has(path24.extname(entry.name).toLowerCase())).length;
+  let count = entries.filter((entry) => entry.isFile() && HTML_EXTENSIONS.has(path32.extname(entry.name).toLowerCase())).length;
   const subfolders = entries.filter((entry) => entry.isDirectory() && !SKIPPED_FOLDER_NAMES.has(entry.name));
   for (const subfolder of depthLeft > 1 ? subfolders : []) {
     if (count >= HTML_COUNT_LIMIT) {
       break;
     }
-    const subfolderPath = path24.join(folder, subfolder.name);
+    const subfolderPath = path32.join(folder, subfolder.name);
     count += await countHtmlPages(subfolderPath, await readSubfolderEntries(subfolderPath), depthLeft - 1);
   }
   return Math.min(count, HTML_COUNT_LIMIT);
 }
 async function readSubfolderEntries(subfolderPath) {
   try {
-    return await readdir3(subfolderPath, { withFileTypes: true });
+    return await readdir4(subfolderPath, { withFileTypes: true });
   } catch (error62) {
     if (hasErrorCode(error62, "EACCES") || hasErrorCode(error62, "EPERM")) {
       return [];
@@ -46737,10 +48192,10 @@ async function readSubfolderEntries(subfolderPath) {
 
 // src/create/siteFolder.ts
 async function prepareSiteFolder(folder, homeDir, adopt) {
-  if (!path25.isAbsolute(folder)) {
+  if (!path33.isAbsolute(folder)) {
     throw new RelativeFolderError(folder);
   }
-  const resolved = path25.resolve(folder);
+  const resolved = path33.resolve(folder);
   const unsafeReason = findUnsafeFolderReason(resolved, homeDir);
   if (unsafeReason) {
     throw new UnsafeSiteFolderError(resolved, unsafeReason);
@@ -46753,7 +48208,7 @@ async function prepareSiteFolder(folder, homeDir, adopt) {
   if (visibleEntries.length > 0 && !adopt) {
     throw new FolderNotEmptyError(resolved, visibleEntries.length);
   }
-  return { folder: resolved, createdFolder, existingEntries: await readdir4(resolved) };
+  return { folder: resolved, createdFolder, existingEntries: await readdir5(resolved) };
 }
 async function createFolderIfMissing(folder) {
   const existing = await statOrUndefined(folder);
@@ -46763,15 +48218,15 @@ async function createFolderIfMissing(folder) {
     }
     return false;
   }
-  if ((await statOrUndefined(path25.dirname(folder)))?.isDirectory() !== true) {
+  if ((await statOrUndefined(path33.dirname(folder)))?.isDirectory() !== true) {
     throw new ParentFolderNotFoundError(folder);
   }
-  await mkdir4(folder);
+  await mkdir5(folder);
   return true;
 }
 async function statOrUndefined(target) {
   try {
-    return await stat3(target);
+    return await stat4(target);
   } catch (error62) {
     if (hasErrorCode(error62, "ENOENT") || hasErrorCode(error62, "ENOTDIR")) {
       return void 0;
@@ -46781,8 +48236,8 @@ async function statOrUndefined(target) {
 }
 
 // src/create/siteFiles.ts
-import { mkdir as mkdir5, readFile as readFile9, writeFile as writeFile5 } from "node:fs/promises";
-import path26 from "node:path";
+import { mkdir as mkdir6, readFile as readFile13, writeFile as writeFile7 } from "node:fs/promises";
+import path34 from "node:path";
 
 // src/site/frontmatter.ts
 function renderMarkdownPage(data, body) {
@@ -46968,8 +48423,8 @@ ${entry}
 }
 
 // src/create/siteFiles.ts
-var SITE_DATA_RELATIVE_PATH = path26.join("src", "data", "site.json");
-var DECISIONS_RELATIVE_PATH = path26.join("spec", "decisions.md");
+var SITE_DATA_RELATIVE_PATH = path34.join("src", "data", "site.json");
+var DECISIONS_RELATIVE_PATH = path34.join("spec", "decisions.md");
 var PACKAGE_FILES = ["package.json", "package-lock.json"];
 var WRANGLER_FILE = "wrangler.jsonc";
 var FILES_ONLY_CREATE_SITE_WRITES = [MANIFEST_FILE_NAME, SITE_BRIEF_RELATIVE_PATH, DECISIONS_RELATIVE_PATH, CHANGELOG_RELATIVE_PATH];
@@ -47001,24 +48456,24 @@ function placeholderContextFor({ manifest, facts, plan, publicEmail }) {
 }
 async function writeGeneratedFiles(folder, files) {
   for (const [relativePath, text] of files) {
-    const target = path26.join(folder, relativePath);
-    await mkdir5(path26.dirname(target), { recursive: true });
-    await writeFile5(target, text, "utf8");
+    const target = path34.join(folder, relativePath);
+    await mkdir6(path34.dirname(target), { recursive: true });
+    await writeFile7(target, text, "utf8");
   }
 }
 async function nameTemplateCopy(folder, siteId) {
   for (const fileName of PACKAGE_FILES) {
-    const filePath = path26.join(folder, fileName);
-    const data = JSON.parse(await readFile9(filePath, "utf8"));
+    const filePath = path34.join(folder, fileName);
+    const data = JSON.parse(await readFile13(filePath, "utf8"));
     data.name = siteId;
     const root = data.packages?.[""];
     if (root !== void 0) {
       root.name = siteId;
     }
-    await writeFile5(filePath, toJsonText(data), "utf8");
+    await writeFile7(filePath, toJsonText(data), "utf8");
   }
-  const wranglerPath = path26.join(folder, WRANGLER_FILE);
-  await writeFile5(wranglerPath, setWranglerValue(await readFile9(wranglerPath, "utf8"), "name", siteId), "utf8");
+  const wranglerPath = path34.join(folder, WRANGLER_FILE);
+  await writeFile7(wranglerPath, setWranglerValue(await readFile13(wranglerPath, "utf8"), "name", siteId), "utf8");
 }
 function toJsonText(value) {
   return `${JSON.stringify(value, null, 2)}
@@ -47026,9 +48481,9 @@ function toJsonText(value) {
 }
 
 // src/create/templateCopy.ts
-import { constants, existsSync as existsSync7 } from "node:fs";
-import { copyFile, mkdir as mkdir6, readdir as readdir5 } from "node:fs/promises";
-import path27 from "node:path";
+import { constants, existsSync as existsSync9 } from "node:fs";
+import { copyFile, mkdir as mkdir7, readdir as readdir6 } from "node:fs/promises";
+import path35 from "node:path";
 var SKIPPED_TEMPLATE_ENTRIES = /* @__PURE__ */ new Set(["node_modules", "dist", ".astro", ".wrangler", ".DS_Store"]);
 async function listTemplateFiles(templatePath) {
   try {
@@ -47038,25 +48493,25 @@ async function listTemplateFiles(templatePath) {
   }
 }
 async function listFilesBelow(root, relativeFolder) {
-  const entries = await readdir5(path27.join(root, relativeFolder), { withFileTypes: true });
+  const entries = await readdir6(path35.join(root, relativeFolder), { withFileTypes: true });
   const kept = entries.filter((entry) => !SKIPPED_TEMPLATE_ENTRIES.has(entry.name));
   const nested = await Promise.all(kept.map((entry) => {
-    const relativePath = path27.join(relativeFolder, entry.name);
+    const relativePath = path35.join(relativeFolder, entry.name);
     return entry.isDirectory() ? listFilesBelow(root, relativePath) : Promise.resolve(entry.isFile() ? [relativePath] : []);
   }));
   return nested.flat().sort();
 }
 function assertNoExistingFiles(folder, relativePaths) {
-  const conflicts = relativePaths.filter((relativePath) => existsSync7(path27.join(folder, relativePath)));
+  const conflicts = relativePaths.filter((relativePath) => existsSync9(path35.join(folder, relativePath)));
   if (conflicts.length > 0) {
     throw new TemplateConflictError(folder, conflicts);
   }
 }
 async function copyTemplateFiles(templatePath, folder, relativePaths) {
   for (const relativePath of relativePaths) {
-    const target = path27.join(folder, relativePath);
-    await mkdir6(path27.dirname(target), { recursive: true });
-    await copyFile(path27.join(templatePath, relativePath), target, constants.COPYFILE_EXCL);
+    const target = path35.join(folder, relativePath);
+    await mkdir7(path35.dirname(target), { recursive: true });
+    await copyFile(path35.join(templatePath, relativePath), target, constants.COPYFILE_EXCL);
   }
 }
 
@@ -47067,7 +48522,7 @@ async function createSite(request, dependencies) {
   const today = dependencies.now().toISOString().slice(0, 10);
   const design = designSite(request, await readThemeLibrary(dependencies.pluginRoot), today);
   const identity = await chooseFirstCommitIdentity(request, dependencies.homeDir, dependencies.gitExecutable);
-  await assertSiteIdFree(dependencies.locations, design.manifest.siteId, path28.resolve(request.folder));
+  await assertSiteIdFree(dependencies.locations, design.manifest.siteId, path36.resolve(request.folder));
   const prepared = await prepareSiteFolder(request.folder, dependencies.homeDir, request.adopt === true);
   const snapshot = await writeSiteOrUndo(prepared, () => buildSiteFiles(request, design, prepared, identity, dependencies));
   await registerSite(dependencies.locations, { siteId: design.manifest.siteId, displayName: design.manifest.displayName, folder: prepared.folder }, dependencies.now());
@@ -47104,7 +48559,7 @@ async function createEnvFileFor(request, design, folder, dependencies) {
     prefill.CONTACT_EMAIL = request.contactEmail.trim();
   }
   const envPath = siteEnvFilePath(dependencies.locations, siteId);
-  const created = await createSiteEnvFile({ envPath, templatePath: path28.join(dependencies.pluginRoot, ENV_TEMPLATE_FILE_NAME), prefill });
+  const created = await createSiteEnvFile({ envPath, templatePath: path36.join(dependencies.pluginRoot, ENV_TEMPLATE_FILE_NAME), prefill });
   return { path: envPath, created };
 }
 function describeCreatedSite({ prepared, design, envFile, snapshot, identity, setup }) {
@@ -47121,8 +48576,8 @@ function describeCreatedSite({ prepared, design, envFile, snapshot, identity, se
 }
 
 // src/interview/siteInterview.ts
-import { readFile as readFile10 } from "node:fs/promises";
-import path29 from "node:path";
+import { readFile as readFile14 } from "node:fs/promises";
+import path37 from "node:path";
 
 // src/interview/interviewQuestions.ts
 var INTERVIEW_GROUPS = ["Basics", "Structure", "Look", "Content", "Contact", "Hosting"];
@@ -47182,7 +48637,7 @@ function mergeKnownAnswers(fromBrief, fromRequest) {
 }
 async function answersFromBrief(folder) {
   const resolved = await assertExistingFolder(folder);
-  const text = await readBriefIfPresent(path29.join(resolved, SITE_BRIEF_RELATIVE_PATH));
+  const text = await readBriefIfPresent(path37.join(resolved, SITE_BRIEF_RELATIVE_PATH));
   if (text === void 0) {
     return {};
   }
@@ -47191,7 +48646,7 @@ async function answersFromBrief(folder) {
 }
 async function readBriefIfPresent(briefPath) {
   try {
-    return await readFile10(briefPath, "utf8");
+    return await readFile14(briefPath, "utf8");
   } catch (error62) {
     if (hasErrorCode(error62, "ENOENT")) {
       return void 0;
@@ -47276,39 +48731,6 @@ function describeCreatedSite2(site) {
   return `${created} ${describeSetupReport(site.setup)}`;
 }
 
-// src/logging/technicalLog.ts
-var LOG_PREFIX = "[cf-website-creator]";
-function logTechnicalDetail(error62) {
-  console.error(`${LOG_PREFIX} ${error62.code}: ${error62.technicalDetail}`);
-}
-
-// src/tools/toolResults.ts
-function successResult(message, details) {
-  const structuredContent = JSON.parse(JSON.stringify(details));
-  return {
-    content: [{ type: "text", text: message }, { type: "text", text: JSON.stringify(structuredContent, null, 2) }],
-    structuredContent
-  };
-}
-function siteErrorResult(error62) {
-  logTechnicalDetail(error62);
-  return {
-    isError: true,
-    content: [{ type: "text", text: error62.ownerMessage }],
-    structuredContent: { errorCode: error62.code }
-  };
-}
-async function runToolBody(body) {
-  try {
-    return await body();
-  } catch (error62) {
-    if (error62 instanceof SiteError) {
-      return siteErrorResult(error62);
-    }
-    throw error62;
-  }
-}
-
 // src/tools/siteCreationTools.ts
 var StartInterviewInput = external_exports.object({
   folder: external_exports.string().min(1).optional().describe("Full path of the folder for the new website; its spec/brief.md (if any) counts as known answers."),
@@ -47373,8 +48795,8 @@ function registerCreateSiteTool(server, dependencies) {
 }
 
 // src/config/siteDetection.ts
-import { readFile as readFile11 } from "node:fs/promises";
-import path30 from "node:path";
+import { readFile as readFile15 } from "node:fs/promises";
+import path38 from "node:path";
 async function detectSite(folder, context2) {
   if (folder === void 0) {
     return detectFromRegistry(context2.locations);
@@ -47407,7 +48829,7 @@ async function registerIfChanged(folder, manifest, context2) {
 }
 async function readSummaryIfPresent(folder) {
   try {
-    return await readFile11(path30.join(folder, SITE_SUMMARY_RELATIVE_PATH), "utf8");
+    return await readFile15(path38.join(folder, SITE_SUMMARY_RELATIVE_PATH), "utf8");
   } catch (error62) {
     if (hasErrorCode(error62, "ENOENT")) {
       return void 0;
@@ -47511,312 +48933,18 @@ function registerListSitesTool(server, dependencies) {
   }));
 }
 
-// src/history/siteChange.ts
-import { readFile as readFile12, writeFile as writeFile6 } from "node:fs/promises";
-import path32 from "node:path";
-
-// src/history/changelog.ts
-var CHANGELOG_HEADER = "# Changes\n\nWhat changed on this website, newest first. Written by cf-website-creator.\n";
-var BULLET_LINE = /^\s*[-*]\s+/;
-function changelogBullet(date5, description) {
-  return `- ${date5}: ${description.replace(/\s+/g, " ").trim()}`;
-}
-function addChangelogEntry(text, date5, description) {
-  const bullet = changelogBullet(date5, description);
-  const lines = (text ?? CHANGELOG_HEADER).replace(/\s+$/, "").split(/\r?\n/);
-  const firstBullet = lines.findIndex((line) => BULLET_LINE.test(line));
-  if (firstBullet === -1) {
-    return `${lines.join("\n")}
-
-${bullet}
-`;
-  }
-  return [...lines.slice(0, firstBullet), bullet, ...lines.slice(firstBullet)].join("\n") + "\n";
-}
-
-// src/config/siteEnvValues.ts
-import path31 from "node:path";
-async function readSiteEnvValues(locations, siteId) {
-  try {
-    return await readEnvFile(siteEnvFilePath(locations, siteId));
-  } catch (error62) {
-    if (error62 instanceof EnvFileNotFoundError || error62 instanceof EnvSyntaxError || error62 instanceof EnvFileUnreadableError) {
-      return void 0;
-    }
-    throw error62;
-  }
-}
-function usableEnvValue2(values, key) {
-  const rule = ENV_KEY_RULES.find((candidate) => candidate.key === key);
-  const value = rule === void 0 ? void 0 : effectiveEnvValue(values, rule);
-  return value === void 0 || rule?.findProblem?.(value, path31) !== void 0 ? void 0 : value;
-}
-
-// src/history/githubBackup.ts
-var NETWORK_TIMEOUT_MS = 6e4;
-async function readBackupRemote(siteId, settings) {
-  const values = await readSiteEnvValues(settings.locations, siteId);
-  if (values === void 0) {
-    return { kind: "not-configured", reason: "the website's settings file is missing or can't be read" };
-  }
-  const read = (key) => usableEnvValue2(values, key);
-  const repo = read("GITHUB_REPO");
-  if (repo === void 0) {
-    return { kind: "not-configured", reason: "no GitHub repository is set in the settings file" };
-  }
-  const branch = read("DEPLOY_MODE") === "git" ? read("GITHUB_DRAFT_BRANCH") : read("GITHUB_PRODUCTION_BRANCH");
-  return remoteForAuth({ repo, branch: branch ?? "main", auth: read("GIT_AUTH"), token: read("GITHUB_TOKEN") }, settings.githubWeb);
-}
-function remoteForAuth(choice, githubWeb) {
-  if (choice.auth === "ssh") {
-    return { kind: "configured", url: githubSshRemote(choice.repo), branch: choice.branch, extraEnv: { ...GIT_SSH_BATCH_ENVIRONMENT } };
-  }
-  if (choice.token === void 0) {
-    return { kind: "not-configured", reason: "the GitHub access key (GITHUB_TOKEN) is still empty in the settings file" };
-  }
-  const extraEnv = gitHttpsAuthEnvironment(githubWeb, new Secret(choice.token));
-  return { kind: "configured", url: githubHttpsRemote(githubWeb, choice.repo), branch: choice.branch, extraEnv };
-}
-async function pushToGitHub(folder, remote, gitExecutable) {
-  if (remote.kind === "not-configured") {
-    return { status: "not-configured", message: `Saved on this computer. Not copied to GitHub yet: ${remote.reason}.` };
-  }
-  try {
-    await runGit(["push", "--quiet", remote.url, `HEAD:refs/heads/${remote.branch}`], { cwd: folder, gitExecutable, extraEnv: remote.extraEnv, timeoutMs: NETWORK_TIMEOUT_MS });
-    return { status: "pushed", message: "Saved, and backed up to GitHub." };
-  } catch (error62) {
-    if (error62 instanceof GitCommandFailedError || error62 instanceof GitTimedOutError) {
-      logTechnicalDetail(error62);
-      return { status: "failed", message: "Saved on this computer. Copying it to GitHub didn't work just now (offline?); it goes along with the next change." };
-    }
-    throw error62;
-  }
-}
-
-// src/history/githubSync.ts
-var NOT_AN_ANCESTOR_EXIT_CODE = 1;
-async function syncFromGitHub(folder, remote, gitExecutable) {
-  if (remote.kind === "not-configured") {
-    return "not-configured";
-  }
-  const run = (args) => runGit(args, { cwd: folder, gitExecutable, extraEnv: remote.extraEnv, timeoutMs: NETWORK_TIMEOUT_MS });
-  const fetched = await fetchRemoteBranch(run, remote);
-  if (fetched !== "fetched") {
-    return fetched;
-  }
-  if (await isAncestor(run, "FETCH_HEAD", "HEAD")) {
-    return "up-to-date";
-  }
-  if (!await isAncestor(run, "HEAD", "FETCH_HEAD")) {
-    throw new SiteHistoryDivergedError(remote.branch);
-  }
-  await run(["merge", "--ff-only", "--quiet", "FETCH_HEAD"]);
-  return "fast-forwarded";
-}
-async function fetchRemoteBranch(run, remote) {
-  try {
-    const { stdout } = await run(["ls-remote", remote.url, `refs/heads/${remote.branch}`]);
-    if (stdout.trim() === "") {
-      return "no-backup-yet";
-    }
-    await run(["fetch", "--quiet", "--no-tags", remote.url, `refs/heads/${remote.branch}`]);
-    return "fetched";
-  } catch (error62) {
-    if (error62 instanceof GitCommandFailedError || error62 instanceof GitTimedOutError) {
-      logTechnicalDetail(error62);
-      return "unreachable";
-    }
-    throw error62;
-  }
-}
-async function isAncestor(run, ancestor, descendant) {
-  try {
-    await run(["merge-base", "--is-ancestor", ancestor, descendant]);
-    return true;
-  } catch (error62) {
-    if (error62 instanceof GitCommandFailedError && error62.exitCode === NOT_AN_ANCESTOR_EXIT_CODE) {
-      return false;
-    }
-    throw error62;
-  }
-}
-
-// src/history/siteChange.ts
-var OUTSIDE_CHANGES_MESSAGE = "Saved changes made outside Claude";
-async function requireEditableSite(folder) {
-  const resolved = await assertExistingFolder(folder);
-  if (!hasSiteManifest(resolved)) {
-    throw new NotAManagedSiteError(resolved);
-  }
-  if (!hasGitRepository(resolved)) {
-    throw new NoSiteHistoryError(resolved);
-  }
-  return { folder: resolved, manifest: await readSiteManifest(resolved) };
-}
-async function saveSiteChange(site, change, dependencies) {
-  const remote = await readBackupRemote(site.manifest.siteId, { locations: dependencies.locations, githubWeb: dependencies.endpoints.githubWeb });
-  const savedOutsideChanges = await snapshotOutsideChanges(site.folder, dependencies.gitExecutable);
-  const sync = await syncOncePerSession(site.folder, remote, dependencies);
-  const result = await applyOrDiscard(site.folder, change.apply, dependencies.gitExecutable);
-  const description = change.describe(result);
-  const version2 = await recordChange(site.folder, description, dependencies);
-  const backup = await pushToGitHub(site.folder, remote, dependencies.gitExecutable);
-  return { result, saved: { version: version2, description, savedOutsideChanges, sync, backup } };
-}
-async function snapshotOutsideChanges(folder, gitExecutable) {
-  if (!await hasPendingChanges(folder, gitExecutable)) {
-    return false;
-  }
-  await snapshotAllChanges(folder, OUTSIDE_CHANGES_MESSAGE, gitExecutable);
-  return true;
-}
-async function syncOncePerSession(folder, remote, dependencies) {
-  if (dependencies.sessions.isSynced(folder)) {
-    return "already-synced";
-  }
-  const outcome = await syncFromGitHub(folder, remote, dependencies.gitExecutable);
-  if (outcome !== "unreachable") {
-    dependencies.sessions.markSynced(folder);
-  }
-  return outcome;
-}
-async function applyOrDiscard(folder, apply, gitExecutable) {
-  try {
-    return await apply();
-  } catch (error62) {
-    await discardUnsavedEdits(folder, gitExecutable);
-    throw error62;
-  }
-}
-async function recordChange(folder, description, dependencies) {
-  const now = dependencies.now();
-  await prependChangelogLine(folder, now.toISOString().slice(0, 10), description);
-  await writeSiteSummary(folder, now);
-  const snapshot = await snapshotAllChanges(folder, description, dependencies.gitExecutable);
-  return snapshot.commit;
-}
-async function prependChangelogLine(folder, date5, description) {
-  const changelogPath = path32.join(folder, CHANGELOG_RELATIVE_PATH);
-  await writeFile6(changelogPath, addChangelogEntry(await readTextIfPresent(changelogPath), date5, description), "utf8");
-}
-async function readTextIfPresent(filePath) {
-  try {
-    return await readFile12(filePath, "utf8");
-  } catch (error62) {
-    if (hasErrorCode(error62, "ENOENT")) {
-      return void 0;
-    }
-    throw error62;
-  }
-}
-
 // src/sandbox/siteSandbox.ts
 import { lstat } from "node:fs/promises";
-import path34 from "node:path";
-
-// src/sandbox/errors.ts
-var PathOutsideSiteError = class extends SiteError {
-  code = "PATH_OUTSIDE_SITE";
-  constructor(requested, siteRoot) {
-    super(
-      "That file isn't inside the website folder, so I won't touch it. I can only read and change the website's own files.",
-      `Path ${JSON.stringify(requested)} resolves outside the site root ${siteRoot}`
-    );
-  }
-};
-var InvalidSitePathError = class extends SiteError {
-  code = "INVALID_SITE_PATH";
-  constructor(requested, reason) {
-    super(
-      `"${requested}" isn't a file name I can use in the website folder (${reason}). Use a path inside the site like src/content/pages/about.md.`,
-      `Rejected site path ${JSON.stringify(requested)}: ${reason}`
-    );
-  }
-};
-var ProtectedSitePathError = class extends SiteError {
-  code = "PROTECTED_SITE_PATH";
-  constructor(requested, protectedPart) {
-    super(
-      `"${requested}" belongs to the website's machinery (${protectedPart}), not its content, so I leave it alone.`,
-      `Path ${JSON.stringify(requested)} touches the protected entry ${protectedPart}`
-    );
-  }
-};
-var SymlinkInSitePathError = class extends SiteError {
-  code = "SYMLINK_IN_SITE_PATH";
-  constructor(requested, linkPath) {
-    super(
-      `"${requested}" goes through a shortcut (link) to somewhere else, so I won't follow it. Only real files inside the website folder can be changed.`,
-      `Path ${JSON.stringify(requested)} passes through the symbolic link ${linkPath}`
-    );
-  }
-};
-var SiteFileNotFoundError = class extends SiteError {
-  code = "SITE_FILE_NOT_FOUND";
-  constructor(relativePath) {
-    super(`There's no file called ${relativePath} in the website folder.`, `File not found in site: ${relativePath}`);
-  }
-};
-var NotASiteFileError = class extends SiteError {
-  code = "NOT_A_SITE_FILE";
-  constructor(relativePath) {
-    super(`${relativePath} is a folder, not a file. Name one file inside it.`, `Not a regular file: ${relativePath}`);
-  }
-};
-var SiteFileTooLargeError = class extends SiteError {
-  code = "SITE_FILE_TOO_LARGE";
-  constructor(relativePath, bytes, limitBytes) {
-    super(
-      `${relativePath} is too big to handle as text (${String(Math.round(bytes / 1024))} KB). Pictures go in with add_image instead.`,
-      `${relativePath} is ${String(bytes)} bytes; text file limit is ${String(limitBytes)}`
-    );
-  }
-};
-var NotATextFileError = class extends SiteError {
-  code = "NOT_A_TEXT_FILE";
-  constructor(relativePath) {
-    super(
-      `${relativePath} isn't a text file (it looks like a picture or another binary file), so I can't show or edit it as text.`,
-      `${relativePath} contains NUL bytes or is not valid UTF-8`
-    );
-  }
-};
-var EditTextNotFoundError = class extends SiteError {
-  code = "EDIT_TEXT_NOT_FOUND";
-  constructor(relativePath) {
-    super(
-      `I couldn't find the text to replace in ${relativePath}, so nothing changed. Read the file again and copy the exact text.`,
-      `old_text not found in ${relativePath}`
-    );
-  }
-};
-var EditTextAmbiguousError = class extends SiteError {
-  code = "EDIT_TEXT_AMBIGUOUS";
-  constructor(relativePath, occurrences) {
-    super(
-      `The text to replace appears ${String(occurrences)} times in ${relativePath}, so I didn't guess which one. Include a little more of the surrounding text.`,
-      `old_text occurs ${String(occurrences)} times in ${relativePath}`
-    );
-  }
-};
-var ConfirmationRequiredError = class extends SiteError {
-  code = "CONFIRMATION_REQUIRED";
-  constructor(action) {
-    super(
-      `${action} needs the owner's clear yes first. Ask them, and only if they agree, call again with confirm: true.`,
-      `${action} called without confirm: true`
-    );
-  }
-};
+import path40 from "node:path";
 
 // src/sandbox/sitePath.ts
-import path33 from "node:path";
+import path39 from "node:path";
 var PROTECTED_ANYWHERE = [".git", "node_modules"];
 var PROTECTED_AT_TOP = ["dist", ".astro", ".wrangler"];
 var SECRET_FILE = /^(?:\.env|\.dev\.vars)(?:\..*)?$/i;
 var WINDOWS_RESERVED_NAME = /^(?:con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\..*)?$/i;
 var FORBIDDEN_CHARACTERS = /[<>:"|?*\p{Cc}]/u;
-function siteRelativeSegments(siteRoot, requested, flavor = path33) {
+function siteRelativeSegments(siteRoot, requested, flavor = path39) {
   if (requested.trim() === "") {
     throw new InvalidSitePathError(requested, "the name is empty");
   }
@@ -47877,11 +49005,11 @@ function toPortablePath(segments) {
 async function resolveSitePath(siteRoot, requested) {
   const segments = siteRelativeSegments(siteRoot, requested);
   await assertNoLinkAlong(siteRoot, segments, requested);
-  return { siteRoot, absolute: path34.join(siteRoot, ...segments), relative: toPortablePath(segments) };
+  return { siteRoot, absolute: path40.join(siteRoot, ...segments), relative: toPortablePath(segments) };
 }
 async function assertNoLinkAlong(siteRoot, segments, requested) {
   for (let depth = 1; depth <= segments.length; depth += 1) {
-    const partial2 = path34.join(siteRoot, ...segments.slice(0, depth));
+    const partial2 = path40.join(siteRoot, ...segments.slice(0, depth));
     const stats = await lstatIfPresent(partial2);
     if (stats === void 0) {
       return;
@@ -47919,34 +49047,34 @@ async function assertWritableSiteFile(sitePath) {
 }
 
 // src/sandbox/siteTextFiles.ts
-import { mkdir as mkdir7, readFile as readFile13, rm as rm3, writeFile as writeFile7 } from "node:fs/promises";
-import path35 from "node:path";
+import { mkdir as mkdir8, readFile as readFile16, rm as rm5, writeFile as writeFile8 } from "node:fs/promises";
+import path41 from "node:path";
 var MAX_TEXT_FILE_BYTES = 1024 * 1024;
 async function readSiteTextFile2(siteRoot, requested) {
   const sitePath = await resolveSitePath(siteRoot, requested);
   const stats = await assertExistingSiteFile(sitePath);
   assertTextSize(sitePath.relative, stats.size);
-  return { relative: sitePath.relative, text: decodeText(sitePath.relative, await readFile13(sitePath.absolute)) };
+  return { relative: sitePath.relative, text: decodeText(sitePath.relative, await readFile16(sitePath.absolute)) };
 }
 async function writeSiteTextFile(siteRoot, requested, text) {
   const sitePath = await resolveSitePath(siteRoot, requested);
   assertTextSize(sitePath.relative, Buffer.byteLength(text, "utf8"));
   await assertWritableSiteFile(sitePath);
-  await mkdir7(path35.dirname(sitePath.absolute), { recursive: true });
-  await writeFile7(sitePath.absolute, text, "utf8");
+  await mkdir8(path41.dirname(sitePath.absolute), { recursive: true });
+  await writeFile8(sitePath.absolute, text, "utf8");
   return sitePath;
 }
 async function writeSiteBinaryFile(siteRoot, requested, bytes) {
   const sitePath = await resolveSitePath(siteRoot, requested);
   await assertWritableSiteFile(sitePath);
-  await mkdir7(path35.dirname(sitePath.absolute), { recursive: true });
-  await writeFile7(sitePath.absolute, bytes);
+  await mkdir8(path41.dirname(sitePath.absolute), { recursive: true });
+  await writeFile8(sitePath.absolute, bytes);
   return sitePath;
 }
 async function deleteSiteFile(siteRoot, requested) {
   const sitePath = await resolveSitePath(siteRoot, requested);
   await assertExistingSiteFile(sitePath);
-  await rm3(sitePath.absolute);
+  await rm5(sitePath.absolute);
   return sitePath.relative;
 }
 function replaceExactlyOnce(relative, text, oldText, newText) {
@@ -47980,7 +49108,7 @@ function decodeText(relative, bytes) {
 }
 
 // src/site/siteFileRules.ts
-import path37 from "node:path";
+import path43 from "node:path";
 
 // src/site/menuEdits.ts
 function sameTitle(first, second) {
@@ -48197,8 +49325,8 @@ function renderPageDocument(relativePath, page) {
 }
 
 // src/site/siteStructure.ts
-import { readFile as readFile14 } from "node:fs/promises";
-import path36 from "node:path";
+import { readFile as readFile17 } from "node:fs/promises";
+import path42 from "node:path";
 
 // src/site/redirects.ts
 var PERMANENT = 301;
@@ -48225,7 +49353,7 @@ function applyOneChange(rules, change) {
 }
 
 // src/site/siteStructure.ts
-var REDIRECTS_RELATIVE_PATH = path36.join("public", "_redirects");
+var REDIRECTS_RELATIVE_PATH = path42.join("public", "_redirects");
 async function loadSiteStructure(folder) {
   const [navigation, pages] = await Promise.all([readNavigationFile(folder), listSitePages(folder)]);
   return { folder, navigation, pages };
@@ -48284,7 +49412,7 @@ async function updateRedirects(folder, changes, newPagePaths = []) {
 }
 async function readRedirectsText(folder) {
   try {
-    return await readFile14(path36.join(folder, REDIRECTS_RELATIVE_PATH), "utf8");
+    return await readFile17(path42.join(folder, REDIRECTS_RELATIVE_PATH), "utf8");
   } catch (error62) {
     if (hasErrorCode(error62, "ENOENT")) {
       return "";
@@ -48432,33 +49560,10 @@ async function assertDeletionKeepsMenu(folder, relativePath) {
   if (match?.[1] === void 0) {
     return;
   }
-  const pagePath = pagePathOfFile(match[1].split("/").join(path37.sep));
+  const pagePath = pagePathOfFile(match[1].split("/").join(path43.sep));
   const { navigation } = await loadSiteStructure(folder);
   if (menuPlacementOf(navigation, pagePath) !== void 0) {
     throw new PageStillInMenuError(pagePath);
-  }
-}
-
-// src/tools/siteChangeResults.ts
-var SiteFolderField = external_exports.string().min(1).describe("Full path of the website folder, as detect_site returned it.");
-var ConfirmField = external_exports.boolean().optional().describe("true only after the owner clearly said yes to exactly this in the conversation. Without it nothing is changed.");
-async function changeSiteAndReport(folder, change, dependencies) {
-  const site = await requireEditableSite(folder);
-  const { result, saved } = await saveSiteChange(site, { apply: () => change.apply(site), describe: change.describe }, dependencies);
-  return successResult(`${change.tell(result)} ${describeSavedChange(saved)}`, { ...result, saved });
-}
-function describeSavedChange(saved) {
-  const notes = [
-    saved.sync === "fast-forwarded" ? "First brought in the newer version from GitHub." : "",
-    saved.savedOutsideChanges ? "Changes made outside Claude were saved as their own version first." : "",
-    saved.backup.message,
-    "Nothing is live yet: the owner sees it in the next draft."
-  ];
-  return notes.filter((note) => note !== "").join(" ");
-}
-function assertConfirmed(confirm, action) {
-  if (confirm !== true) {
-    throw new ConfirmationRequiredError(action);
   }
 }
 
@@ -48484,9 +49589,9 @@ function registerReadFileTool(server) {
     description: "Reads one text file inside the website folder (pages, menu, settings, styles). Refuses anything outside the folder, links, and the protected folders.",
     inputSchema: ReadFileInput,
     annotations: { readOnlyHint: true }
-  }, ({ folder, path: path43 }) => runToolBody(async () => {
+  }, ({ folder, path: path49 }) => runToolBody(async () => {
     const site = await requireEditableSite(folder);
-    const file2 = await readSiteTextFile2(site.folder, path43);
+    const file2 = await readSiteTextFile2(site.folder, path49);
     return { content: [{ type: "text", text: file2.text }], structuredContent: { path: file2.relative } };
   }));
 }
@@ -48496,10 +49601,10 @@ function registerWriteFileTool(server, dependencies) {
     description: "Creates or replaces one text file inside the website folder, saved as a version first. Prefer the page, menu and theme tools; use this for styles and anything unusual. Pages, the menu and themes.json are checked against the same rules as the build.",
     inputSchema: WriteFileInput,
     annotations: WRITE_ANNOTATIONS
-  }, ({ folder, path: path43, content }) => runToolBody(() => changeSiteAndReport(folder, {
+  }, ({ folder, path: path49, content }) => runToolBody(() => changeSiteAndReport(folder, {
     apply: async (site) => {
-      assertSiteFileContentAllowed(path43, content);
-      return { path: (await writeSiteTextFile(site.folder, path43, content)).relative };
+      assertSiteFileContentAllowed(path49, content);
+      return { path: (await writeSiteTextFile(site.folder, path49, content)).relative };
     },
     describe: (result) => `Changed ${result.path}`,
     tell: (result) => `Saved ${result.path}.`
@@ -48511,9 +49616,9 @@ function registerEditFileTool(server, dependencies) {
     description: "Replaces one exact piece of text in a file inside the website folder (it must appear exactly once), saved as a version first. The result is checked like write_file.",
     inputSchema: EditFileInput,
     annotations: WRITE_ANNOTATIONS
-  }, ({ folder, path: path43, oldText, newText }) => runToolBody(() => changeSiteAndReport(folder, {
+  }, ({ folder, path: path49, oldText, newText }) => runToolBody(() => changeSiteAndReport(folder, {
     apply: async (site) => {
-      const file2 = await readSiteTextFile2(site.folder, path43);
+      const file2 = await readSiteTextFile2(site.folder, path49);
       const edited = replaceExactlyOnce(file2.relative, file2.text, oldText, newText);
       assertSiteFileContentAllowed(file2.relative, edited);
       return { path: (await writeSiteTextFile(site.folder, file2.relative, edited)).relative };
@@ -48528,12 +49633,12 @@ function registerDeleteFileTool(server, dependencies) {
     description: "Deletes one file inside the website folder after the owner confirmed (confirm: true). It stays in the history, so restore_version can bring it back. To take down a page, use remove_page instead (it also fixes the menu).",
     inputSchema: DeleteFileInput,
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false }
-  }, ({ folder, path: path43, confirm }) => runToolBody(() => {
-    assertConfirmed(confirm, `Deleting ${path43}`);
+  }, ({ folder, path: path49, confirm }) => runToolBody(() => {
+    assertConfirmed(confirm, `Deleting ${path49}`);
     return changeSiteAndReport(folder, {
       apply: async (site) => {
-        await assertDeletionKeepsMenu(site.folder, (await resolveSitePath(site.folder, path43)).relative);
-        return { path: await deleteSiteFile(site.folder, path43) };
+        await assertDeletionKeepsMenu(site.folder, (await resolveSitePath(site.folder, path49)).relative);
+        return { path: await deleteSiteFile(site.folder, path49) };
       },
       describe: (result) => `Deleted ${result.path}`,
       tell: (result) => `Deleted ${result.path} (it can be brought back from the history).`
@@ -48542,29 +49647,29 @@ function registerDeleteFileTool(server, dependencies) {
 }
 
 // src/media/addImage.ts
-import { existsSync as existsSync9 } from "node:fs";
-import { readFile as readFile16, stat as stat4 } from "node:fs/promises";
-import path40 from "node:path";
+import { existsSync as existsSync11 } from "node:fs";
+import { readFile as readFile19, stat as stat5 } from "node:fs/promises";
+import path46 from "node:path";
 
 // src/media/heicConversion.ts
-import { mkdtemp, readFile as readFile15, rm as rm4 } from "node:fs/promises";
-import os5 from "node:os";
-import path38 from "node:path";
+import { mkdtemp as mkdtemp3, readFile as readFile18, rm as rm6 } from "node:fs/promises";
+import os7 from "node:os";
+import path44 from "node:path";
 var SIPS_TIMEOUT_MS = 6e4;
 async function convertHeicToJpeg(source, platform) {
   if (platform !== "darwin") {
     throw new HeicNotSupportedError(source);
   }
-  const workFolder = await mkdtemp(path38.join(os5.tmpdir(), "cfwc-heic-"));
+  const workFolder = await mkdtemp3(path44.join(os7.tmpdir(), "cfwc-heic-"));
   try {
-    const output2 = path38.join(workFolder, "converted.jpg");
+    const output2 = path44.join(workFolder, "converted.jpg");
     const result = await runProgram("sips", ["-s", "format", "jpeg", source, "--out", output2], { timeoutMs: SIPS_TIMEOUT_MS });
     if (result === "timed-out" || result.exitCode !== 0) {
       throw new HeicConversionFailedError(source, result === "timed-out" ? "timed out" : result.stderr.trim());
     }
-    return await readFile15(output2);
+    return await readFile18(output2);
   } finally {
-    await rm4(workFolder, { recursive: true, force: true });
+    await rm6(workFolder, { recursive: true, force: true });
   }
 }
 
@@ -48631,29 +49736,29 @@ async function optimizeAnimatedGif(library, input2, source) {
 }
 
 // src/media/originalCopy.ts
-import { existsSync as existsSync8 } from "node:fs";
-import { copyFile as copyFile2, mkdir as mkdir8 } from "node:fs/promises";
-import path39 from "node:path";
+import { existsSync as existsSync10 } from "node:fs";
+import { copyFile as copyFile2, mkdir as mkdir9 } from "node:fs/promises";
+import path45 from "node:path";
 var ORIGINALS_FOLDER_NAME = "originals";
 async function keepOriginalInBackups(source, siteId, locations, today) {
   const values = await readSiteEnvValues(locations, siteId);
-  const backupDir = values === void 0 ? void 0 : usableEnvValue2(values, "BACKUP_DIR");
-  if (backupDir === void 0 || !existsSync8(backupDir)) {
+  const backupDir = values === void 0 ? void 0 : usableEnvValue(values, "BACKUP_DIR");
+  if (backupDir === void 0 || !existsSync10(backupDir)) {
     return void 0;
   }
-  const folder = path39.join(backupDir, ORIGINALS_FOLDER_NAME);
-  await mkdir8(folder, { recursive: true });
-  const target = freeFileName(folder, `${today}-${safeBaseName(source)}`, path39.extname(source).toLowerCase());
+  const folder = path45.join(backupDir, ORIGINALS_FOLDER_NAME);
+  await mkdir9(folder, { recursive: true });
+  const target = freeFileName(folder, `${today}-${safeBaseName(source)}`, path45.extname(source).toLowerCase());
   await copyFile2(source, target);
   return target;
 }
 function safeBaseName(source) {
-  return slugFromTitle(path39.basename(source, path39.extname(source)));
+  return slugFromTitle(path45.basename(source, path45.extname(source)));
 }
 function freeFileName(folder, stem, extension) {
-  let candidate = path39.join(folder, `${stem}${extension}`);
-  for (let suffix = 2; existsSync8(candidate); suffix += 1) {
-    candidate = path39.join(folder, `${stem}-${String(suffix)}${extension}`);
+  let candidate = path45.join(folder, `${stem}${extension}`);
+  for (let suffix = 2; existsSync10(candidate); suffix += 1) {
+    candidate = path45.join(folder, `${stem}-${String(suffix)}${extension}`);
   }
   return candidate;
 }
@@ -48707,11 +49812,11 @@ async function readImageSource(source, tryLargeFile) {
   if (bytes > limit) {
     throw new ImageTooLargeError(source, bytes, limit, !tryLargeFile);
   }
-  return readFile16(source);
+  return readFile19(source);
 }
 async function sourceSize(source) {
   try {
-    const stats = path40.isAbsolute(source) ? await stat4(source) : void 0;
+    const stats = path46.isAbsolute(source) ? await stat5(source) : void 0;
     if (stats?.isFile() !== true) {
       throw new ImageSourceNotFoundError(source);
     }
@@ -48740,7 +49845,7 @@ function safeSvgText(input2, source) {
 }
 async function imageTarget(siteFolder, request, extension) {
   const folderSegments = [...IMAGES_FOLDER, ...await pageImageFolder(siteFolder, request.page)];
-  const stem = slugFromTitle(request.name ?? path40.basename(request.source, path40.extname(request.source)));
+  const stem = slugFromTitle(request.name ?? path46.basename(request.source, path46.extname(request.source)));
   return freeImageName(siteFolder, folderSegments, stem, extension);
 }
 async function pageImageFolder(siteFolder, page) {
@@ -48755,7 +49860,7 @@ async function pageImageFolder(siteFolder, page) {
   return wanted === "/" ? ["home"] : wanted.slice(1).split("/");
 }
 function freeImageName(siteFolder, folderSegments, stem, extension) {
-  const taken = (name2) => ["webp", "gif", "svg"].some((known) => existsSync9(path40.join(siteFolder, ...folderSegments, `${name2}.${known}`)));
+  const taken = (name2) => ["webp", "gif", "svg"].some((known) => existsSync11(path46.join(siteFolder, ...folderSegments, `${name2}.${known}`)));
   let name = stem;
   for (let suffix = 2; taken(name); suffix += 1) {
     name = `${stem}-${String(suffix)}`;
@@ -48765,7 +49870,7 @@ function freeImageName(siteFolder, folderSegments, stem, extension) {
 function describeAddedImage({ stored, relative, input: input2, detected, request, originalSavedTo }) {
   const kilobytes = Math.round(stored.data.length / 1024);
   const warnings = stored.data.length > LARGE_IMAGE_WARNING_BYTES ? [`The picture is still ${String(kilobytes)} KB; pages load faster with pictures under 500 KB.`] : [];
-  const altSuggestion = suggestAltText(request.name ?? path40.basename(request.source, path40.extname(request.source)));
+  const altSuggestion = suggestAltText(request.name ?? path46.basename(request.source, path46.extname(request.source)));
   return {
     file: relative,
     src: `/${relative.split("/").slice(1).join("/")}`,
@@ -48989,7 +50094,7 @@ async function addMenuSection(folder, request) {
     created.push({ path: pagePath, file: pageFileRelativePath(pagePath) });
     return { title, path: pagePath };
   });
-  const section = { title: request.title, type: "section", children: pages.map(({ title, path: path43 }) => ({ title, type: "page", path: path43 })) };
+  const section = { title: request.title, type: "section", children: pages.map(({ title, path: path49 }) => ({ title, type: "page", path: path49 })) };
   const navigation = insertMenuItem(structure.navigation, section, { position: request.position });
   await Promise.all(created.map((page, index) => savePage(folder, page.file, newPageDocument(pages[index]?.title ?? "", {}))));
   await saveNavigation(folder, navigation, [...structure.pages, ...created].map((page) => page.path));
@@ -49299,11 +50404,11 @@ function registerSetThemeTool(server, dependencies) {
 }
 
 // src/setup/setupGuides.ts
-import { readFile as readFile17 } from "node:fs/promises";
-import path41 from "node:path";
-var GUIDES_FOLDER = path41.join("skills", "website-setup", "guides");
+import { readFile as readFile20 } from "node:fs/promises";
+import path47 from "node:path";
+var GUIDES_FOLDER = path47.join("skills", "website-setup", "guides");
 function setupGuidePath(pluginRoot, id) {
-  return path41.join(pluginRoot, GUIDES_FOLDER, `${id}.md`);
+  return path47.join(pluginRoot, GUIDES_FOLDER, `${id}.md`);
 }
 async function readSetupGuide(pluginRoot, id) {
   if (!isSetupGuideId(id)) {
@@ -49311,24 +50416,24 @@ async function readSetupGuide(pluginRoot, id) {
   }
   const guidePath = setupGuidePath(pluginRoot, id);
   try {
-    return { id, text: await readFile17(guidePath, "utf8") };
+    return { id, text: await readFile20(guidePath, "utf8") };
   } catch (error62) {
     throw new SetupGuideMissingError(guidePath, error62);
   }
 }
 
 // src/setup/wizardSiteFileSteps.ts
-import { existsSync as existsSync10 } from "node:fs";
-import { readFile as readFile18, writeFile as writeFile8 } from "node:fs/promises";
-import path42 from "node:path";
+import { existsSync as existsSync12 } from "node:fs";
+import { readFile as readFile21, writeFile as writeFile9 } from "node:fs/promises";
+import path48 from "node:path";
 var NPM_TIMEOUT_MS = 10 * 60 * 1e3;
-var OUTPUT_TAIL_LENGTH = 2e3;
+var OUTPUT_TAIL_LENGTH3 = 2e3;
 async function installDependenciesStep(request, dependencies) {
   const site = await requireManagedSite(request, dependencies);
-  if (!existsSync10(path42.join(site.folder, "package.json"))) {
+  if (!existsSync12(path48.join(site.folder, "package.json"))) {
     throw new WizardStepNotReadyError("This website needs no building tools, so there is nothing to install.", "no package.json in the site folder");
   }
-  const command = existsSync10(path42.join(site.folder, LOCKFILE_NAME)) ? "ci" : "install";
+  const command = existsSync12(path48.join(site.folder, LOCKFILE_NAME)) ? "ci" : "install";
   const install = () => runNpmInstall(site.folder, command, dependencies);
   return command === "install" ? saveWizardEdit(site.folder, "Installed the building tools and recorded their versions", install, dependencies) : install();
 }
@@ -49341,7 +50446,7 @@ async function runNpmInstall(folder, command, dependencies) {
   }
   if (result.exitCode !== 0) {
     throw new NpmInstallFailedError(folder, result.exitCode, `${result.stdout}
-${result.stderr}`.trim().slice(-OUTPUT_TAIL_LENGTH));
+${result.stderr}`.trim().slice(-OUTPUT_TAIL_LENGTH3));
   }
   return { changed: true, done: "Installed the tools that build the website. They live in the website folder's node_modules and are never uploaded or saved in the history." };
 }
@@ -49352,12 +50457,12 @@ async function enablePreviewUrlsStep(request, dependencies) {
 async function writePreviewUrlsSetting(site, dependencies) {
   const configName = findWranglerConfigName(site.folder);
   if (configName === void 0) {
-    const starterConfig = await readFile18(path42.join(starterTemplatePath(dependencies.pluginRoot), "wrangler.jsonc"), "utf8");
-    await writeFile8(path42.join(site.folder, "wrangler.jsonc"), setWranglerValue(starterConfig, "name", site.siteId), "utf8");
+    const starterConfig = await readFile21(path48.join(starterTemplatePath(dependencies.pluginRoot), "wrangler.jsonc"), "utf8");
+    await writeFile9(path48.join(site.folder, "wrangler.jsonc"), setWranglerValue(starterConfig, "name", site.siteId), "utf8");
     return { changed: true, done: `Created the website's Cloudflare settings file (wrangler.jsonc) for the Worker "${site.siteId}", with draft links turned on.` };
   }
-  const configPath = path42.join(site.folder, configName);
-  await writeFile8(configPath, turnOnPreviewUrls(await readFile18(configPath, "utf8"), configPath), "utf8");
+  const configPath = path48.join(site.folder, configName);
+  await writeFile9(configPath, turnOnPreviewUrls(await readFile21(configPath, "utf8"), configPath), "utf8");
   return { changed: true, done: `Turned on draft links in ${configName}: every uploaded draft now gets its own link.` };
 }
 async function saveWizardEdit(folder, description, edit, dependencies) {
@@ -49398,8 +50503,8 @@ async function gitIdentityStep(request, dependencies) {
 }
 async function chooseGitIdentity(request, site, dependencies) {
   const env = await loadSetupEnv(dependencies.locations, site.siteId);
-  const name = request.gitName ?? usableEnvValue(env, "SITE_DISPLAY_NAME") ?? site.displayName;
-  const email3 = request.gitEmail ?? usableEnvValue(env, "CONTACT_EMAIL");
+  const name = request.gitName ?? usableEnvValue2(env, "SITE_DISPLAY_NAME") ?? site.displayName;
+  const email3 = request.gitEmail ?? usableEnvValue2(env, "CONTACT_EMAIL");
   if (email3 === void 0) {
     throw new WizardInputMissingError(
       'Which email address should be shown next to each saved change? It is visible on GitHub; a GitHub "noreply" address keeps the real one private.',
@@ -49432,7 +50537,7 @@ function requireSubdomainName(subdomain) {
 async function cloudflareAccessFor(site, dependencies) {
   const env = await loadSetupEnv(dependencies.locations, site.siteId);
   const token = usableEnvSecret(env, "CLOUDFLARE_API_TOKEN");
-  const accountId = usableEnvValue(env, "CLOUDFLARE_ACCOUNT_ID");
+  const accountId = usableEnvValue2(env, "CLOUDFLARE_ACCOUNT_ID");
   if (token === void 0 || accountId === void 0) {
     throw new WizardStepNotReadyError("First the settings file needs a working Cloudflare access key and Account ID.", "CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID not usable");
   }
@@ -49519,51 +50624,6 @@ function registerSetupWizardTool(server, dependencies) {
   }));
 }
 
-// src/history/versions.ts
-var DEFAULT_VERSION_COUNT = 20;
-var FIELD_SEPARATOR = "";
-var VERSION_ID = /^[0-9a-f]{7,40}$/i;
-async function listSiteVersions(folder, gitExecutable, count = DEFAULT_VERSION_COUNT) {
-  if (!await hasSavedVersion(folder, gitExecutable)) {
-    return [];
-  }
-  const format = ["%h", "%H", "%aI", "%s"].join(FIELD_SEPARATOR);
-  const { stdout } = await runGit(["log", `--max-count=${String(count)}`, `--format=${format}`], { cwd: folder, gitExecutable });
-  return stdout.split("\n").filter((line) => line !== "").map(parseVersionLine);
-}
-function parseVersionLine(line) {
-  const [version2 = "", fullId = "", savedAt = "", ...description] = line.split(FIELD_SEPARATOR);
-  return { version: version2, fullId, savedAt, description: description.join(FIELD_SEPARATOR) };
-}
-async function findSiteVersion(folder, version2, gitExecutable) {
-  if (!VERSION_ID.test(version2.trim())) {
-    throw new VersionNotFoundError(version2);
-  }
-  const format = ["%h", "%H", "%aI", "%s"].join(FIELD_SEPARATOR);
-  try {
-    const { stdout } = await runGit(["show", "--no-patch", `--format=${format}`, `${version2.trim()}^{commit}`, "--"], { cwd: folder, gitExecutable });
-    return parseVersionLine(stdout.trim());
-  } catch (error62) {
-    if (error62 instanceof GitCommandFailedError) {
-      throw new VersionNotFoundError(version2);
-    }
-    throw error62;
-  }
-}
-async function restoreFilesFrom(folder, version2, gitExecutable) {
-  const keepChangelog = `:(exclude)${CHANGELOG_RELATIVE_PATH}`;
-  await runGit(["restore", `--source=${version2.fullId}`, "--staged", "--worktree", "--", ".", keepChangelog], { cwd: folder, gitExecutable });
-}
-function describeSavedAt(savedAt) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(savedAt);
-  if (match === null) {
-    return savedAt;
-  }
-  const [, year, month, day, hour, minute] = match;
-  const monthName = new Date(Date.UTC(2e3, Number(month) - 1, 1)).toLocaleString("en-US", { month: "short", timeZone: "UTC" });
-  return `${monthName} ${String(Number(day))}, ${year ?? ""} ${hour ?? ""}:${minute ?? ""}`;
-}
-
 // src/tools/siteHistoryTools.ts
 var InitSiteGitInput = external_exports.object({
   folder: external_exports.string().min(1).describe("Full path of the site folder, as detect_site returned it.")
@@ -49596,7 +50656,7 @@ function registerInitSiteGitTool(server, dependencies) {
 function registerListVersionsTool(server, dependencies) {
   server.registerTool("list_versions", {
     title: "List saved versions",
-    description: "Lists the saved versions of the website (every change is one), newest first, with when and what changed. Use the version id with restore_version. Cloudflare drafts and live versions come later.",
+    description: "Lists the saved versions of the website (every change is one), newest first, with when and what changed. Use the version id with restore_version. What is or was live on the website: list_live_versions.",
     inputSchema: ListVersionsInput,
     annotations: { readOnlyHint: true }
   }, ({ folder, count }) => runToolBody(async () => {
@@ -49661,6 +50721,7 @@ function createServer(dependencies = defaultServerDependencies()) {
   registerSiteNavigationTools(server, dependencies);
   registerSiteThemeTools(server, dependencies);
   registerSiteImageTools(server, dependencies);
+  registerDeployTools(server, dependencies);
   registerNewSitePrompt(server);
   return server;
 }

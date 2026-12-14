@@ -6,6 +6,8 @@
 export abstract class SiteError extends Error {
   abstract readonly code: string;
   readonly ownerMessage: string;
+  /** Structured facts Claude needs to fix the problem (never a secret); returned beside the error code. */
+  readonly details: object = {};
 
   constructor(ownerMessage: string, technicalDetail: string, options?: ErrorOptions) {
     super(technicalDetail, options);
