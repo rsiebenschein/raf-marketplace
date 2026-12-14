@@ -84,7 +84,7 @@ Packaging notes:
 
 M3 notes: the template lives in `templates/astro-starter/` (D44). `RUN_BUILD_TESTS=1` runs `create_site` → `npm ci` → `npm run build` for real (CI runs it on macOS and Windows). Still open for the manual check: create a site from the `new-site` prompt in Claude Code and look at the theme picker on a local preview (`npm run dev`).
 
-M4 notes: every change goes through `saveSiteChange` (D54). Still open for the manual check: edit a site from Claude Code (add/move/rename a page, add a photo, undo with restore_version) and confirm the push reaches the GitHub repo. Not yet built: the real `astro build` of a site edited by the M4 tools (extend `siteBuild.integration.test.ts`), `customize_theme` (covered by `set_theme` tokens/layout), Astro `<Picture>` srcset (pictures are plain WebP in `public/images/`, D55).
+M4 notes: every change goes through `saveSiteChange` (D54). Still open for the manual check: edit a site from Claude Code (add/move/rename a page, add a photo, undo with restore_version) and confirm the push reaches the GitHub repo. `RUN_BUILD_TESTS=1` also builds a site changed by the M4 tools (section, move, rename, blocks, picture via the site's own sharp, theme overrides) and checks pages, redirects and the picture in `dist/`. Not built: `customize_theme` (covered by `set_theme` tokens/layout), Astro `<Picture>` srcset (pictures are plain WebP in `public/images/`, D55).
 
 Each milestone ends with a manual test in Claude Code against the **test Cloudflare account** (10).
 

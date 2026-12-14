@@ -2,7 +2,17 @@ import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
+import sharp from 'sharp';
+import { writeFile } from 'node:fs/promises';
 import { createSite } from '../../src/create/createSite.js';
+import { requireEditableSite } from '../../src/history/siteChange.js';
+import { addImage } from '../../src/media/addImage.js';
+import { loadImageLibraryFromSite } from '../../src/media/imageLibrary.js';
+import { addExternalLink, addMenuSection } from '../../src/site/menuOperations.js';
+import { movePage, renamePage } from '../../src/site/pageMoves.js';
+import { addPage, editPageContent } from '../../src/site/pageOperations.js';
+import { setTheme } from '../../src/site/siteThemes.js';
+import { PLUGIN_ROOT } from '../paths.js';
 import { runSetupWizard } from '../../src/setup/setupWizard.js';
 import { defaultNpmCommand } from '../../src/system/npmCommand.js';
 import { runProgram } from '../../src/system/runProgram.js';
@@ -36,4 +46,39 @@ describe.runIf(RUN)('a created site installs and builds (npm ci && npm run build
     expect(home).toContain('data-worker="sunrise-yoga"');
     expect(home).toContain('hello@example.com');
   }, BUILD_TIMEOUT_MS);
+
+  it('a site changed by the M4 editing tools still builds, with redirects and pictures', async () => {
+    const { dependencies: base, folder } = await creationFixture(temp);
+    const dependencies = { ...base, npm: defaultNpmCommand(process.execPath, process.platform), loadImageLibrary: loadImageLibraryFromSite };
+    await createSite(sampleCreateRequest(folder), dependencies);
+    await runSetupWizard({ step: 'install-dependencies', folder }, dependencies);
+    await applyEditingTools(folder, dependencies, await temp.create('cfwc-downloads-'));
+    const build = await runProgram(dependencies.npm.executable, [...dependencies.npm.prefixArgs, 'run', 'build'], { cwd: folder, timeoutMs: BUILD_TIMEOUT_MS });
+    expect(build).toMatchObject({ exitCode: 0 });
+    for (const page of ['workshops/spring-retreat/index.html', 'online-classes/index.html', 'classes-and-prices/index.html', 'timetable/index.html', 'images/about/studio.webp']) {
+      expect(existsSync(path.join(folder, 'dist', page)), page).toBe(true);
+    }
+    expect(existsSync(path.join(folder, 'dist', 'services', 'index.html'))).toBe(false);
+    const redirects = await readFile(path.join(folder, 'dist', '_redirects'), 'utf8');
+    expect(redirects).toContain('/services /classes-and-prices 301');
+    expect(redirects).toContain('/workshops/online-classes /online-classes 301');
+    const about = await readFile(path.join(folder, 'dist', 'about', 'index.html'), 'utf8');
+    expect(about).toContain('/images/about/studio.webp');
+    expect(about).toContain('Best class in town');
+    expect(about).toContain('data-theme="garden"');
+  }, BUILD_TIMEOUT_MS);
 });
+
+/** The owner's typical first edits, through the same functions the M4 tools call. */
+async function applyEditingTools(folder: string, dependencies: Parameters<typeof addImage>[2], downloads: string): Promise<void> {
+  await addMenuSection(folder, { title: 'Workshops', pages: ['Spring Retreat', 'Online Classes'] });
+  await movePage(folder, { page: '/workshops/online-classes', position: 2 });
+  await renamePage(folder, { page: '/services', title: 'Classes & Prices' });
+  await addPage(folder, { title: 'Timetable', text: '## Weekly\n\n- Monday 18:00\n- Thursday 09:00', blocks: [{ type: 'map', query: 'Leeds', title: 'Where we meet' }] });
+  await addExternalLink(folder, { title: 'Book a class', url: 'https://booking.example/sunrise' });
+  const photo = path.join(downloads, 'studio.jpg');
+  await writeFile(photo, await sharp({ create: { width: 3200, height: 2000, channels: 3, background: '#486' } }).jpeg().toBuffer());
+  const image = await addImage(await requireEditableSite(folder), { source: photo, page: '/about' }, dependencies);
+  await editPageContent(folder, { page: '/about', text: 'Our story.', addBlocks: [{ type: 'image', src: image.src, alt: 'The studio', align: 'wide' }, { type: 'quote', text: 'Best class in town', author: 'Sam' }] });
+  await setTheme(folder, PLUGIN_ROOT, { theme: 'garden', layout: { header: 'centered' }, tokens: { primary: '#2f5a43' } });
+}
