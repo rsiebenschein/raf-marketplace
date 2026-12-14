@@ -47,6 +47,12 @@ export function offlineFetch(): typeof fetch {
   return () => Promise.reject(new TypeError('fetch failed'));
 }
 
+/** What Node's fetch throws behind antivirus HTTPS scanning or a company proxy it doesn't trust. */
+export function untrustedCertificateFetch(): typeof fetch {
+  const cause = Object.assign(new Error('self-signed certificate in certificate chain'), { code: 'SELF_SIGNED_CERT_IN_CHAIN' });
+  return () => Promise.reject(new TypeError('fetch failed', { cause }));
+}
+
 /** Cloudflare's JSON envelope. */
 export function cloudflareBody(result: unknown, errors: { code: number; message: string }[] = []): object {
   return { success: errors.length === 0, errors, messages: [], result };

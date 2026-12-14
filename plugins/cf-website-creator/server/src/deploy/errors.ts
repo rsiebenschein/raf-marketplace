@@ -1,4 +1,7 @@
 import { SiteError } from '../errors/siteError.js';
+import { describeCloudflareTime } from './cloudflareTime.js';
+import type { OutsideLiveChange } from './liveFiles.js';
+import { DEPLOYED_BY_WORDS } from './liveHistory.js';
 
 export class DeployModeNotReadyError extends SiteError {
   readonly code = 'DEPLOY_MODE_NOT_READY';
@@ -119,5 +122,18 @@ export class DeploymentRejectedError extends SiteError {
       "Cloudflare didn't make that version live; the live website is unchanged. I'll look at the details.",
       `POST deployments for ${versionId} failed: ${detail}`,
     );
+  }
+}
+
+export class LiveChangedOutsideClaudeError extends SiteError {
+  readonly code = 'LIVE_CHANGED_OUTSIDE_CLAUDE';
+  override readonly details: { versionId: string; shortId: string; since: string; by: string };
+  constructor(change: OutsideLiveChange) {
+    const { entry, version } = change;
+    super(
+      `The live website was changed ${DEPLOYED_BY_WORDS[entry.by]} on ${describeCloudflareTime(entry.since)}: it now shows "${version.message || version.shortId}", which this draft doesn't include, so publishing would replace it. Nothing was changed. Ask the owner which they want: to keep what's live and build on it, use rollback_live with version ${version.shortId} (it only brings the files in line; the live website stays as it is), then make the changes again and a new draft. To replace it with this draft anyway, call publish again with replaceLiveChange: true.`,
+      `Live deployment ${entry.deploymentId} (${entry.by}) serves ${version.versionId} from commit ${version.commit}, which the history does not contain`,
+    );
+    this.details = { versionId: version.versionId, shortId: version.shortId, since: entry.since, by: entry.by };
   }
 }

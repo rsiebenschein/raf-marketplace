@@ -1,7 +1,9 @@
+import { logTechnicalDetail } from '../logging/technicalLog.js';
 import { GitHubUnreachableError } from './errors.js';
 import { lookUpRepository, probePushAccess, type GitHubClient, type PushAccess, type RepositoryLookup } from './githubApi.js';
 import { githubHttpsRemote, gitHttpsAuthEnvironment, listRemoteAccess, type RemoteAccess } from './githubGitAccess.js';
 import { checkGitHubOverSsh } from './githubSshChecks.js';
+import { CONNECTION_FIXES } from './networkFailure.js';
 import { checkGroup, failedCheck, passedCheck, skipChecks, type CheckGroup, type SetupCheckId, type SetupCheckItem } from './setupItems.js';
 import { gitAuthModeOf, hasEnvValue, usableEnvSecret, usableEnvValue, type SetupEnv } from './setupEnv.js';
 
@@ -54,7 +56,8 @@ async function guardGitHubCall(id: SetupCheckId, check: () => Promise<CheckGroup
     return await check();
   } catch (error) {
     if (error instanceof GitHubUnreachableError) {
-      return checkGroup([failedCheck(id, 'broken', { explanation: error.ownerMessage, fix: 'Check the internet connection, then run check_setup again.', humanMustAct: true })]);
+      logTechnicalDetail(error);
+      return checkGroup([failedCheck(id, 'broken', { explanation: error.ownerMessage, fix: CONNECTION_FIXES[error.problem], humanMustAct: true })]);
     }
     throw error;
   }

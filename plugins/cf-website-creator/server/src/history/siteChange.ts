@@ -26,6 +26,8 @@ export interface EditableSite {
 export interface SiteChange<T> {
   apply: () => Promise<T>;
   describe: (result: T) => string;
+  /** A machine-readable line kept in the commit message only (not the CHANGELOG), e.g. Cloudflare-Deployment: …. */
+  trailer?: (result: T) => string;
 }
 
 export interface SavedChange {
@@ -58,7 +60,7 @@ export async function saveSiteChange<T>(site: EditableSite, change: SiteChange<T
   const sync = await syncOncePerSession(site.folder, remote, dependencies);
   const result = await applyOrDiscard(site.folder, change.apply, dependencies.gitExecutable);
   const description = change.describe(result);
-  const version = await recordChange(site.folder, description, dependencies);
+  const version = await recordChange(site.folder, { description, trailer: change.trailer?.(result) }, dependencies);
   const backup = await pushToGitHub(site.folder, remote, dependencies.gitExecutable);
   return { result, saved: { version, description, savedOutsideChanges, sync, backup } };
 }
@@ -93,11 +95,12 @@ async function applyOrDiscard<T>(folder: string, apply: () => Promise<T>, gitExe
   }
 }
 
-async function recordChange(folder: string, description: string, dependencies: ServerDependencies): Promise<string> {
+async function recordChange(folder: string, record: { description: string; trailer: string | undefined }, dependencies: ServerDependencies): Promise<string> {
   const now = dependencies.now();
-  await prependChangelogLine(folder, now.toISOString().slice(0, 10), description);
+  await prependChangelogLine(folder, now.toISOString().slice(0, 10), record.description);
   await writeSiteSummary(folder, now);
-  const snapshot = await snapshotAllChanges(folder, description, dependencies.gitExecutable);
+  const message = record.trailer === undefined ? record.description : `${record.description}\n\n${record.trailer}`;
+  const snapshot = await snapshotAllChanges(folder, message, dependencies.gitExecutable);
   return snapshot.commit;
 }
 

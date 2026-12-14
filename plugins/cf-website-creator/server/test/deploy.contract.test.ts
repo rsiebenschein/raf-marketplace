@@ -188,6 +188,56 @@ describe('deploy tools over MCP (M5, direct mode)', () => {
     expect((await callTool('rollback_live', { version: 'ffffffff', confirm: true })).structuredContent).toEqual({ errorCode: 'LIVE_VERSION_NOT_FOUND' });
   });
 
+  it('a rollback in the dashboard: noted in the list and the draft, publish refuses, rollback_live brings the files in line', async () => {
+    await connect();
+    await draftAndPublish();
+    await callTool('add_page', { title: 'Timetable', text: 'Mondays.' });
+    const timetable = await draftAndPublish();
+    const timetableId = (timetable.structuredContent?.version as { versionId: string; shortId: string });
+    await callTool('rollback_live', { version: '#1', confirm: true });
+    site.cloudflare.promoteInDashboard(timetableId.versionId);
+    const deploymentsBefore = site.cloudflare.deployments.length;
+
+    const list = await callTool('list_live_versions');
+    expect(text(list)).toMatch(new RegExp(`Note: the live website was changed in the Cloudflare dashboard on .+ to "Added the page "Timetable" \\(/timetable\\)", which the website's files here don't include\\. .+rollback_live with version ${timetableId.shortId}`));
+    expect(list.structuredContent?.outsideLiveChange).toMatchObject({ entry: { by: 'dashboard' }, version: { shortId: timetableId.shortId } });
+    await callTool('add_page', { title: 'Prices', text: 'Ten pounds.' });
+    expect(text(await callTool('upload_draft'))).toMatch(/Note: the live website was changed in the Cloudflare dashboard/);
+    const refused = await callTool('publish', { confirm: true });
+    expect(refused.structuredContent).toMatchObject({ errorCode: 'LIVE_CHANGED_OUTSIDE_CLAUDE', shortId: timetableId.shortId, by: 'dashboard' });
+    expect(text(refused)).toMatch(/publishing would replace it\. Nothing was changed\./);
+
+    expect((await callTool('rollback_live', { version: timetableId.shortId })).structuredContent).toEqual({ errorCode: 'CONFIRMATION_REQUIRED' });
+    const inLine = await callTool('rollback_live', { version: timetableId.shortId, confirm: true });
+    expect(text(inLine)).toMatch(/^"Added the page "Timetable" \(\/timetable\)" was already live \(made live in the Cloudflare dashboard on .+\), so nothing changed on the live website\. The website's files now match it/);
+    expect(site.cloudflare.deployments).toHaveLength(deploymentsBefore);
+    expect(existsSync(path.join(site.folder, 'src', 'content', 'pages', 'timetable.md'))).toBe(true);
+    expect(existsSync(path.join(site.folder, 'src', 'content', 'pages', 'prices.md'))).toBe(false);
+    const message = (await runGit(['log', '-1', '--format=%B'], { cwd: site.folder })).stdout;
+    expect(message).toMatch(/^Brought the files in line with the live website: Added the page "Timetable" \(\/timetable\) \(live since .+\)\n\nCloudflare-Deployment: [0-9a-f-]{36}\n/);
+
+    await callTool('add_page', { title: 'Prices', text: 'Ten pounds.' });
+    expect(text(await callTool('list_live_versions'))).not.toMatch(/Note:/);
+    expect(text(await draftAndPublish())).toMatch(/^"Added the page "Prices" \(\/prices\)" is now live/);
+  });
+
+  it('a draft published in the dashboard is in line; replaceLiveChange publishes over an outside rollback', async () => {
+    await connect();
+    await draftAndPublish();
+    await callTool('add_page', { title: 'Timetable', text: 'Mondays.' });
+    const draft = await callTool('upload_draft');
+    site.cloudflare.promoteInDashboard(draft.structuredContent?.versionId as string);
+    await callTool('add_page', { title: 'Prices', text: 'Ten pounds.' });
+    expect(text(await callTool('list_live_versions'))).not.toMatch(/Note:/);
+    expect((await draftAndPublish()).isError).toBeUndefined();
+
+    site.cloudflare.promoteInDashboard(draft.structuredContent?.versionId as string);
+    await callTool('add_page', { title: 'Contact us', text: 'Call.' });
+    await callTool('upload_draft');
+    expect((await callTool('publish', { confirm: true })).structuredContent).toMatchObject({ errorCode: 'LIVE_CHANGED_OUTSIDE_CLAUDE' });
+    expect(text(await callTool('publish', { confirm: true, replaceLiveChange: true }))).toMatch(/^"Added the page "Contact us" .+ is now live/);
+  });
+
   it('refuses in plain language: git mode, missing token, rejected token, no draft link', async () => {
     await connect();
     await setEnvLine('DEPLOY_MODE', 'git');

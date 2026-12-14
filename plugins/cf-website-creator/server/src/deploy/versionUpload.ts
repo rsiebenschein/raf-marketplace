@@ -6,12 +6,12 @@ import { hasErrorCode } from '../errors/siteError.js';
 import { findWranglerConfigName } from '../setup/siteFileChecks.js';
 import { readWranglerSettings } from '../site/wranglerConfig.js';
 import type { CloudflareTarget } from './deploySettings.js';
+import { PLACEHOLDER_MESSAGE } from './liveHistory.js';
 import { DraftUploadFailedError } from './errors.js';
 import { runWrangler, type WranglerOutputEntry } from './wrangler.js';
 
 /** Cloudflare's limit for a version message is generous; the owner reads it in the dashboard, so keep it short. */
 export const VERSION_MESSAGE_LIMIT = 100;
-export const PLACEHOLDER_MESSAGE = 'Placeholder page until the first publish';
 const FALLBACK_COMPATIBILITY_DATE = '2026-12-12';
 
 const VersionUploadEntrySchema = z.object({ type: z.literal('version-upload'), version_id: z.string(), preview_url: z.string().nullish() });

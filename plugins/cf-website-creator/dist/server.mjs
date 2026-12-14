@@ -43876,6 +43876,41 @@ function loadImageLibraryFromSite(siteFolder) {
 // src/setup/editor.ts
 import { spawn } from "node:child_process";
 
+// src/setup/networkFailure.ts
+function isNetworkFailure(error62) {
+  if (error62 instanceof TypeError) {
+    return true;
+  }
+  return error62 instanceof DOMException && (error62.name === "TimeoutError" || error62.name === "AbortError");
+}
+var CERTIFICATE_ERROR_CODES = /* @__PURE__ */ new Set([
+  "SELF_SIGNED_CERT_IN_CHAIN",
+  "DEPTH_ZERO_SELF_SIGNED_CERT",
+  "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
+  "UNABLE_TO_GET_ISSUER_CERT",
+  "UNABLE_TO_GET_ISSUER_CERT_LOCALLY",
+  "CERT_UNTRUSTED",
+  "CERT_HAS_EXPIRED",
+  "ERR_TLS_CERT_ALTNAME_INVALID"
+]);
+var CONNECTION_FIXES = {
+  offline: "Check the internet connection, then run check_setup again.",
+  certificate: 'Something on this computer or network checks secure connections (often an antivirus "HTTPS scanning" or "web shield" feature, or a company network). Turn that feature off for a moment, or ask whoever looks after the computer, then run check_setup again.'
+};
+function connectionProblemOf(error62) {
+  return CERTIFICATE_ERROR_CODES.has(causeCodeOf(error62) ?? "") ? "certificate" : "offline";
+}
+function describeConnectionFailure(error62) {
+  const code = causeCodeOf(error62);
+  const base = error62 instanceof Error ? `${error62.name}: ${error62.message}` : String(error62);
+  return code === void 0 ? base : `${base} (${code})`;
+}
+function causeCodeOf(error62) {
+  const cause = error62 instanceof Error ? error62.cause : void 0;
+  const code = cause instanceof Error ? cause.code : void 0;
+  return typeof code === "string" ? code : void 0;
+}
+
 // src/setup/errors.ts
 var UnknownSetupGuideError = class extends SiteError {
   code = "UNKNOWN_SETUP_GUIDE";
@@ -43992,14 +44027,18 @@ var SubdomainRejectedError = class extends SiteError {
     );
   }
 };
+var UNTRUSTED_CONNECTION = `this computer doesn't trust the secure connection: something on it or on the network (often antivirus "HTTPS scanning" or a company network) is checking secure connections. Turning that off for a moment, or asking whoever looks after the computer, usually fixes it.`;
 var CloudflareUnreachableError = class extends SiteError {
   code = "CLOUDFLARE_UNREACHABLE";
+  problem;
   constructor(apiPath, cause) {
+    const problem = connectionProblemOf(cause);
     super(
-      "I couldn't reach Cloudflare. Please check the internet connection and try again.",
-      `Request to Cloudflare ${apiPath} failed or timed out`,
+      problem === "certificate" ? `I couldn't connect to Cloudflare: ${UNTRUSTED_CONNECTION}` : "I couldn't reach Cloudflare. Please check the internet connection and try again.",
+      `Request to Cloudflare ${apiPath} failed or timed out: ${describeConnectionFailure(cause)}`,
       { cause }
     );
+    this.problem = problem;
   }
 };
 var CloudflareUnexpectedResponseError = class extends SiteError {
@@ -44013,12 +44052,15 @@ var CloudflareUnexpectedResponseError = class extends SiteError {
 };
 var GitHubUnreachableError = class extends SiteError {
   code = "GITHUB_UNREACHABLE";
+  problem;
   constructor(url2, cause) {
+    const problem = connectionProblemOf(cause);
     super(
-      "I couldn't reach GitHub. Please check the internet connection and try again.",
-      `Request to ${url2} failed or timed out`,
+      problem === "certificate" ? `I couldn't connect to GitHub: ${UNTRUSTED_CONNECTION}` : "I couldn't reach GitHub. Please check the internet connection and try again.",
+      `Request to ${url2} failed or timed out: ${describeConnectionFailure(cause)}`,
       { cause }
     );
+    this.problem = problem;
   }
 };
 var ProgramNotFoundError = class extends SiteError {
@@ -45690,7 +45732,7 @@ async function saveSiteChange(site, change, dependencies) {
   const sync = await syncOncePerSession(site.folder, remote, dependencies);
   const result = await applyOrDiscard(site.folder, change.apply, dependencies.gitExecutable);
   const description = change.describe(result);
-  const version2 = await recordChange(site.folder, description, dependencies);
+  const version2 = await recordChange(site.folder, { description, trailer: change.trailer?.(result) }, dependencies);
   const backup = await pushToGitHub(site.folder, remote, dependencies.gitExecutable);
   return { result, saved: { version: version2, description, savedOutsideChanges, sync, backup } };
 }
@@ -45719,11 +45761,14 @@ async function applyOrDiscard(folder, apply, gitExecutable) {
     throw error62;
   }
 }
-async function recordChange(folder, description, dependencies) {
+async function recordChange(folder, record2, dependencies) {
   const now = dependencies.now();
-  await prependChangelogLine(folder, now.toISOString().slice(0, 10), description);
+  await prependChangelogLine(folder, now.toISOString().slice(0, 10), record2.description);
   await writeSiteSummary(folder, now);
-  const snapshot = await snapshotAllChanges(folder, description, dependencies.gitExecutable);
+  const message = record2.trailer === void 0 ? record2.description : `${record2.description}
+
+${record2.trailer}`;
+  const snapshot = await snapshotAllChanges(folder, message, dependencies.gitExecutable);
   return snapshot.commit;
 }
 async function prependChangelogLine(folder, date5, description) {
@@ -45892,6 +45937,82 @@ function describeCloudflareTime(timestamp) {
   return `${day} ${time3}`;
 }
 
+// src/deploy/liveHistory.ts
+var PUBLISH_MESSAGE_PREFIX = "Published: ";
+var ROLLBACK_MESSAGE_PREFIX = "Went back to: ";
+var PLACEHOLDER_MESSAGE = "Placeholder page until the first publish";
+var COMMIT_TAG = /^[0-9a-f]{7,40}$/i;
+var SHORT_ID_LENGTH = 8;
+var MAX_DRAFTS_SHOWN = 5;
+var DEPLOYED_BY_WORDS = {
+  claude: "by Claude",
+  dashboard: "in the Cloudflare dashboard",
+  wrangler: "with wrangler (command line)",
+  api: "through the Cloudflare API",
+  other: "by another tool"
+};
+function cloudflareState(versions, deployments) {
+  const known = versions.map(toCloudflareVersion);
+  const byId = new Map(known.map((version2) => [version2.versionId, version2]));
+  const entries = deployments.map((deployment) => toLiveEntry(deployment, byId));
+  return { versions: known, liveEntries: entries.filter((entry, index) => entries[index - 1]?.versionId !== entry.versionId) };
+}
+function toCloudflareVersion(record2) {
+  const tag = record2.annotations?.["workers/tag"];
+  const version2 = {
+    versionId: record2.id,
+    shortId: record2.id.slice(0, SHORT_ID_LENGTH),
+    number: record2.number,
+    uploadedAt: record2.metadata.created_on,
+    message: record2.annotations?.["workers/message"] ?? ""
+  };
+  return tag !== void 0 && COMMIT_TAG.test(tag) ? { ...version2, commit: tag.toLowerCase() } : version2;
+}
+function toLiveEntry(deployment, byId) {
+  const [main, ...others] = [...deployment.versions].sort((left, right) => right.percentage - left.percentage);
+  const versionId = main?.version_id ?? "";
+  const entry = { deploymentId: deployment.id, since: deployment.created_on, by: deployedBy(deployment), versionId };
+  const version2 = byId.get(versionId);
+  const withVersion = version2 === void 0 ? entry : { ...entry, version: version2 };
+  return others.length === 0 ? withVersion : { ...withVersion, splitWith: others.map((other) => other.version_id) };
+}
+function deployedBy(deployment) {
+  const message = deployment.annotations?.["workers/message"] ?? "";
+  if (deployment.source === "api" && (message.startsWith(PUBLISH_MESSAGE_PREFIX) || message.startsWith(ROLLBACK_MESSAGE_PREFIX))) {
+    return "claude";
+  }
+  if (deployment.source === "wrangler" && message === PLACEHOLDER_MESSAGE) {
+    return "claude";
+  }
+  const known = { dash: "dashboard", wrangler: "wrangler", api: "api" };
+  return known[deployment.source ?? ""] ?? "other";
+}
+function versionState(state, versionId) {
+  if (state.liveEntries[0]?.versionId === versionId) {
+    return "live";
+  }
+  const wasLive = state.liveEntries.some((entry) => entry.versionId === versionId || (entry.splitWith ?? []).includes(versionId));
+  return wasLive ? "was-live" : "draft";
+}
+function newestVersionForCommit(state, commit) {
+  const wanted = commit.toLowerCase();
+  return state.versions.find((version2) => version2.commit !== void 0 && (wanted.startsWith(version2.commit) || version2.commit.startsWith(wanted)));
+}
+function findVersionByReference(state, reference) {
+  const wanted = reference.trim().toLowerCase();
+  const number4 = /^#?(\d{1,7})$/.exec(wanted)?.[1];
+  if (number4 !== void 0) {
+    return state.versions.find((version2) => version2.number === Number(number4));
+  }
+  return wanted.length < SHORT_ID_LENGTH ? void 0 : state.versions.find((version2) => version2.versionId.toLowerCase().startsWith(wanted));
+}
+function liveHistory(state, count) {
+  const everLive = new Set(state.liveEntries.flatMap((entry) => [entry.versionId, ...entry.splitWith ?? []]));
+  const drafts = state.versions.filter((version2) => !everLive.has(version2.versionId)).slice(0, MAX_DRAFTS_SHOWN);
+  const [live, ...earlier] = state.liveEntries;
+  return live === void 0 ? { earlier: [], drafts } : { live, earlier: earlier.slice(0, count), drafts };
+}
+
 // src/deploy/errors.ts
 var DeployModeNotReadyError = class extends SiteError {
   code = "DEPLOY_MODE_NOT_READY";
@@ -46003,6 +46124,18 @@ var DeploymentRejectedError = class extends SiteError {
     );
   }
 };
+var LiveChangedOutsideClaudeError = class extends SiteError {
+  code = "LIVE_CHANGED_OUTSIDE_CLAUDE";
+  details;
+  constructor(change) {
+    const { entry, version: version2 } = change;
+    super(
+      `The live website was changed ${DEPLOYED_BY_WORDS[entry.by]} on ${describeCloudflareTime(entry.since)}: it now shows "${version2.message || version2.shortId}", which this draft doesn't include, so publishing would replace it. Nothing was changed. Ask the owner which they want: to keep what's live and build on it, use rollback_live with version ${version2.shortId} (it only brings the files in line; the live website stays as it is), then make the changes again and a new draft. To replace it with this draft anyway, call publish again with replaceLiveChange: true.`,
+      `Live deployment ${entry.deploymentId} (${entry.by}) serves ${version2.versionId} from commit ${version2.commit}, which the history does not contain`
+    );
+    this.details = { versionId: version2.versionId, shortId: version2.shortId, since: entry.since, by: entry.by };
+  }
+};
 
 // src/deploy/deploySettings.ts
 var CLOUDFLARE_KEYS = ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_WORKER_NAME"];
@@ -46026,71 +46159,6 @@ function targetFromValues(values, sources) {
   const client = { fetch: sources.fetch, baseUrl: sources.cloudflareApi, token: new Secret(token) };
   const productionUrl = usableEnvValue(values, "SITE_PRODUCTION_URL");
   return productionUrl === void 0 ? { client, accountId, workerName } : { client, accountId, workerName, productionUrl };
-}
-
-// src/deploy/liveHistory.ts
-var PUBLISH_MESSAGE_PREFIX = "Published: ";
-var ROLLBACK_MESSAGE_PREFIX = "Went back to: ";
-var COMMIT_TAG = /^[0-9a-f]{7,40}$/i;
-var SHORT_ID_LENGTH = 8;
-var MAX_DRAFTS_SHOWN = 5;
-function cloudflareState(versions, deployments) {
-  const known = versions.map(toCloudflareVersion);
-  const byId = new Map(known.map((version2) => [version2.versionId, version2]));
-  const entries = deployments.map((deployment) => toLiveEntry(deployment, byId));
-  return { versions: known, liveEntries: entries.filter((entry, index) => entries[index - 1]?.versionId !== entry.versionId) };
-}
-function toCloudflareVersion(record2) {
-  const tag = record2.annotations?.["workers/tag"];
-  const version2 = {
-    versionId: record2.id,
-    shortId: record2.id.slice(0, SHORT_ID_LENGTH),
-    number: record2.number,
-    uploadedAt: record2.metadata.created_on,
-    message: record2.annotations?.["workers/message"] ?? ""
-  };
-  return tag !== void 0 && COMMIT_TAG.test(tag) ? { ...version2, commit: tag.toLowerCase() } : version2;
-}
-function toLiveEntry(deployment, byId) {
-  const [main, ...others] = [...deployment.versions].sort((left, right) => right.percentage - left.percentage);
-  const versionId = main?.version_id ?? "";
-  const entry = { since: deployment.created_on, by: deployedBy(deployment), versionId };
-  const version2 = byId.get(versionId);
-  const withVersion = version2 === void 0 ? entry : { ...entry, version: version2 };
-  return others.length === 0 ? withVersion : { ...withVersion, splitWith: others.map((other) => other.version_id) };
-}
-function deployedBy(deployment) {
-  const message = deployment.annotations?.["workers/message"] ?? "";
-  if (deployment.source === "api" && (message.startsWith(PUBLISH_MESSAGE_PREFIX) || message.startsWith(ROLLBACK_MESSAGE_PREFIX))) {
-    return "claude";
-  }
-  const known = { dash: "dashboard", wrangler: "wrangler", api: "api" };
-  return known[deployment.source ?? ""] ?? "other";
-}
-function versionState(state, versionId) {
-  if (state.liveEntries[0]?.versionId === versionId) {
-    return "live";
-  }
-  const wasLive = state.liveEntries.some((entry) => entry.versionId === versionId || (entry.splitWith ?? []).includes(versionId));
-  return wasLive ? "was-live" : "draft";
-}
-function newestVersionForCommit(state, commit) {
-  const wanted = commit.toLowerCase();
-  return state.versions.find((version2) => version2.commit !== void 0 && (wanted.startsWith(version2.commit) || version2.commit.startsWith(wanted)));
-}
-function findVersionByReference(state, reference) {
-  const wanted = reference.trim().toLowerCase();
-  const number4 = /^#?(\d{1,7})$/.exec(wanted)?.[1];
-  if (number4 !== void 0) {
-    return state.versions.find((version2) => version2.number === Number(number4));
-  }
-  return wanted.length < SHORT_ID_LENGTH ? void 0 : state.versions.find((version2) => version2.versionId.toLowerCase().startsWith(wanted));
-}
-function liveHistory(state, count) {
-  const everLive = new Set(state.liveEntries.flatMap((entry) => [entry.versionId, ...entry.splitWith ?? []]));
-  const drafts = state.versions.filter((version2) => !everLive.has(version2.versionId)).slice(0, MAX_DRAFTS_SHOWN);
-  const [live, ...earlier] = state.liveEntries;
-  return live === void 0 ? { earlier: [], drafts } : { live, earlier: earlier.slice(0, count), drafts };
 }
 
 // src/deploy/versionUpload.ts
@@ -46188,7 +46256,6 @@ function parseJsonLine(line) {
 
 // src/deploy/versionUpload.ts
 var VERSION_MESSAGE_LIMIT = 100;
-var PLACEHOLDER_MESSAGE = "Placeholder page until the first publish";
 var FALLBACK_COMPATIBILITY_DATE = "2026-12-12";
 var VersionUploadEntrySchema = external_exports.object({ type: external_exports.literal("version-upload"), version_id: external_exports.string(), preview_url: external_exports.string().nullish() });
 async function uploadVersion(request, target, nodeExecutable) {
@@ -46243,14 +46310,6 @@ async function readCompatibilityDate(siteFolder) {
     }
     throw error62;
   }
-}
-
-// src/setup/networkFailure.ts
-function isNetworkFailure(error62) {
-  if (error62 instanceof TypeError) {
-    return true;
-  }
-  return error62 instanceof DOMException && (error62.name === "TimeoutError" || error62.name === "AbortError");
 }
 
 // src/setup/cloudflareApi.ts
@@ -46441,13 +46500,17 @@ var DirectDeployStrategy = class {
     this.#target = target;
     this.#dependencies = dependencies;
   }
+  readState = async () => {
+    const [versions, deployments] = await Promise.all([listDeployableVersions(this.#target), listDeployments(this.#target)]);
+    return cloudflareState(versions, deployments);
+  };
   uploadDraft = async (request) => {
     const addresses = await readWorkerAddresses(this.#target);
     const existing = addresses === void 0 ? void 0 : await this.#existingDraft(request.commit, addresses);
     return existing ?? this.#buildAndUpload(request, addresses);
   };
   planPublish = async (commit) => {
-    const state = await this.#state();
+    const state = await this.readState();
     const version2 = newestVersionForCommit(state, commit);
     if (version2 === void 0) {
       throw new NoDraftForCurrentFilesError(commit);
@@ -46459,11 +46522,11 @@ var DirectDeployStrategy = class {
     return this.#wentLive();
   };
   listLiveVersions = async (count) => {
-    const history = liveHistory(await this.#state(), count);
+    const history = liveHistory(await this.readState(), count);
     return { ...history, ...await this.#wentLive() };
   };
   planRollback = async (reference) => {
-    const state = await this.#state();
+    const state = await this.readState();
     const version2 = findVersionByReference(state, reference);
     if (version2 === void 0) {
       throw new LiveVersionNotFoundError(reference);
@@ -46476,7 +46539,7 @@ var DirectDeployStrategy = class {
   };
   /** Cloudflare already has these exact files: nothing to build or upload again. */
   async #existingDraft(commit, addresses) {
-    const state = await this.#state();
+    const state = await this.readState();
     const existing = newestVersionForCommit(state, commit);
     if (existing === void 0 || addresses.previewUrlSuffix === void 0) {
       return void 0;
@@ -46492,10 +46555,6 @@ var DirectDeployStrategy = class {
       throw new DraftLinkMissingError(upload.versionId);
     }
     return { versionId: upload.versionId, versionUrl: upload.previewUrl, state: "draft", reused: false, build: build2, createdWorker: addresses === void 0 };
-  }
-  async #state() {
-    const [versions, deployments] = await Promise.all([listDeployableVersions(this.#target), listDeployments(this.#target)]);
-    return cloudflareState(versions, deployments);
   }
   async #wentLive() {
     const liveUrl = this.#target.productionUrl ?? (await readWorkerAddresses(this.#target))?.liveUrl;
@@ -46560,6 +46619,68 @@ async function openOnce(url2, fetchImpl) {
   }
 }
 
+// src/history/historyQueries.ts
+var BOOKKEEPING_PATHSPECS = [`:(exclude)${CHANGELOG_RELATIVE_PATH}`, ":(exclude)spec/site-summary.md"];
+var ANSWER_NO_EXIT_CODES = /* @__PURE__ */ new Set([1, 128]);
+async function hasCommitWithLine(folder, line, gitExecutable) {
+  const { stdout } = await runGit(["log", "--fixed-strings", `--grep=${line}`, "--format=%H", "--max-count=1", "HEAD", "--"], { cwd: folder, gitExecutable });
+  return stdout.trim() !== "";
+}
+async function isInHistory(folder, commit, gitExecutable) {
+  return answersYes(["merge-base", "--is-ancestor", commit, "HEAD"], folder, gitExecutable);
+}
+async function filesMatchVersion(folder, commit, gitExecutable) {
+  return answersYes(["diff", "--quiet", commit, "HEAD", "--", ".", ...BOOKKEEPING_PATHSPECS], folder, gitExecutable);
+}
+async function answersYes(args, folder, gitExecutable) {
+  try {
+    await runGit(args, { cwd: folder, gitExecutable });
+    return true;
+  } catch (error62) {
+    if (error62 instanceof GitCommandFailedError && ANSWER_NO_EXIT_CODES.has(error62.exitCode ?? 0)) {
+      return false;
+    }
+    throw error62;
+  }
+}
+
+// src/deploy/liveFiles.ts
+function liveDeploymentLine(entry) {
+  return `Cloudflare-Deployment: ${entry.deploymentId}`;
+}
+async function findOutsideLiveChange(state, folder, gitExecutable) {
+  const change = outsideLiveChangeIn(state);
+  if (change === void 0 || await filesHaveLiveVersion(state, change, folder, gitExecutable)) {
+    return void 0;
+  }
+  return change;
+}
+function outsideLiveChangeIn(state) {
+  const entry = state.liveEntries[0];
+  const commit = entry?.version?.commit;
+  if (entry === void 0 || entry.by === "claude" || entry.version === void 0 || commit === void 0) {
+    return void 0;
+  }
+  return { entry, version: { ...entry.version, commit } };
+}
+async function filesHaveLiveVersion(state, change, folder, gitExecutable) {
+  if (await hasCommitWithLine(folder, liveDeploymentLine(change.entry), gitExecutable)) {
+    return true;
+  }
+  if (publishedNewestDraft(state, change) && await isInHistory(folder, change.version.commit, gitExecutable)) {
+    return true;
+  }
+  return filesMatchVersion(folder, change.version.commit, gitExecutable);
+}
+function publishedNewestDraft(state, change) {
+  const { versionId, uploadedAt } = change.version;
+  const wasLiveBefore = state.liveEntries.slice(1).some((entry) => entry.versionId === versionId || (entry.splitWith ?? []).includes(versionId));
+  const uploaded = Date.parse(uploadedAt);
+  const wentLive = Date.parse(change.entry.since);
+  const newerUpload = state.versions.some((version2) => Date.parse(version2.uploadedAt) > uploaded && Date.parse(version2.uploadedAt) <= wentLive);
+  return !wasLiveBefore && !newerUpload;
+}
+
 // src/deploy/siteDeploy.ts
 async function deployStrategyFor(site, dependencies) {
   const sources = { locations: dependencies.locations, fetch: dependencies.fetch, cloudflareApi: dependencies.endpoints.cloudflareApi };
@@ -46572,9 +46693,11 @@ async function uploadSiteDraft(folder, dependencies) {
   const head = await latestSavedVersion(site.folder, dependencies.gitExecutable);
   const draft = await strategy.uploadDraft({ site, commit: head.fullId, message: head.description });
   const health = await waitUntilReachable(draft.versionUrl, dependencies);
-  return { ...draft, savedVersion: head.version, description: head.description, savedOutsideChanges, health };
+  const outsideLiveChange = await findOutsideLiveChange(await strategy.readState(), site.folder, dependencies.gitExecutable);
+  const outcome = { ...draft, savedVersion: head.version, description: head.description, savedOutsideChanges, health };
+  return outsideLiveChange === void 0 ? outcome : { ...outcome, outsideLiveChange };
 }
-async function publishSiteDraft(folder, confirm, dependencies) {
+async function publishSiteDraft(folder, request, dependencies) {
   const site = await requireEditableSite(folder);
   const strategy = await deployStrategyFor(site, dependencies);
   if (await hasPendingChanges(site.folder, dependencies.gitExecutable)) {
@@ -46585,20 +46708,32 @@ async function publishSiteDraft(folder, confirm, dependencies) {
   if (plan.kind === "already-live") {
     return { alreadyLive: true, version: plan.version };
   }
-  requireConfirmation(confirm, `Publishing the draft "${plan.version.message}"`);
+  if (request.replaceLiveChange !== true) {
+    await refuseToReplaceOutsideChange(site.folder, strategy, dependencies.gitExecutable);
+  }
+  requireConfirmation(request.confirm, `Publishing the draft "${plan.version.message}"`);
   const live = await strategy.publish(plan.version);
   return { ...live, alreadyLive: false, version: plan.version, ...await checkLiveSite(live, dependencies) };
 }
 async function listSiteLiveVersions(folder, count, dependencies) {
   const site = await requireEditableSite(folder);
-  return (await deployStrategyFor(site, dependencies)).listLiveVersions(count);
+  const strategy = await deployStrategyFor(site, dependencies);
+  const [history, state] = await Promise.all([strategy.listLiveVersions(count), strategy.readState()]);
+  const outsideLiveChange = await findOutsideLiveChange(state, site.folder, dependencies.gitExecutable);
+  return outsideLiveChange === void 0 ? history : { ...history, outsideLiveChange };
+}
+async function refuseToReplaceOutsideChange(folder, strategy, gitExecutable) {
+  const change = await findOutsideLiveChange(await strategy.readState(), folder, gitExecutable);
+  if (change !== void 0) {
+    throw new LiveChangedOutsideClaudeError(change);
+  }
 }
 async function rollbackSiteLive(folder, reference, confirm, dependencies) {
   const site = await requireEditableSite(folder);
   const strategy = await deployStrategyFor(site, dependencies);
   const plan = await strategy.planRollback(reference);
   if (plan.kind === "already-live") {
-    return { alreadyLive: true, version: plan.version };
+    return bringFilesInLineIfNeeded(site, { version: plan.version, confirm }, strategy, dependencies);
   }
   requireConfirmation(confirm, `Going back to the live version "${plan.version.message}"`);
   const { result: live, saved } = await saveSiteChange(site, {
@@ -46606,6 +46741,21 @@ async function rollbackSiteLive(folder, reference, confirm, dependencies) {
     describe: () => `Went back to the version that was live on ${describeCloudflareTime(plan.liveSince)} (${plan.version.message})`
   }, dependencies);
   return { ...live, alreadyLive: false, version: plan.version, liveSince: plan.liveSince, saved, ...await checkLiveSite(live, dependencies) };
+}
+async function bringFilesInLineIfNeeded(site, request, strategy, dependencies) {
+  const { gitExecutable } = dependencies;
+  const change = await findOutsideLiveChange(await strategy.readState(), site.folder, gitExecutable);
+  if (change?.version.versionId !== request.version.versionId) {
+    return { alreadyLive: true, version: request.version };
+  }
+  const source = await savedVersionOf(site.folder, change.version, gitExecutable);
+  requireConfirmation(request.confirm, `Bringing the website's files in line with the live version "${change.version.message}"`);
+  const { saved } = await saveSiteChange(site, {
+    apply: () => restoreFilesFrom(site.folder, source, gitExecutable),
+    describe: () => `Brought the files in line with the live website: ${change.version.message} (live since ${describeCloudflareTime(change.entry.since)})`,
+    trailer: () => liveDeploymentLine(change.entry)
+  }, dependencies);
+  return { alreadyLive: true, version: request.version, saved, broughtFilesInLine: change.entry };
 }
 async function rollbackAndSyncFiles(site, version2, strategy, gitExecutable) {
   const savedVersion = await savedVersionOf(site.folder, version2, gitExecutable);
@@ -46640,13 +46790,6 @@ function requireConfirmation(confirm, action) {
 }
 
 // src/tools/deployMessages.ts
-var DEPLOYED_BY = {
-  claude: "by Claude",
-  dashboard: "in the Cloudflare dashboard",
-  wrangler: "with wrangler (command line)",
-  api: "through the Cloudflare API",
-  other: "by another tool"
-};
 var SLOW_ADDRESS = "The address didn't open yet: a brand-new address can take a few minutes to get its security certificate. Try it again in a few minutes.";
 function describeBuild(build2) {
   return [`The website builds without problems (${String(build2.pageCount)} pages).`, ...describeAudit(build2.audit)].join("\n");
@@ -46664,6 +46807,7 @@ function describeDraft(draft) {
     draft.savedOutsideChanges ? "Changes made outside Claude were saved as their own version first, so the draft includes them." : "",
     draft.createdWorker ? `This was the website's first upload, so its live address now shows a short "being prepared" page until the first publish.` : "",
     draft.health.reachable ? "" : SLOW_ADDRESS,
+    draft.outsideLiveChange === void 0 ? "" : describeOutsideLiveChange(draft.outsideLiveChange),
     ...draft.build === void 0 ? [] : describeAudit(draft.build.audit),
     draft.state === "live" ? "" : "Publish only after the owner has looked at the draft and said yes."
   ];
@@ -46684,6 +46828,14 @@ function describePublish(outcome) {
   return [`"${versionLabel(outcome.version)}" is now live${where}.`, healthNote(outcome.health), "If anything looks wrong, rollback_live brings back what was live before."].filter((line) => line !== "").join(" ");
 }
 function describeRollback(outcome) {
+  if (outcome.alreadyLive && outcome.broughtFilesInLine !== void 0) {
+    const { by, since: since2 } = outcome.broughtFilesInLine;
+    return [
+      `"${versionLabel(outcome.version)}" was already live (made live ${DEPLOYED_BY_WORDS[by]} on ${describeCloudflareTime(since2)}), so nothing changed on the live website.`,
+      "The website's files now match it, so the next change builds on what's live. This is itself a saved version, so it can be undone.",
+      outcome.saved?.backup.message ?? ""
+    ].filter((line) => line !== "").join(" ");
+  }
   if (outcome.alreadyLive) {
     return `"${versionLabel(outcome.version)}" is already live; nothing changed.`;
   }
@@ -46695,6 +46847,10 @@ function describeRollback(outcome) {
     healthNote(outcome.health)
   ].filter((line) => line !== "").join(" ");
 }
+function describeOutsideLiveChange(change) {
+  const { entry, version: version2 } = change;
+  return `Note: the live website was changed ${DEPLOYED_BY_WORDS[entry.by]} on ${describeCloudflareTime(entry.since)} to "${versionLabel(version2)}", which the website's files here don't include. Publishing a draft made from these files would replace it. To keep what's live and build on it, use rollback_live with version ${version2.shortId}: it only brings the files in line (the live website stays as it is).`;
+}
 function describeLiveVersions(history) {
   if (history.live === void 0) {
     return history.drafts.length === 0 ? "Nothing has been uploaded to Cloudflare yet." : ["Nothing is live yet.", ...describeDrafts(history.drafts)].join("\n");
@@ -46704,12 +46860,13 @@ function describeLiveVersions(history) {
   if (history.earlier.length > 0) {
     lines.push("Before that:", ...history.earlier.map((entry) => `- ${describeEntry(entry)}`));
   }
-  return [...lines, ...describeDrafts(history.drafts)].join("\n");
+  const note = history.outsideLiveChange === void 0 ? [] : [describeOutsideLiveChange(history.outsideLiveChange)];
+  return [...lines, ...describeDrafts(history.drafts), ...note].join("\n");
 }
 function describeEntry(entry) {
   const what = entry.version === void 0 ? "an older version Cloudflare no longer keeps" : `"${versionLabel(entry.version)}"`;
   const split = entry.splitWith === void 0 ? "" : ", shared with other versions";
-  return `${what} (since ${describeCloudflareTime(entry.since)}, ${DEPLOYED_BY[entry.by]}${split}) [version ${entry.versionId.slice(0, 8)}]`;
+  return `${what} (since ${describeCloudflareTime(entry.since)}, ${DEPLOYED_BY_WORDS[entry.by]}${split}) [version ${entry.versionId.slice(0, 8)}]`;
 }
 function describeDrafts(drafts) {
   if (drafts.length === 0) {
@@ -46777,7 +46934,11 @@ function assertConfirmed(confirm, action) {
 // src/tools/deployTools.ts
 var DEFAULT_LIVE_HISTORY_COUNT = 10;
 var FolderInput = external_exports.object({ folder: SiteFolderField });
-var PublishInput = external_exports.object({ folder: SiteFolderField, confirm: ConfirmField });
+var PublishInput = external_exports.object({
+  folder: SiteFolderField,
+  confirm: ConfirmField,
+  replaceLiveChange: external_exports.boolean().optional().describe("Only when publish said the live website was changed outside Claude and the owner chose to replace that with this draft.")
+});
 var ListLiveVersionsInput = external_exports.object({
   folder: SiteFolderField,
   count: external_exports.number().int().min(1).max(100).optional().describe(`How many earlier live versions to show (default ${String(DEFAULT_LIVE_HISTORY_COUNT)}).`)
@@ -46822,8 +46983,8 @@ function registerPublishTool(server, dependencies) {
     description: "Makes the draft of the current files live: only a draft uploaded from exactly the website's current saved version, which the owner has seen. Needs confirm: true after the owner's clear yes. To bring back something that was live before, use rollback_live instead.",
     inputSchema: PublishInput,
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true }
-  }, ({ folder, confirm }) => runToolBody(async () => {
-    const outcome = await publishSiteDraft(folder, confirm, dependencies);
+  }, ({ folder, confirm, replaceLiveChange }) => runToolBody(async () => {
+    const outcome = await publishSiteDraft(folder, { confirm, replaceLiveChange }, dependencies);
     return successResult(describePublish(outcome), outcome);
   }));
 }
@@ -46841,7 +47002,7 @@ function registerListLiveVersionsTool(server, dependencies) {
 function registerRollbackLiveTool(server, dependencies) {
   server.registerTool("rollback_live", {
     title: "Bring back what was live before",
-    description: "Makes a previously live version (from list_live_versions) live again, then brings the website's files back to match it, so the next change doesn't quietly undo the rollback. The current files are saved first and the history keeps everything. A draft that was never live is refused: that's publish. Needs confirm: true after the owner's clear yes; if the request is ambiguous, ask which version they mean.",
+    description: "Makes a previously live version (from list_live_versions) live again, then brings the website's files back to match it, so the next change doesn't quietly undo the rollback. For the version that is live now, when it was made live outside Claude (e.g. a rollback in the Cloudflare dashboard), it only brings the files in line with it. The current files are saved first and the history keeps everything. A draft that was never live is refused: that's publish. Needs confirm: true after the owner's clear yes; if the request is ambiguous, ask which version they mean.",
     inputSchema: RollbackInput,
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true }
   }, ({ folder, version: version2, confirm }) => runToolBody(async () => {
@@ -47106,7 +47267,9 @@ async function guardCloudflareCall(id, check2) {
     return await check2();
   } catch (error62) {
     if (error62 instanceof CloudflareUnreachableError || error62 instanceof CloudflareUnexpectedResponseError) {
-      return failedCheck(id, "broken", { explanation: error62.ownerMessage, fix: "Check the internet connection, then run check_setup again.", humanMustAct: true });
+      logTechnicalDetail(error62);
+      const fix = CONNECTION_FIXES[error62 instanceof CloudflareUnreachableError ? error62.problem : "offline"];
+      return failedCheck(id, "broken", { explanation: error62.ownerMessage, fix, humanMustAct: true });
     }
     throw error62;
   }
@@ -47312,7 +47475,8 @@ async function guardGitHubCall(id, check2) {
     return await check2();
   } catch (error62) {
     if (error62 instanceof GitHubUnreachableError) {
-      return checkGroup([failedCheck(id, "broken", { explanation: error62.ownerMessage, fix: "Check the internet connection, then run check_setup again.", humanMustAct: true })]);
+      logTechnicalDetail(error62);
+      return checkGroup([failedCheck(id, "broken", { explanation: error62.ownerMessage, fix: CONNECTION_FIXES[error62.problem], humanMustAct: true })]);
     }
     throw error62;
   }

@@ -5,7 +5,7 @@ import { basicAuthorization, gitHttpsAuthEnvironment } from '../../src/setup/git
 import { runGitHubChecks, type GitHubCheckContext } from '../../src/setup/githubChecks.js';
 import { parseSshGreeting } from '../../src/setup/githubSsh.js';
 import { expectNoSecretIn, FAKE_GITHUB_TOKEN } from '../helpers/fakeEnv.js';
-import { fakeFetch, offlineFetch, type FakeRoute } from '../helpers/fakeFetch.js';
+import { fakeFetch, offlineFetch, untrustedCertificateFetch, type FakeRoute } from '../helpers/fakeFetch.js';
 import { githubRoutes, setupEnvFrom } from '../helpers/setupFixtures.js';
 import { createLocalGitHub, TempFolders } from '../helpers/tempFolders.js';
 
@@ -75,6 +75,12 @@ describe('runGitHubChecks (HTTPS token)', () => {
     const group = await check(offlineFetch());
     expect(group.items[0]).toMatchObject({ id: 'github.auth', status: 'broken' });
     expect(group.items[0]?.explanation).toMatch(/couldn't reach GitHub/);
+  });
+
+  it('names an untrusted certificate instead of blaming the internet connection', async () => {
+    const group = await check(untrustedCertificateFetch());
+    expect(group.items[0]?.explanation).toMatch(/couldn't connect to GitHub: .*doesn't trust the secure connection/);
+    expect(group.items[0]?.fix).toMatch(/HTTPS scanning/);
   });
 
   it('sends the token to the API as a Bearer header and to git as a Basic header', async () => {

@@ -10,7 +10,11 @@ import { runToolBody, successResult } from './toolResults.js';
 
 const DEFAULT_LIVE_HISTORY_COUNT = 10;
 const FolderInput = z.object({ folder: SiteFolderField });
-const PublishInput = z.object({ folder: SiteFolderField, confirm: ConfirmField });
+const PublishInput = z.object({
+  folder: SiteFolderField,
+  confirm: ConfirmField,
+  replaceLiveChange: z.boolean().optional().describe("Only when publish said the live website was changed outside Claude and the owner chose to replace that with this draft."),
+});
 const ListLiveVersionsInput = z.object({
   folder: SiteFolderField,
   count: z.number().int().min(1).max(100).optional().describe(`How many earlier live versions to show (default ${String(DEFAULT_LIVE_HISTORY_COUNT)}).`),
@@ -59,8 +63,8 @@ function registerPublishTool(server: McpServer, dependencies: ServerDependencies
     description: "Makes the draft of the current files live: only a draft uploaded from exactly the website's current saved version, which the owner has seen. Needs confirm: true after the owner's clear yes. To bring back something that was live before, use rollback_live instead.",
     inputSchema: PublishInput,
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
-  }, ({ folder, confirm }) => runToolBody(async () => {
-    const outcome = await publishSiteDraft(folder, confirm, dependencies);
+  }, ({ folder, confirm, replaceLiveChange }) => runToolBody(async () => {
+    const outcome = await publishSiteDraft(folder, { confirm, replaceLiveChange }, dependencies);
     return successResult(describePublish(outcome), outcome);
   }));
 }
@@ -80,7 +84,7 @@ function registerListLiveVersionsTool(server: McpServer, dependencies: ServerDep
 function registerRollbackLiveTool(server: McpServer, dependencies: ServerDependencies): void {
   server.registerTool('rollback_live', {
     title: 'Bring back what was live before',
-    description: "Makes a previously live version (from list_live_versions) live again, then brings the website's files back to match it, so the next change doesn't quietly undo the rollback. The current files are saved first and the history keeps everything. A draft that was never live is refused: that's publish. Needs confirm: true after the owner's clear yes; if the request is ambiguous, ask which version they mean.",
+    description: "Makes a previously live version (from list_live_versions) live again, then brings the website's files back to match it, so the next change doesn't quietly undo the rollback. For the version that is live now, when it was made live outside Claude (e.g. a rollback in the Cloudflare dashboard), it only brings the files in line with it. The current files are saved first and the history keeps everything. A draft that was never live is refused: that's publish. Needs confirm: true after the owner's clear yes; if the request is ambiguous, ask which version they mean.",
     inputSchema: RollbackInput,
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
   }, ({ folder, version, confirm }) => runToolBody(async () => {

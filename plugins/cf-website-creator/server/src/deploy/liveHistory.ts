@@ -3,6 +3,8 @@ import type { DeploymentRecord, WorkerVersionRecord } from './workersApi.js';
 /** Deployment messages written by this plugin, so its own publishes and rollbacks can be told apart. */
 export const PUBLISH_MESSAGE_PREFIX = 'Published: ';
 export const ROLLBACK_MESSAGE_PREFIX = 'Went back to: ';
+/** The first upload's "being prepared" page (D58): deployed by Claude through wrangler. */
+export const PLACEHOLDER_MESSAGE = 'Placeholder page until the first publish';
 const COMMIT_TAG = /^[0-9a-f]{7,40}$/i;
 const SHORT_ID_LENGTH = 8;
 const MAX_DRAFTS_SHOWN = 5;
@@ -19,8 +21,19 @@ export interface CloudflareVersion {
 
 export type DeployedBy = 'claude' | 'dashboard' | 'wrangler' | 'api' | 'other';
 
+/** Who made a version live, in the owner's words. */
+export const DEPLOYED_BY_WORDS: Readonly<Record<DeployedBy, string>> = {
+  claude: 'by Claude',
+  dashboard: 'in the Cloudflare dashboard',
+  wrangler: 'with wrangler (command line)',
+  api: 'through the Cloudflare API',
+  other: 'by another tool',
+};
+
 /** One time a version went live. */
 export interface LiveEntry {
+  /** Cloudflare's deployment id: recorded in the commit that brings the files in line with it. */
+  deploymentId: string;
   since: string;
   by: DeployedBy;
   versionId: string;
@@ -63,7 +76,7 @@ function toCloudflareVersion(record: WorkerVersionRecord): CloudflareVersion {
 function toLiveEntry(deployment: DeploymentRecord, byId: ReadonlyMap<string, CloudflareVersion>): LiveEntry {
   const [main, ...others] = [...deployment.versions].sort((left, right) => right.percentage - left.percentage);
   const versionId = main?.version_id ?? '';
-  const entry: LiveEntry = { since: deployment.created_on, by: deployedBy(deployment), versionId };
+  const entry: LiveEntry = { deploymentId: deployment.id, since: deployment.created_on, by: deployedBy(deployment), versionId };
   const version = byId.get(versionId);
   const withVersion = version === undefined ? entry : { ...entry, version };
   return others.length === 0 ? withVersion : { ...withVersion, splitWith: others.map((other) => other.version_id) };
@@ -72,6 +85,9 @@ function toLiveEntry(deployment: DeploymentRecord, byId: ReadonlyMap<string, Clo
 function deployedBy(deployment: DeploymentRecord): DeployedBy {
   const message = deployment.annotations?.['workers/message'] ?? '';
   if (deployment.source === 'api' && (message.startsWith(PUBLISH_MESSAGE_PREFIX) || message.startsWith(ROLLBACK_MESSAGE_PREFIX))) {
+    return 'claude';
+  }
+  if (deployment.source === 'wrangler' && message === PLACEHOLDER_MESSAGE) {
     return 'claude';
   }
   const known: Record<string, DeployedBy> = { dash: 'dashboard', wrangler: 'wrangler', api: 'api' };

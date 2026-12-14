@@ -22,6 +22,11 @@ export class DirectDeployStrategy implements DeployStrategy {
     this.#dependencies = dependencies;
   }
 
+  readonly readState = async (): Promise<CloudflareState> => {
+    const [versions, deployments] = await Promise.all([listDeployableVersions(this.#target), listDeployments(this.#target)]);
+    return cloudflareState(versions, deployments);
+  };
+
   readonly uploadDraft = async (request: DraftRequest): Promise<UploadedDraft> => {
     const addresses = await readWorkerAddresses(this.#target);
     const existing = addresses === undefined ? undefined : await this.#existingDraft(request.commit, addresses);
@@ -29,7 +34,7 @@ export class DirectDeployStrategy implements DeployStrategy {
   };
 
   readonly planPublish = async (commit: string): Promise<PublishPlan> => {
-    const state = await this.#state();
+    const state = await this.readState();
     const version = newestVersionForCommit(state, commit);
     if (version === undefined) {
       throw new NoDraftForCurrentFilesError(commit);
@@ -43,12 +48,12 @@ export class DirectDeployStrategy implements DeployStrategy {
   };
 
   readonly listLiveVersions = async (count: number): Promise<LiveVersions> => {
-    const history = liveHistory(await this.#state(), count);
+    const history = liveHistory(await this.readState(), count);
     return { ...history, ...await this.#wentLive() };
   };
 
   readonly planRollback = async (reference: string): Promise<RollbackPlan> => {
-    const state = await this.#state();
+    const state = await this.readState();
     const version = findVersionByReference(state, reference);
     if (version === undefined) {
       throw new LiveVersionNotFoundError(reference);
@@ -63,7 +68,7 @@ export class DirectDeployStrategy implements DeployStrategy {
 
   /** Cloudflare already has these exact files: nothing to build or upload again. */
   async #existingDraft(commit: string, addresses: WorkerAddresses): Promise<UploadedDraft | undefined> {
-    const state = await this.#state();
+    const state = await this.readState();
     const existing = newestVersionForCommit(state, commit);
     if (existing === undefined || addresses.previewUrlSuffix === undefined) {
       return undefined;
@@ -82,10 +87,6 @@ export class DirectDeployStrategy implements DeployStrategy {
     return { versionId: upload.versionId, versionUrl: upload.previewUrl, state: 'draft', reused: false, build, createdWorker: addresses === undefined };
   }
 
-  async #state(): Promise<CloudflareState> {
-    const [versions, deployments] = await Promise.all([listDeployableVersions(this.#target), listDeployments(this.#target)]);
-    return cloudflareState(versions, deployments);
-  }
 
   async #wentLive(): Promise<WentLive> {
     const liveUrl = this.#target.productionUrl ?? (await readWorkerAddresses(this.#target))?.liveUrl;

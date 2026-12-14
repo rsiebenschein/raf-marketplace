@@ -1,4 +1,5 @@
 import { SiteError } from '../errors/siteError.js';
+import { connectionProblemOf, describeConnectionFailure, type ConnectionProblem } from './networkFailure.js';
 
 export class UnknownSetupGuideError extends SiteError {
   readonly code = 'UNKNOWN_SETUP_GUIDE';
@@ -130,14 +131,20 @@ export class SubdomainRejectedError extends SiteError {
   }
 }
 
+const UNTRUSTED_CONNECTION = 'this computer doesn\'t trust the secure connection: something on it or on the network (often antivirus "HTTPS scanning" or a company network) is checking secure connections. Turning that off for a moment, or asking whoever looks after the computer, usually fixes it.';
+
+/** Offline and untrusted-certificate failures get different words: the owner fixes them differently. */
 export class CloudflareUnreachableError extends SiteError {
   readonly code = 'CLOUDFLARE_UNREACHABLE';
+  readonly problem: ConnectionProblem;
   constructor(apiPath: string, cause: unknown) {
+    const problem = connectionProblemOf(cause);
     super(
-      "I couldn't reach Cloudflare. Please check the internet connection and try again.",
-      `Request to Cloudflare ${apiPath} failed or timed out`,
+      problem === 'certificate' ? `I couldn't connect to Cloudflare: ${UNTRUSTED_CONNECTION}` : "I couldn't reach Cloudflare. Please check the internet connection and try again.",
+      `Request to Cloudflare ${apiPath} failed or timed out: ${describeConnectionFailure(cause)}`,
       { cause },
     );
+    this.problem = problem;
   }
 }
 
@@ -153,12 +160,15 @@ export class CloudflareUnexpectedResponseError extends SiteError {
 
 export class GitHubUnreachableError extends SiteError {
   readonly code = 'GITHUB_UNREACHABLE';
+  readonly problem: ConnectionProblem;
   constructor(url: string, cause: unknown) {
+    const problem = connectionProblemOf(cause);
     super(
-      "I couldn't reach GitHub. Please check the internet connection and try again.",
-      `Request to ${url} failed or timed out`,
+      problem === 'certificate' ? `I couldn't connect to GitHub: ${UNTRUSTED_CONNECTION}` : "I couldn't reach GitHub. Please check the internet connection and try again.",
+      `Request to ${url} failed or timed out: ${describeConnectionFailure(cause)}`,
       { cause },
     );
+    this.problem = problem;
   }
 }
 

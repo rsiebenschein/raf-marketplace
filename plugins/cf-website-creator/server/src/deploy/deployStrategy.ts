@@ -1,6 +1,6 @@
 import type { SiteBuild } from '../build/siteBuild.js';
 import type { EditableSite } from '../history/siteChange.js';
-import type { CloudflareVersion, LiveHistory, VersionState } from './liveHistory.js';
+import type { CloudflareState, CloudflareVersion, LiveHistory, VersionState } from './liveHistory.js';
 
 export interface DraftRequest {
   site: EditableSite;
@@ -41,6 +41,8 @@ export interface LiveVersions extends LiveHistory, WentLive {}
  */
 export interface DeployStrategy {
   readonly mode: 'direct' | 'git';
+  /** Versions and what was live when, read fresh from Cloudflare (D30), each version with its commit when known. */
+  readState: () => Promise<CloudflareState>;
   uploadDraft: (request: DraftRequest) => Promise<UploadedDraft>;
   planPublish: (commit: string) => Promise<PublishPlan>;
   publish: (version: CloudflareVersion) => Promise<WentLive>;

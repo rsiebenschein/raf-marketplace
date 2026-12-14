@@ -5,7 +5,9 @@ import {
   type CloudflareClient,
   type TokenVerification,
 } from './cloudflareApi.js';
+import { logTechnicalDetail } from '../logging/technicalLog.js';
 import { CloudflareUnexpectedResponseError, CloudflareUnreachableError } from './errors.js';
+import { CONNECTION_FIXES } from './networkFailure.js';
 import { checkGroup, failedCheck, passedCheck, skipChecks, type CheckGroup, type SetupCheckId, type SetupCheckItem } from './setupItems.js';
 import { hasEnvValue, usableEnvSecret, usableEnvValue, type SetupEnv } from './setupEnv.js';
 
@@ -47,7 +49,9 @@ export async function guardCloudflareCall(id: SetupCheckId, check: () => Promise
     return await check();
   } catch (error) {
     if (error instanceof CloudflareUnreachableError || error instanceof CloudflareUnexpectedResponseError) {
-      return failedCheck(id, 'broken', { explanation: error.ownerMessage, fix: 'Check the internet connection, then run check_setup again.', humanMustAct: true });
+      logTechnicalDetail(error);
+      const fix = CONNECTION_FIXES[error instanceof CloudflareUnreachableError ? error.problem : 'offline'];
+      return failedCheck(id, 'broken', { explanation: error.ownerMessage, fix, humanMustAct: true });
     }
     throw error;
   }

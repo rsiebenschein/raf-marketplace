@@ -8,9 +8,10 @@ import { describeCloudflareTime } from './cloudflareTime.js';
 import { readDirectDeployTarget } from './deploySettings.js';
 import type { DeployStrategy, LiveVersions, RollbackVersion, UploadedDraft, WentLive } from './deployStrategy.js';
 import { DirectDeployStrategy } from './directDeploy.js';
-import { FilesChangedSinceDraftError, RollbackSourceMissingError } from './errors.js';
+import { FilesChangedSinceDraftError, LiveChangedOutsideClaudeError, RollbackSourceMissingError } from './errors.js';
 import { waitUntilReachable, type HealthCheck } from './healthCheck.js';
-import type { CloudflareVersion } from './liveHistory.js';
+import { findOutsideLiveChange, liveDeploymentLine, type OutsideLiveChange } from './liveFiles.js';
+import type { CloudflareVersion, LiveEntry } from './liveHistory.js';
 
 export interface DraftOutcome extends UploadedDraft {
   /** The saved version (short id) the draft shows, and its description. */
@@ -18,13 +19,26 @@ export interface DraftOutcome extends UploadedDraft {
   description: string;
   savedOutsideChanges: boolean;
   health: HealthCheck;
+  /** Set when what's live was made live outside Claude and these files don't include it. */
+  outsideLiveChange?: OutsideLiveChange;
+}
+
+export interface PublishRequest {
+  confirm?: boolean;
+  /** The owner chose to replace a version made live outside Claude that these files don't include. */
+  replaceLiveChange?: boolean;
+}
+
+export interface LiveVersionsOutcome extends LiveVersions {
+  outsideLiveChange?: OutsideLiveChange;
 }
 
 export type LiveChangeOutcome =
   | { alreadyLive: true; version: CloudflareVersion }
   | (WentLive & { alreadyLive: false; version: CloudflareVersion; health?: HealthCheck });
 
-export type RollbackOutcome = LiveChangeOutcome & { liveSince?: string; saved?: SavedChange };
+/** broughtFilesInLine: the version was already live (set outside Claude), so only the files were brought in line. */
+export type RollbackOutcome = LiveChangeOutcome & { liveSince?: string; saved?: SavedChange; broughtFilesInLine?: LiveEntry };
 
 /** DEPLOY_MODE picks the strategy; git mode (M6) is refused with a plain message until then. */
 export async function deployStrategyFor(site: EditableSite, dependencies: ServerDependencies): Promise<DeployStrategy> {
@@ -40,11 +54,13 @@ export async function uploadSiteDraft(folder: string, dependencies: ServerDepend
   const head = await latestSavedVersion(site.folder, dependencies.gitExecutable);
   const draft = await strategy.uploadDraft({ site, commit: head.fullId, message: head.description });
   const health = await waitUntilReachable(draft.versionUrl, dependencies);
-  return { ...draft, savedVersion: head.version, description: head.description, savedOutsideChanges, health };
+  const outsideLiveChange = await findOutsideLiveChange(await strategy.readState(), site.folder, dependencies.gitExecutable);
+  const outcome = { ...draft, savedVersion: head.version, description: head.description, savedOutsideChanges, health };
+  return outsideLiveChange === undefined ? outcome : { ...outcome, outsideLiveChange };
 }
 
 /** Publishes only the draft made from exactly the current files (03), after the owner's yes. */
-export async function publishSiteDraft(folder: string, confirm: boolean | undefined, dependencies: ServerDependencies): Promise<LiveChangeOutcome> {
+export async function publishSiteDraft(folder: string, request: PublishRequest, dependencies: ServerDependencies): Promise<LiveChangeOutcome> {
   const site = await requireEditableSite(folder);
   const strategy = await deployStrategyFor(site, dependencies);
   if (await hasPendingChanges(site.folder, dependencies.gitExecutable)) {
@@ -55,14 +71,28 @@ export async function publishSiteDraft(folder: string, confirm: boolean | undefi
   if (plan.kind === 'already-live') {
     return { alreadyLive: true, version: plan.version };
   }
-  requireConfirmation(confirm, `Publishing the draft "${plan.version.message}"`);
+  if (request.replaceLiveChange !== true) {
+    await refuseToReplaceOutsideChange(site.folder, strategy, dependencies.gitExecutable);
+  }
+  requireConfirmation(request.confirm, `Publishing the draft "${plan.version.message}"`);
   const live = await strategy.publish(plan.version);
   return { ...live, alreadyLive: false, version: plan.version, ...await checkLiveSite(live, dependencies) };
 }
 
-export async function listSiteLiveVersions(folder: string, count: number, dependencies: ServerDependencies): Promise<LiveVersions> {
+export async function listSiteLiveVersions(folder: string, count: number, dependencies: ServerDependencies): Promise<LiveVersionsOutcome> {
   const site = await requireEditableSite(folder);
-  return (await deployStrategyFor(site, dependencies)).listLiveVersions(count);
+  const strategy = await deployStrategyFor(site, dependencies);
+  const [history, state] = await Promise.all([strategy.listLiveVersions(count), strategy.readState()]);
+  const outsideLiveChange = await findOutsideLiveChange(state, site.folder, dependencies.gitExecutable);
+  return outsideLiveChange === undefined ? history : { ...history, outsideLiveChange };
+}
+
+/** The live website was changed outside Claude and this draft doesn't include it: the owner decides first. */
+async function refuseToReplaceOutsideChange(folder: string, strategy: DeployStrategy, gitExecutable: string): Promise<void> {
+  const change = await findOutsideLiveChange(await strategy.readState(), folder, gitExecutable);
+  if (change !== undefined) {
+    throw new LiveChangedOutsideClaudeError(change);
+  }
 }
 
 /**
@@ -74,7 +104,7 @@ export async function rollbackSiteLive(folder: string, reference: string, confir
   const strategy = await deployStrategyFor(site, dependencies);
   const plan = await strategy.planRollback(reference);
   if (plan.kind === 'already-live') {
-    return { alreadyLive: true, version: plan.version };
+    return bringFilesInLineIfNeeded(site, { version: plan.version, confirm }, strategy, dependencies);
   }
   requireConfirmation(confirm, `Going back to the live version "${plan.version.message}"`);
   const { result: live, saved } = await saveSiteChange(site, {
@@ -82,6 +112,26 @@ export async function rollbackSiteLive(folder: string, reference: string, confir
     describe: () => `Went back to the version that was live on ${describeCloudflareTime(plan.liveSince)} (${plan.version.message})`,
   }, dependencies);
   return { ...live, alreadyLive: false, version: plan.version, liveSince: plan.liveSince, saved, ...await checkLiveSite(live, dependencies) };
+}
+
+/**
+ * Rolling back to what's already live changes nothing at Cloudflare; but when it was made live outside
+ * Claude (a dashboard rollback), the files are brought in line with it, recording that deployment.
+ */
+async function bringFilesInLineIfNeeded(site: EditableSite, request: { version: CloudflareVersion; confirm: boolean | undefined }, strategy: DeployStrategy, dependencies: ServerDependencies): Promise<RollbackOutcome> {
+  const { gitExecutable } = dependencies;
+  const change = await findOutsideLiveChange(await strategy.readState(), site.folder, gitExecutable);
+  if (change?.version.versionId !== request.version.versionId) {
+    return { alreadyLive: true, version: request.version };
+  }
+  const source = await savedVersionOf(site.folder, change.version, gitExecutable);
+  requireConfirmation(request.confirm, `Bringing the website's files in line with the live version "${change.version.message}"`);
+  const { saved } = await saveSiteChange(site, {
+    apply: () => restoreFilesFrom(site.folder, source, gitExecutable),
+    describe: () => `Brought the files in line with the live website: ${change.version.message} (live since ${describeCloudflareTime(change.entry.since)})`,
+    trailer: () => liveDeploymentLine(change.entry),
+  }, dependencies);
+  return { alreadyLive: true, version: request.version, saved, broughtFilesInLine: change.entry };
 }
 
 async function rollbackAndSyncFiles(site: EditableSite, version: RollbackVersion, strategy: DeployStrategy, gitExecutable: string): Promise<WentLive> {

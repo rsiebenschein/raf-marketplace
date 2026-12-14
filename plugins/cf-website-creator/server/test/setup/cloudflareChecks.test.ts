@@ -4,7 +4,7 @@ import { registerWorkersSubdomain, verifyCloudflareToken } from '../../src/setup
 import { runCloudflareChecks } from '../../src/setup/cloudflareChecks.js';
 import { CloudflareUnexpectedResponseError, SubdomainRejectedError } from '../../src/setup/errors.js';
 import { expectNoSecretIn, FAKE_CLOUDFLARE_TOKEN } from '../helpers/fakeEnv.js';
-import { cloudflareBody, fakeFetch, offlineFetch, type FakeRoute } from '../helpers/fakeFetch.js';
+import { cloudflareBody, fakeFetch, offlineFetch, untrustedCertificateFetch, type FakeRoute } from '../helpers/fakeFetch.js';
 import {
   accountTokenRoutes, ACCOUNT_ID, CLOUDFLARE_API, healthyCloudflareRoutes, rejectedTokenRoutes, setupEnvFrom, wrongAccountRoutes,
 } from '../helpers/setupFixtures.js';
@@ -76,6 +76,14 @@ describe('runCloudflareChecks', () => {
     const group = await check(offlineFetch());
     expect(group.items[0]).toMatchObject({ id: 'cloudflare.token', status: 'broken' });
     expect(group.items[0]?.explanation).toMatch(/couldn't reach Cloudflare/);
+    expect(group.items[0]?.fix).toMatch(/internet connection/);
+  });
+
+  it('tells an untrusted certificate (antivirus HTTPS scanning, company proxy) from being offline', async () => {
+    const group = await check(untrustedCertificateFetch());
+    expect(group.items[0]).toMatchObject({ id: 'cloudflare.token', status: 'broken' });
+    expect(group.items[0]?.explanation).toMatch(/doesn't trust the secure connection/);
+    expect(group.items[0]?.fix).toMatch(/HTTPS scanning/);
   });
 
   it('sends the token only in the Authorization header', async () => {

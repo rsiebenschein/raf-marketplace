@@ -32,6 +32,8 @@ Menus have at most two levels. Pages hold text plus ready-made blocks (pictures,
 | "Go back to how it was yesterday", "undo the last publish" | `list_live_versions`, confirm which one in plain words, then `rollback_live` with `confirm: true` |
 | "Undo the changes we made this morning" | `list_versions` + `restore_version` (files only), then a new draft |
 
+If a tool says the live website was changed outside Claude (for example a rollback in the Cloudflare dashboard), ask the owner whether to keep it: yes → `rollback_live` with that version (it only brings the files in line), then redo the changes; no → `publish` with `replaceLiveChange: true`.
+
 `build_site` checks the website builds without uploading; `upload_draft` builds by itself. Pass on its picture warnings (big files, missing descriptions) in plain words. A first upload puts a short "being prepared" page at the live address until the first publish.
 
 ## Setup problems (always route here first)

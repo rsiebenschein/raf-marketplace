@@ -69,6 +69,11 @@ export class FakeCloudflare {
     return version;
   }
 
+  /** "Promote version" in the dashboard: a rollback when the version was live before (M5 manual check). */
+  promoteInDashboard(versionId: string): void {
+    this.#newDeployment(versionId, 'dash', 'Promote version to 100%');
+  }
+
   liveVersionId(): string | undefined {
     return [...this.deployments].sort((left, right) => right.created_on.localeCompare(left.created_on))[0]?.versions[0]?.version_id;
   }

@@ -35,6 +35,12 @@ describe('live history (03: publish vs rollback)', () => {
     expect(versionState(state, v4.id)).toBe('was-live');
   });
 
+  it("counts the first upload's placeholder (D58) as Claude's, and keeps each deployment's id", () => {
+    const placeholder = cloudflareState([v1], [deployment(1, v1.id, 'wrangler', 'Placeholder page until the first publish')]);
+    expect(placeholder.liveEntries[0]).toMatchObject({ by: 'claude', deploymentId: 'd1' });
+    expect(cloudflareState([v1], [deployment(1, v1.id, 'wrangler', 'Deployed')]).liveEntries[0]?.by).toBe('wrangler');
+  });
+
   it('keeps only real commit ids as tags and finds a version by commit (full or short)', () => {
     expect(state.versions.find((candidate) => candidate.number === 4)?.commit).toBeUndefined();
     expect(newestVersionForCommit(state, COMMIT_B)?.number).toBe(2);
