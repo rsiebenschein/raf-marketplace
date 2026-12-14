@@ -19,7 +19,7 @@ Before starting: the repository must exist (`github-repo.md`), and the owner is 
 7. Click **Generate token**.
 8. GitHub shows the token (it starts with `github_pat_`) **only once**. Click the copy button next to it.
 
-Later, in git deploy mode (M6), the token will also need **Checks: Read-only** and **Commit statuses: Read-only**; the setup check will say so when that mode is used.
+Git deploy mode needs nothing more: build results come from Cloudflare, not from GitHub (D66).
 
 ## Put it in the settings file
 

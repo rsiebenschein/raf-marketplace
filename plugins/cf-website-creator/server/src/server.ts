@@ -3,6 +3,7 @@ import { defaultServerDependencies, type ServerDependencies } from './serverDepe
 import { SERVER_INSTRUCTIONS, SERVER_NAME, SERVER_VERSION } from './serverIdentity.js';
 import { registerNewSitePrompt } from './prompts/newSitePrompt.js';
 import { registerDeployTools } from './tools/deployTools.js';
+import { registerSiteBackupTools } from './tools/siteBackupTools.js';
 import { registerSiteCreationTools } from './tools/siteCreationTools.js';
 import { registerSiteDetectionTools } from './tools/siteDetectionTools.js';
 import { registerSiteFileTools } from './tools/siteFileTools.js';
@@ -29,6 +30,7 @@ export function createServer(dependencies: ServerDependencies = defaultServerDep
   registerSiteThemeTools(server, dependencies);
   registerSiteImageTools(server, dependencies);
   registerDeployTools(server, dependencies);
+  registerSiteBackupTools(server, dependencies);
   registerNewSitePrompt(server);
   return server;
 }

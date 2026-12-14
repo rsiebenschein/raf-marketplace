@@ -1,5 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { dailySnapshotIfDue, type SnapshotOutcome } from '../backup/siteSnapshots.js';
 import { assertExistingFolder } from '../config/folderPaths.js';
 import { NotAManagedSiteError } from '../config/errors.js';
 import { CHANGELOG_RELATIVE_PATH } from '../config/siteLayout.js';
@@ -36,6 +37,8 @@ export interface SavedChange {
   savedOutsideChanges: boolean;
   sync: SyncOutcome | 'already-synced';
   backup: BackupOutcome;
+  /** The daily zip in the backup folder (04): made after the first change of a day. */
+  snapshot: SnapshotOutcome;
 }
 
 export async function requireEditableSite(folder: string): Promise<EditableSite> {
@@ -52,7 +55,7 @@ export async function requireEditableSite(folder: string): Promise<EditableSite>
 /**
  * Every change goes through here (03, 04): save anything changed outside Claude first, bring the
  * site up to date from GitHub once per session (G3), apply (undone on failure), add the CHANGELOG
- * line, regenerate the summary, commit, and back up to GitHub.
+ * line, regenerate the summary, commit, back up to GitHub, and once a day zip it into the backup folder.
  */
 export async function saveSiteChange<T>(site: EditableSite, change: SiteChange<T>, dependencies: ServerDependencies): Promise<{ result: T; saved: SavedChange }> {
   const remote = await readBackupRemote(site.manifest.siteId, { locations: dependencies.locations, githubWeb: dependencies.endpoints.githubWeb });
@@ -62,7 +65,8 @@ export async function saveSiteChange<T>(site: EditableSite, change: SiteChange<T
   const description = change.describe(result);
   const version = await recordChange(site.folder, { description, trailer: change.trailer?.(result) }, dependencies);
   const backup = await pushToGitHub(site.folder, remote, dependencies.gitExecutable);
-  return { result, saved: { version, description, savedOutsideChanges, sync, backup } };
+  const snapshot = await dailySnapshotIfDue({ folder: site.folder, siteId: site.manifest.siteId }, dependencies);
+  return { result, saved: { version, description, savedOutsideChanges, sync, backup, snapshot } };
 }
 
 /** Commits anything changed outside Claude as its own version; true when there was something to save. */

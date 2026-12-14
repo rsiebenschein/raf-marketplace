@@ -2,7 +2,9 @@
 
 In git mode (`DEPLOY_MODE=git`) Claude saves each change to GitHub, and Cloudflare builds the website from there: a push to the **draft** branch makes a draft with its own link, and publishing moves the **main** branch, which Cloudflare builds and puts live. For that, the website's Worker on Cloudflare has to be connected to the GitHub repository once.
 
-Checked against Cloudflare docs "Builds", "Git integration: GitHub", "Build configuration", "Build branches" and "Troubleshooting builds" on 2026-12-13. Cloudflare changes its dashboard often (in 2026-12 the deployments menu no longer matched the docs), so **before the owner fills in the connect form, ask for a screenshot of it** and match the field names to what they see.
+Checked against Cloudflare docs "Builds", "Git integration: GitHub", "Build configuration", "Build branches" and "Troubleshooting builds" on 2026-12-13, and tried on the test account the same day. Cloudflare changes its dashboard often (in 2026-12 the deployments menu no longer matched the docs, and neither did the Builds settings), so **before every click in the dashboard, ask for a screenshot** and match the names to what the owner sees.
+
+**Git mode is not verified end to end yet (D68).** On the test account the connection never completed: see "Known problem" below. Recommend direct mode (`DEPLOY_MODE=direct`) unless the developer asks for git mode.
 
 ## Before you start
 
@@ -16,7 +18,7 @@ Checked against Cloudflare docs "Builds", "Git integration: GitHub", "Build conf
 2. Go to **Workers & Pages** (in the left sidebar).
 3. Select the website's Worker (its name is `CLOUDFLARE_WORKER_NAME` in the settings file).
 4. Select the **Settings** tab, then **Builds**.
-5. Select **Connect**.
+5. Select **Connect**. (Dashboard as seen on 2026-12-13: there is no **Connect** button; the **Git repository** row shows **GitHub**, **GitLab** and **Origin** buttons instead. **API token for external CI/CD** → **Create token** below it is for GitHub Actions and is not needed here.)
 
 ## Step 2: let Cloudflare see the repository (first time only)
 
@@ -50,6 +52,10 @@ Select **Connect** (or **Save**). Cloudflare starts a first build of `main`.
 2. Check that **Git branch** shows `main` (or the production branch above).
 3. Make sure **Enable Preview Builds** is checked. Without it, the draft branch makes no draft.
 4. If a banner **Set up Worker Previews** is shown: select **Set up**, then **Switch to Worker Previews**. (Only Workers connected before Worker Previews existed show it.)
+
+## Known problem: "Connect GitHub account" comes back every time (2026-12-13)
+
+On the test account, both **Settings** → **Builds** → **GitHub** and **Workers & Pages** → **Create application** → **GitHub** returned to **Connect GitHub account** after GitHub's **Install & Authorize** page (which redirects to `dash.cloudflare.com/pages/installations/github`). Installing the app straight from GitHub (github.com/apps/cloudflare-workers-and-pages) doesn't link it to the Cloudflare account, and uninstalling it, revoking it under **Authorized GitHub Apps** and starting again from Cloudflare didn't help either. Cloudflare's troubleshooting page has no fix beyond reinstalling. If the owner hits this loop: stop, switch the site to direct mode (`DEPLOY_MODE=direct` in the settings file; nothing else changes), and tell the developer.
 
 ## If something goes wrong
 

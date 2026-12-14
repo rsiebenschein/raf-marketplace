@@ -1,3 +1,4 @@
+import { snapshotQuietly, type SnapshotOutcome } from '../backup/siteSnapshots.js';
 import { NoSiteHistoryError, VersionNotFoundError } from '../history/errors.js';
 import { requireEditableSite, saveSiteChange, snapshotOutsideChanges, type EditableSite, type SavedChange } from '../history/siteChange.js';
 import { hasPendingChanges } from '../history/snapshot.js';
@@ -36,7 +37,7 @@ export interface LiveVersionsOutcome extends LiveVersions {
 
 export type LiveChangeOutcome =
   | { alreadyLive: true; version: PublishableDraft }
-  | (WentLive & { alreadyLive: false; version: PublishableDraft; health?: HealthCheck });
+  | (WentLive & { alreadyLive: false; version: PublishableDraft; health?: HealthCheck; snapshot: SnapshotOutcome });
 
 /** broughtFilesInLine: the version was already live (set outside Claude), so only the files were brought in line. */
 export type RollbackOutcome = LiveChangeOutcome & { liveSince?: string; saved?: SavedChange; broughtFilesInLine?: LiveEntry };
@@ -80,7 +81,8 @@ export async function publishSiteDraft(folder: string, request: PublishRequest, 
   }
   requireConfirmation(request.confirm, `Publishing the draft "${plan.version.message}"`);
   const live = await strategy.publish(plan.version);
-  return { ...live, alreadyLive: false, version: plan.version, ...await checkLiveSite(live, dependencies) };
+  const snapshot = await snapshotQuietly(snapshotSiteOf(site), 'published', dependencies);
+  return { ...live, alreadyLive: false, version: plan.version, snapshot, ...await checkLiveSite(live, dependencies) };
 }
 
 export async function listSiteLiveVersions(folder: string, count: number, dependencies: ServerDependencies): Promise<LiveVersionsOutcome> {
@@ -115,7 +117,8 @@ export async function rollbackSiteLive(folder: string, reference: string, confir
     apply: () => rollbackAndSyncFiles(site, plan.version, strategy, dependencies.gitExecutable),
     describe: () => `Went back to the version that was live on ${describeCloudflareTime(plan.liveSince)} (${plan.version.message})`,
   }, dependencies);
-  return { ...live, alreadyLive: false, version: plan.version, liveSince: plan.liveSince, saved, ...await checkLiveSite(live, dependencies) };
+  const snapshot = await snapshotQuietly(snapshotSiteOf(site), 'published', dependencies);
+  return { ...live, alreadyLive: false, version: plan.version, liveSince: plan.liveSince, saved, snapshot, ...await checkLiveSite(live, dependencies) };
 }
 
 /**
@@ -155,6 +158,10 @@ async function savedVersionOf(folder: string, version: RollbackVersion, gitExecu
     }
     throw error;
   }
+}
+
+function snapshotSiteOf(site: EditableSite): { folder: string; siteId: string } {
+  return { folder: site.folder, siteId: site.manifest.siteId };
 }
 
 async function latestSavedVersion(folder: string, gitExecutable: string): Promise<SiteVersion> {

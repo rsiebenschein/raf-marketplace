@@ -116,17 +116,17 @@ var require_visit = __commonJS({
     visit2.BREAK = BREAK;
     visit2.SKIP = SKIP;
     visit2.REMOVE = REMOVE;
-    function visit_(key, node2, visitor, path49) {
-      const ctrl = callVisitor(key, node2, visitor, path49);
+    function visit_(key, node2, visitor, path51) {
+      const ctrl = callVisitor(key, node2, visitor, path51);
       if (identity.isNode(ctrl) || identity.isPair(ctrl)) {
-        replaceNode(key, path49, ctrl);
-        return visit_(key, ctrl, visitor, path49);
+        replaceNode(key, path51, ctrl);
+        return visit_(key, ctrl, visitor, path51);
       }
       if (typeof ctrl !== "symbol") {
         if (identity.isCollection(node2)) {
-          path49 = Object.freeze(path49.concat(node2));
+          path51 = Object.freeze(path51.concat(node2));
           for (let i = 0; i < node2.items.length; ++i) {
-            const ci = visit_(i, node2.items[i], visitor, path49);
+            const ci = visit_(i, node2.items[i], visitor, path51);
             if (typeof ci === "number")
               i = ci - 1;
             else if (ci === BREAK)
@@ -137,13 +137,13 @@ var require_visit = __commonJS({
             }
           }
         } else if (identity.isPair(node2)) {
-          path49 = Object.freeze(path49.concat(node2));
-          const ck = visit_("key", node2.key, visitor, path49);
+          path51 = Object.freeze(path51.concat(node2));
+          const ck = visit_("key", node2.key, visitor, path51);
           if (ck === BREAK)
             return BREAK;
           else if (ck === REMOVE)
             node2.key = null;
-          const cv = visit_("value", node2.value, visitor, path49);
+          const cv = visit_("value", node2.value, visitor, path51);
           if (cv === BREAK)
             return BREAK;
           else if (cv === REMOVE)
@@ -164,17 +164,17 @@ var require_visit = __commonJS({
     visitAsync.BREAK = BREAK;
     visitAsync.SKIP = SKIP;
     visitAsync.REMOVE = REMOVE;
-    async function visitAsync_(key, node2, visitor, path49) {
-      const ctrl = await callVisitor(key, node2, visitor, path49);
+    async function visitAsync_(key, node2, visitor, path51) {
+      const ctrl = await callVisitor(key, node2, visitor, path51);
       if (identity.isNode(ctrl) || identity.isPair(ctrl)) {
-        replaceNode(key, path49, ctrl);
-        return visitAsync_(key, ctrl, visitor, path49);
+        replaceNode(key, path51, ctrl);
+        return visitAsync_(key, ctrl, visitor, path51);
       }
       if (typeof ctrl !== "symbol") {
         if (identity.isCollection(node2)) {
-          path49 = Object.freeze(path49.concat(node2));
+          path51 = Object.freeze(path51.concat(node2));
           for (let i = 0; i < node2.items.length; ++i) {
-            const ci = await visitAsync_(i, node2.items[i], visitor, path49);
+            const ci = await visitAsync_(i, node2.items[i], visitor, path51);
             if (typeof ci === "number")
               i = ci - 1;
             else if (ci === BREAK)
@@ -185,13 +185,13 @@ var require_visit = __commonJS({
             }
           }
         } else if (identity.isPair(node2)) {
-          path49 = Object.freeze(path49.concat(node2));
-          const ck = await visitAsync_("key", node2.key, visitor, path49);
+          path51 = Object.freeze(path51.concat(node2));
+          const ck = await visitAsync_("key", node2.key, visitor, path51);
           if (ck === BREAK)
             return BREAK;
           else if (ck === REMOVE)
             node2.key = null;
-          const cv = await visitAsync_("value", node2.value, visitor, path49);
+          const cv = await visitAsync_("value", node2.value, visitor, path51);
           if (cv === BREAK)
             return BREAK;
           else if (cv === REMOVE)
@@ -218,23 +218,23 @@ var require_visit = __commonJS({
       }
       return visitor;
     }
-    function callVisitor(key, node2, visitor, path49) {
+    function callVisitor(key, node2, visitor, path51) {
       if (typeof visitor === "function")
-        return visitor(key, node2, path49);
+        return visitor(key, node2, path51);
       if (identity.isMap(node2))
-        return visitor.Map?.(key, node2, path49);
+        return visitor.Map?.(key, node2, path51);
       if (identity.isSeq(node2))
-        return visitor.Seq?.(key, node2, path49);
+        return visitor.Seq?.(key, node2, path51);
       if (identity.isPair(node2))
-        return visitor.Pair?.(key, node2, path49);
+        return visitor.Pair?.(key, node2, path51);
       if (identity.isScalar(node2))
-        return visitor.Scalar?.(key, node2, path49);
+        return visitor.Scalar?.(key, node2, path51);
       if (identity.isAlias(node2))
-        return visitor.Alias?.(key, node2, path49);
+        return visitor.Alias?.(key, node2, path51);
       return void 0;
     }
-    function replaceNode(key, path49, node2) {
-      const parent = path49[path49.length - 1];
+    function replaceNode(key, path51, node2) {
+      const parent = path51[path51.length - 1];
       if (identity.isCollection(parent)) {
         parent.items[key] = node2;
       } else if (identity.isPair(parent)) {
@@ -846,10 +846,10 @@ var require_Collection = __commonJS({
     var createNode = require_createNode();
     var identity = require_identity();
     var Node = require_Node();
-    function collectionFromPath(schema, path49, value) {
+    function collectionFromPath(schema, path51, value) {
       let v = value;
-      for (let i = path49.length - 1; i >= 0; --i) {
-        const k = path49[i];
+      for (let i = path51.length - 1; i >= 0; --i) {
+        const k = path51[i];
         if (typeof k === "number" && Number.isInteger(k) && k >= 0) {
           const a = [];
           a[k] = v;
@@ -868,7 +868,7 @@ var require_Collection = __commonJS({
         sourceObjects: /* @__PURE__ */ new Map()
       });
     }
-    var isEmptyPath = (path49) => path49 == null || typeof path49 === "object" && !!path49[Symbol.iterator]().next().done;
+    var isEmptyPath = (path51) => path51 == null || typeof path51 === "object" && !!path51[Symbol.iterator]().next().done;
     var Collection = class extends Node.NodeBase {
       constructor(type, schema) {
         super(type);
@@ -898,11 +898,11 @@ var require_Collection = __commonJS({
        * be a Pair instance or a `{ key, value }` object, which may not have a key
        * that already exists in the map.
        */
-      addIn(path49, value) {
-        if (isEmptyPath(path49))
+      addIn(path51, value) {
+        if (isEmptyPath(path51))
           this.add(value);
         else {
-          const [key, ...rest] = path49;
+          const [key, ...rest] = path51;
           const node2 = this.get(key, true);
           if (identity.isCollection(node2))
             node2.addIn(rest, value);
@@ -916,8 +916,8 @@ var require_Collection = __commonJS({
        * Removes a value from the collection.
        * @returns `true` if the item was found and removed.
        */
-      deleteIn(path49) {
-        const [key, ...rest] = path49;
+      deleteIn(path51) {
+        const [key, ...rest] = path51;
         if (rest.length === 0)
           return this.delete(key);
         const node2 = this.get(key, true);
@@ -931,8 +931,8 @@ var require_Collection = __commonJS({
        * scalar values from their surrounding node; to disable set `keepScalar` to
        * `true` (collections are always returned intact).
        */
-      getIn(path49, keepScalar) {
-        const [key, ...rest] = path49;
+      getIn(path51, keepScalar) {
+        const [key, ...rest] = path51;
         const node2 = this.get(key, true);
         if (rest.length === 0)
           return !keepScalar && identity.isScalar(node2) ? node2.value : node2;
@@ -950,8 +950,8 @@ var require_Collection = __commonJS({
       /**
        * Checks if the collection includes a value with the key `key`.
        */
-      hasIn(path49) {
-        const [key, ...rest] = path49;
+      hasIn(path51) {
+        const [key, ...rest] = path51;
         if (rest.length === 0)
           return this.has(key);
         const node2 = this.get(key, true);
@@ -961,8 +961,8 @@ var require_Collection = __commonJS({
        * Sets a value in this collection. For `!!set`, `value` needs to be a
        * boolean to add/remove the item from the set.
        */
-      setIn(path49, value) {
-        const [key, ...rest] = path49;
+      setIn(path51, value) {
+        const [key, ...rest] = path51;
         if (rest.length === 0) {
           this.set(key, value);
         } else {
@@ -3477,9 +3477,9 @@ var require_Document = __commonJS({
           this.contents.add(value);
       }
       /** Adds a value to the document. */
-      addIn(path49, value) {
+      addIn(path51, value) {
         if (assertCollection(this.contents))
-          this.contents.addIn(path49, value);
+          this.contents.addIn(path51, value);
       }
       /**
        * Create a new `Alias` node, ensuring that the target `node` has the required anchor.
@@ -3554,14 +3554,14 @@ var require_Document = __commonJS({
        * Removes a value from the document.
        * @returns `true` if the item was found and removed.
        */
-      deleteIn(path49) {
-        if (Collection.isEmptyPath(path49)) {
+      deleteIn(path51) {
+        if (Collection.isEmptyPath(path51)) {
           if (this.contents == null)
             return false;
           this.contents = null;
           return true;
         }
-        return assertCollection(this.contents) ? this.contents.deleteIn(path49) : false;
+        return assertCollection(this.contents) ? this.contents.deleteIn(path51) : false;
       }
       /**
        * Returns item at `key`, or `undefined` if not found. By default unwraps
@@ -3576,10 +3576,10 @@ var require_Document = __commonJS({
        * scalar values from their surrounding node; to disable set `keepScalar` to
        * `true` (collections are always returned intact).
        */
-      getIn(path49, keepScalar) {
-        if (Collection.isEmptyPath(path49))
+      getIn(path51, keepScalar) {
+        if (Collection.isEmptyPath(path51))
           return !keepScalar && identity.isScalar(this.contents) ? this.contents.value : this.contents;
-        return identity.isCollection(this.contents) ? this.contents.getIn(path49, keepScalar) : void 0;
+        return identity.isCollection(this.contents) ? this.contents.getIn(path51, keepScalar) : void 0;
       }
       /**
        * Checks if the document includes a value with the key `key`.
@@ -3590,10 +3590,10 @@ var require_Document = __commonJS({
       /**
        * Checks if the document includes a value at `path`.
        */
-      hasIn(path49) {
-        if (Collection.isEmptyPath(path49))
+      hasIn(path51) {
+        if (Collection.isEmptyPath(path51))
           return this.contents !== void 0;
-        return identity.isCollection(this.contents) ? this.contents.hasIn(path49) : false;
+        return identity.isCollection(this.contents) ? this.contents.hasIn(path51) : false;
       }
       /**
        * Sets a value in this document. For `!!set`, `value` needs to be a
@@ -3610,13 +3610,13 @@ var require_Document = __commonJS({
        * Sets a value in this document. For `!!set`, `value` needs to be a
        * boolean to add/remove the item from the set.
        */
-      setIn(path49, value) {
-        if (Collection.isEmptyPath(path49)) {
+      setIn(path51, value) {
+        if (Collection.isEmptyPath(path51)) {
           this.contents = value;
         } else if (this.contents == null) {
-          this.contents = Collection.collectionFromPath(this.schema, Array.from(path49), value);
+          this.contents = Collection.collectionFromPath(this.schema, Array.from(path51), value);
         } else if (assertCollection(this.contents)) {
-          this.contents.setIn(path49, value);
+          this.contents.setIn(path51, value);
         }
       }
       /**
@@ -5577,9 +5577,9 @@ var require_cst_visit = __commonJS({
     visit2.BREAK = BREAK;
     visit2.SKIP = SKIP;
     visit2.REMOVE = REMOVE;
-    visit2.itemAtPath = (cst, path49) => {
+    visit2.itemAtPath = (cst, path51) => {
       let item = cst;
-      for (const [field, index] of path49) {
+      for (const [field, index] of path51) {
         const tok = item?.[field];
         if (tok && "items" in tok) {
           item = tok.items[index];
@@ -5588,23 +5588,23 @@ var require_cst_visit = __commonJS({
       }
       return item;
     };
-    visit2.parentCollection = (cst, path49) => {
-      const parent = visit2.itemAtPath(cst, path49.slice(0, -1));
-      const field = path49[path49.length - 1][0];
+    visit2.parentCollection = (cst, path51) => {
+      const parent = visit2.itemAtPath(cst, path51.slice(0, -1));
+      const field = path51[path51.length - 1][0];
       const coll = parent?.[field];
       if (coll && "items" in coll)
         return coll;
       throw new Error("Parent collection not found");
     };
-    function _visit(path49, item, visitor) {
-      let ctrl = visitor(item, path49);
+    function _visit(path51, item, visitor) {
+      let ctrl = visitor(item, path51);
       if (typeof ctrl === "symbol")
         return ctrl;
       for (const field of ["key", "value"]) {
         const token = item[field];
         if (token && "items" in token) {
           for (let i = 0; i < token.items.length; ++i) {
-            const ci = _visit(Object.freeze(path49.concat([[field, i]])), token.items[i], visitor);
+            const ci = _visit(Object.freeze(path51.concat([[field, i]])), token.items[i], visitor);
             if (typeof ci === "number")
               i = ci - 1;
             else if (ci === BREAK)
@@ -5615,10 +5615,10 @@ var require_cst_visit = __commonJS({
             }
           }
           if (typeof ctrl === "function" && field === "key")
-            ctrl = ctrl(item, path49);
+            ctrl = ctrl(item, path51);
         }
       }
-      return typeof ctrl === "function" ? ctrl(item, path49) : ctrl;
+      return typeof ctrl === "function" ? ctrl(item, path51) : ctrl;
     }
     exports.visit = visit2;
   }
@@ -8230,10 +8230,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path49) {
-  if (!path49)
+function getElementAtPath(obj, path51) {
+  if (!path51)
     return obj;
-  return path49.reduce((acc, key) => acc?.[key], obj);
+  return path51.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -8573,11 +8573,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path49, issues) {
+function prefixIssues(path51, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path49);
+    iss.path.unshift(path51);
     return iss;
   });
 }
@@ -9039,16 +9039,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path49 = []) => {
+  const processError = (error63, path51 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path49, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path51, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path49, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path51, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path49, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path51, ...issue2.path]);
       } else {
-        const fullpath = [...path49, ...issue2.path];
+        const fullpath = [...path51, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -9087,17 +9087,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result = { errors: [] };
-  const processError = (error63, path49 = []) => {
+  const processError = (error63, path51 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path49, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path51, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path49, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path51, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path49, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path51, ...issue2.path]);
       } else {
-        const fullpath = [...path49, ...issue2.path];
+        const fullpath = [...path51, ...issue2.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue2));
           continue;
@@ -9136,8 +9136,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path49 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path49) {
+  const path51 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path51) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -26275,13 +26275,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path49 = ref.slice(1).split("/").filter(Boolean);
-  if (path49.length === 0) {
+  const path51 = ref.slice(1).split("/").filter(Boolean);
+  if (path51.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path49[0] === defsKey) {
-    const key = path49[1] === void 0 ? void 0 : decodeJSONPointerSegment(path49[1]);
+  if (path51[0] === defsKey) {
+    const key = path51[1] === void 0 ? void 0 : decodeJSONPointerSegment(path51[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -31600,9 +31600,9 @@ var rev2026Codec = {
     });
     const parsed = buildSchemas2026().RequestMetaEnvelopeSchema.safeParse(meta3);
     if (!parsed.success) for (const issue2 of parsed.error.issues) {
-      const path49 = issue2.path.map(String);
-      const key = path49.length > 0 ? path49.join(".") : "_meta";
-      if (path49.length === 1 && issues.some((existing) => existing.key === key && existing.problem === "missing")) continue;
+      const path51 = issue2.path.map(String);
+      const key = path51.length > 0 ? path51.join(".") : "_meta";
+      if (path51.length === 1 && issues.some((existing) => existing.key === key && existing.problem === "missing")) continue;
       issues.push({
         key,
         problem: issue2.message
@@ -31849,17 +31849,17 @@ function scanXMcpHeaderDeclarations(inputSchema) {
   const declarations = [];
   const seenLower = /* @__PURE__ */ new Map();
   let numberFault;
-  const visit2 = (node2, path49, reachable) => {
+  const visit2 = (node2, path51, reachable) => {
     if (node2 === null || typeof node2 !== "object") return void 0;
     const schema = node2;
     if (X_MCP_HEADER_KEY in schema) {
-      if (!reachable || path49.length === 0) return `${pathName(path49)}: x-mcp-header is only permitted on properties statically reachable via a chain of 'properties' keys (not under items, additionalProperties, oneOf/anyOf/allOf/not, if/then/else, or $ref)`;
+      if (!reachable || path51.length === 0) return `${pathName(path51)}: x-mcp-header is only permitted on properties statically reachable via a chain of 'properties' keys (not under items, additionalProperties, oneOf/anyOf/allOf/not, if/then/else, or $ref)`;
       const raw = schema[X_MCP_HEADER_KEY];
-      if (typeof raw !== "string" || raw.length === 0) return `${pathName(path49)}: x-mcp-header MUST be a non-empty string`;
-      if (!RFC9110_TOKEN.test(raw)) return `${pathName(path49)}: x-mcp-header '${raw}' is not a valid RFC 9110 token (no spaces, control characters or HTTP delimiters)`;
+      if (typeof raw !== "string" || raw.length === 0) return `${pathName(path51)}: x-mcp-header MUST be a non-empty string`;
+      if (!RFC9110_TOKEN.test(raw)) return `${pathName(path51)}: x-mcp-header '${raw}' is not a valid RFC 9110 token (no spaces, control characters or HTTP delimiters)`;
       const type = typeof schema.type === "string" ? schema.type : void 0;
       if (type === void 0 || !PERMITTED_X_MCP_HEADER_TYPES.has(type)) {
-        const fault$1 = `${pathName(path49)}: x-mcp-header is only permitted on primitive-typed properties (string, integer, boolean); got ${type ?? "<none>"}`;
+        const fault$1 = `${pathName(path51)}: x-mcp-header is only permitted on primitive-typed properties (string, integer, boolean); got ${type ?? "<none>"}`;
         if (type !== "number") return fault$1;
         numberFault ??= fault$1;
       }
@@ -31868,14 +31868,14 @@ function scanXMcpHeaderDeclarations(inputSchema) {
       if (prior !== void 0) return `x-mcp-header '${raw}' is not case-insensitively unique (also declared as '${prior}')`;
       seenLower.set(lower, raw);
       declarations.push({
-        path: path49,
+        path: path51,
         headerName: raw,
         type
       });
     }
     const properties = schema.properties;
     if (properties !== null && typeof properties === "object") for (const [key, child] of Object.entries(properties)) {
-      const fault$1 = visit2(child, [...path49, key], reachable);
+      const fault$1 = visit2(child, [...path51, key], reachable);
       if (fault$1 !== void 0) return fault$1;
     }
     for (const k of NON_REACHABLE_SUBSCHEMA_KEYWORDS) {
@@ -31883,7 +31883,7 @@ function scanXMcpHeaderDeclarations(inputSchema) {
       if (sub === void 0) continue;
       const branches = Array.isArray(sub) ? sub : sub !== null && typeof sub === "object" && OBJECT_VALUED_SUBSCHEMA_KEYWORDS.has(k) ? Object.values(sub) : [sub];
       for (const branch of branches) {
-        const fault$1 = visit2(branch, [...path49, `<${k}>`], false);
+        const fault$1 = visit2(branch, [...path51, `<${k}>`], false);
         if (fault$1 !== void 0) return fault$1;
       }
     }
@@ -31928,8 +31928,8 @@ var OBJECT_VALUED_SUBSCHEMA_KEYWORDS = /* @__PURE__ */ new Set([
   "$defs",
   "definitions"
 ]);
-function pathName(path49) {
-  return path49.length === 0 ? "<root>" : path49.join(".");
+function pathName(path51) {
+  return path51.length === 0 ? "<root>" : path51.join(".");
 }
 var HEADER_MISMATCH_ERROR_CODE = -32020;
 var LADDER_ERROR_HTTP_STATUS = {
@@ -36610,8 +36610,8 @@ var require_utils = /* @__PURE__ */ __commonJSMin(((exports, module) => {
     for (let i = 0; i < str.length; i++) if (str[i] === token) ind++;
     return ind;
   }
-  function removeDotSegments(path49) {
-    let input2 = path49;
+  function removeDotSegments(path51) {
+    let input2 = path51;
     const output2 = [];
     let nextSlash = -1;
     let len = 0;
@@ -36678,9 +36678,9 @@ var require_utils = /* @__PURE__ */ __commonJSMin(((exports, module) => {
     }
     return output2.join("");
   }
-  function removeDotSegmentsRelative(path49) {
-    if (path49 === "" || path49[0] === "/") return removeDotSegments(path49);
-    const segments = path49.split("/");
+  function removeDotSegmentsRelative(path51) {
+    if (path51 === "" || path51[0] === "/") return removeDotSegments(path51);
+    const segments = path51.split("/");
     const last = segments.length - 1;
     const output2 = [];
     let trailingDirectory = false;
@@ -36968,8 +36968,8 @@ var require_schemes = /* @__PURE__ */ __commonJSMin(((exports, module) => {
     }
     if (wsComponent.resourceName) {
       const queryIndex = wsComponent.resourceName.indexOf("?");
-      const path49 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-      wsComponent.path = path49 && path49 !== "/" ? path49 : void 0;
+      const path51 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+      wsComponent.path = path51 && path51 !== "/" ? path51 : void 0;
       wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
       wsComponent.resourceName = void 0;
     }
@@ -44169,7 +44169,7 @@ function defaultServerDependencies() {
 
 // src/serverIdentity.ts
 var SERVER_NAME = "cf-website-creator";
-var SERVER_VERSION = "0.7.0";
+var SERVER_VERSION = "0.8.0";
 var SERVER_INSTRUCTIONS = [
   "This server creates and maintains one person's static website, hosted on Cloudflare.",
   "The site owner may not be technical: talk in plain language and keep technical detail out of replies.",
@@ -44809,6 +44809,10 @@ ${result.stderr}`;
   }
 }
 
+// src/backup/siteSnapshots.ts
+import { existsSync as existsSync4 } from "node:fs";
+import path13 from "node:path";
+
 // src/history/errors.ts
 var GitNotInstalledError = class extends SiteError {
   code = "GIT_NOT_INSTALLED";
@@ -44878,23 +44882,399 @@ var VersionNotFoundError = class extends SiteError {
   }
 };
 
+// src/config/siteLayout.ts
+import path11 from "node:path";
+var SITE_SUMMARY_RELATIVE_PATH = path11.join("spec", "site-summary.md");
+var SITE_BRIEF_RELATIVE_PATH = path11.join("spec", "brief.md");
+var CHANGELOG_RELATIVE_PATH = "CHANGELOG.md";
+var NAVIGATION_RELATIVE_PATH = path11.join("src", "data", "navigation.json");
+
+// src/history/git.ts
+import { execFile as execFile2 } from "node:child_process";
+import { promisify } from "node:util";
+var execFileAsync = promisify(execFile2);
+var DEFAULT_GIT_TIMEOUT_MS = 3e4;
+async function runGit(args, options) {
+  const gitExecutable = options.gitExecutable ?? "git";
+  const timeoutMs = options.timeoutMs ?? DEFAULT_GIT_TIMEOUT_MS;
+  try {
+    return await execFileAsync(gitExecutable, [...args], {
+      cwd: options.cwd,
+      timeout: timeoutMs,
+      windowsHide: true,
+      env: { ...process.env, GIT_TERMINAL_PROMPT: "0", ...options.extraEnv }
+    });
+  } catch (error62) {
+    throw toGitError(error62, { args, gitExecutable, timeoutMs });
+  }
+}
+function toGitError(failure2, run) {
+  if (failure2.code === "ENOENT") {
+    return new GitNotInstalledError(run.gitExecutable, failure2);
+  }
+  if (failure2.killed === true) {
+    return new GitTimedOutError(run.args, run.timeoutMs);
+  }
+  if (typeof failure2.code === "number") {
+    return new GitCommandFailedError(run.args, failure2.code, failure2.stderr ?? "");
+  }
+  return failure2;
+}
+
+// src/history/snapshot.ts
+async function snapshotAllChanges(folder, message, gitExecutable) {
+  await runGit(["add", "--all"], { cwd: folder, gitExecutable });
+  await runGit(["commit", "--quiet", "--allow-empty", "--message", message], { cwd: folder, gitExecutable });
+  const { stdout } = await runGit(["rev-parse", "HEAD"], { cwd: folder, gitExecutable });
+  return { commit: stdout.trim(), message };
+}
+async function hasPendingChanges(folder, gitExecutable) {
+  const { stdout } = await runGit(["status", "--porcelain"], { cwd: folder, gitExecutable });
+  return stdout.trim() !== "";
+}
+async function discardUnsavedEdits(folder, gitExecutable) {
+  if (!await hasSavedVersion(folder, gitExecutable)) {
+    return;
+  }
+  await runGit(["restore", "--source=HEAD", "--staged", "--worktree", "--", "."], { cwd: folder, gitExecutable });
+  await runGit(["clean", "-d", "--force", "--quiet", "--", "."], { cwd: folder, gitExecutable });
+}
+async function hasSavedVersion(folder, gitExecutable) {
+  try {
+    await runGit(["rev-parse", "--verify", "--quiet", "HEAD"], { cwd: folder, gitExecutable });
+    return true;
+  } catch (error62) {
+    if (error62 instanceof GitCommandFailedError) {
+      return false;
+    }
+    throw error62;
+  }
+}
+
+// src/history/versions.ts
+var DEFAULT_VERSION_COUNT = 20;
+var FIELD_SEPARATOR = "";
+var VERSION_ID = /^[0-9a-f]{7,40}$/i;
+async function listSiteVersions(folder, gitExecutable, count = DEFAULT_VERSION_COUNT) {
+  if (!await hasSavedVersion(folder, gitExecutable)) {
+    return [];
+  }
+  const format = ["%h", "%H", "%aI", "%s"].join(FIELD_SEPARATOR);
+  const { stdout } = await runGit(["log", `--max-count=${String(count)}`, `--format=${format}`], { cwd: folder, gitExecutable });
+  return stdout.split("\n").filter((line) => line !== "").map(parseVersionLine);
+}
+function parseVersionLine(line) {
+  const [version2 = "", fullId = "", savedAt = "", ...description] = line.split(FIELD_SEPARATOR);
+  return { version: version2, fullId, savedAt, description: description.join(FIELD_SEPARATOR) };
+}
+async function findSiteVersion(folder, version2, gitExecutable) {
+  if (!VERSION_ID.test(version2.trim())) {
+    throw new VersionNotFoundError(version2);
+  }
+  const format = ["%h", "%H", "%aI", "%s"].join(FIELD_SEPARATOR);
+  try {
+    const { stdout } = await runGit(["show", "--no-patch", `--format=${format}`, `${version2.trim()}^{commit}`, "--"], { cwd: folder, gitExecutable });
+    return parseVersionLine(stdout.trim());
+  } catch (error62) {
+    if (error62 instanceof GitCommandFailedError) {
+      throw new VersionNotFoundError(version2);
+    }
+    throw error62;
+  }
+}
+async function restoreFilesFrom(folder, version2, gitExecutable) {
+  const keepChangelog = `:(exclude)${CHANGELOG_RELATIVE_PATH}`;
+  await runGit(["restore", `--source=${version2.fullId}`, "--staged", "--worktree", "--", ".", keepChangelog], { cwd: folder, gitExecutable });
+}
+function describeSavedAt(savedAt) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(savedAt);
+  if (match === null) {
+    return savedAt;
+  }
+  const [, year, month, day, hour, minute] = match;
+  const monthName = new Date(Date.UTC(2e3, Number(month) - 1, 1)).toLocaleString("en-US", { month: "short", timeZone: "UTC" });
+  return `${monthName} ${String(Number(day))}, ${year ?? ""} ${hour ?? ""}:${minute ?? ""}`;
+}
+
+// src/logging/technicalLog.ts
+var LOG_PREFIX = "[cf-website-creator]";
+function logTechnicalDetail(error62) {
+  console.error(`${LOG_PREFIX} ${error62.code}: ${error62.technicalDetail}`);
+}
+
+// src/backup/errors.ts
+var BACKUP_GUIDE = "backup-folder";
+var BackupFolderNotSetError = class extends SiteError {
+  code = "BACKUP_FOLDER_NOT_SET";
+  details = { guide: BACKUP_GUIDE, wizardStep: "open-env" };
+  constructor(reason) {
+    super(
+      "No backup folder is set up yet, so I can't save a copy there. A folder that syncs to the cloud (for example in Google Drive) is best: the setup guide shows how to pick one.",
+      `BACKUP_DIR not usable: ${reason}`
+    );
+  }
+};
+var BackupFolderUnavailableError = class extends SiteError {
+  code = "BACKUP_FOLDER_UNAVAILABLE";
+  details = { guide: BACKUP_GUIDE };
+  constructor(folder, problem) {
+    super(
+      `The backup folder (${folder}) isn't available right now. If it's on Google Drive, check that Google Drive for desktop is running, then try again.`,
+      `Backup folder ${folder}: ${problem}`
+    );
+  }
+};
+var SnapshotWriteFailedError = class extends SiteError {
+  code = "BACKUP_WRITE_FAILED";
+  details = { guide: BACKUP_GUIDE };
+  constructor(target, problem, options) {
+    super(
+      "I couldn't save the copy in the backup folder (it may be full or read-only). The website and its history are fine; only this copy is missing.",
+      `Writing snapshot ${target} failed: ${problem}`,
+      options
+    );
+  }
+};
+
+// src/backup/backupSettings.ts
+var SNAPSHOTS_FOLDER_NAME = "snapshots";
+var DEFAULT_KEEP_DAYS = 90;
+async function requireBackupSettings(siteId, locations) {
+  const values = await readSiteEnvValues(locations, siteId);
+  if (values === void 0) {
+    throw new BackupFolderNotSetError("the website's settings file is missing or can't be read");
+  }
+  const folder = usableEnvValue(values, "BACKUP_DIR");
+  if (folder === void 0) {
+    throw new BackupFolderNotSetError("BACKUP_DIR is empty or not a full folder location");
+  }
+  const keepDays = Number(usableEnvValue(values, "BACKUP_KEEP_DAYS") ?? DEFAULT_KEEP_DAYS);
+  return { folder, keepDays };
+}
+
+// src/backup/snapshotFolder.ts
+import { mkdir, readdir as readdir2, rm, stat as stat2 } from "node:fs/promises";
+import path12 from "node:path";
+
+// src/site/slugs.ts
+var MAX_SLUG_LENGTH = 60;
+function slugFromTitle(title) {
+  const slug = title.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, MAX_SLUG_LENGTH).replace(/-+$/, "");
+  return slug === "" ? "page" : slug;
+}
+function uniqueSlug(slug, taken) {
+  let candidate = slug;
+  for (let suffix = 2; taken.has(candidate); suffix += 1) {
+    candidate = `${slug}-${String(suffix)}`;
+  }
+  return candidate;
+}
+
+// src/backup/snapshotNames.ts
+var SNAPSHOT_KINDS = ["published", "daily", "manual"];
+var MAX_NAME_SLUG_LENGTH = 40;
+var ZIP_EXTENSION = ".zip";
+var DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+var TIME_PATTERN = /^\d{4}$/;
+var COMMIT_PATTERN = /^[0-9a-f]{8}$/;
+var MILLISECONDS_PER_DAY = 864e5;
+function snapshotFileName(request) {
+  const { day, time: time3 } = localStamp(request.at);
+  const slug = slugFromTitle(request.description).slice(0, MAX_NAME_SLUG_LENGTH).replace(/-+$/, "");
+  return [request.siteId, day, time3, request.kind, request.commit.slice(0, 8).toLowerCase(), slug].join("_") + ZIP_EXTENSION;
+}
+function parseSnapshotFileName(fileName) {
+  if (!fileName.endsWith(ZIP_EXTENSION)) {
+    return void 0;
+  }
+  const [siteId = "", day = "", time3 = "", kind = "", commit = "", slug = "", ...rest] = fileName.slice(0, -ZIP_EXTENSION.length).split("_");
+  const valid = rest.length === 0 && siteId !== "" && slug !== "" && DAY_PATTERN.test(day) && TIME_PATTERN.test(time3) && COMMIT_PATTERN.test(commit) && isSnapshotKind(kind);
+  return valid ? { fileName, siteId, day, time: time3, kind, commit, slug } : void 0;
+}
+function localStamp(at) {
+  const pad = (value) => String(value).padStart(2, "0");
+  return { day: `${String(at.getFullYear())}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}`, time: `${pad(at.getHours())}${pad(at.getMinutes())}` };
+}
+function daysBetween(fromDay, toDay) {
+  return Math.round((dayNumber(toDay) - dayNumber(fromDay)) / MILLISECONDS_PER_DAY);
+}
+function dayNumber(day) {
+  const [year = 0, month = 1, date5 = 1] = day.split("-").map(Number);
+  return Date.UTC(year, month - 1, date5);
+}
+function isSnapshotKind(kind) {
+  return SNAPSHOT_KINDS.includes(kind);
+}
+
+// src/backup/snapshotFolder.ts
+var WRITE_DENIED_CODES = ["EACCES", "EPERM", "EROFS", "ENOSPC"];
+var MISSING_CODES = ["ENOENT", "ENOTDIR"];
+async function ensureSnapshotsFolder(settings) {
+  await requireExistingFolder(settings.folder);
+  const snapshots = path12.join(settings.folder, SNAPSHOTS_FOLDER_NAME);
+  try {
+    await mkdir(snapshots, { recursive: true });
+  } catch (error62) {
+    if (WRITE_DENIED_CODES.some((code) => hasErrorCode(error62, code))) {
+      throw new SnapshotWriteFailedError(snapshots, String(error62), { cause: error62 });
+    }
+    throw error62;
+  }
+  return snapshots;
+}
+async function requireExistingFolder(folder) {
+  try {
+    if (!(await stat2(folder)).isDirectory()) {
+      throw new BackupFolderUnavailableError(folder, "is a file, not a folder");
+    }
+  } catch (error62) {
+    if (MISSING_CODES.some((code) => hasErrorCode(error62, code))) {
+      throw new BackupFolderUnavailableError(folder, "does not exist");
+    }
+    throw error62;
+  }
+}
+async function listSiteSnapshots(snapshotsFolder, siteId) {
+  const names = await readFolderNames(snapshotsFolder);
+  return names.map(parseSnapshotFileName).filter((snapshot) => snapshot?.siteId === siteId).sort((left, right) => sortKey(right).localeCompare(sortKey(left)));
+}
+async function readFolderNames(folder) {
+  try {
+    return await readdir2(folder);
+  } catch (error62) {
+    if (MISSING_CODES.some((code) => hasErrorCode(error62, code))) {
+      return [];
+    }
+    throw error62;
+  }
+}
+function sortKey(snapshot) {
+  return `${snapshot.day}_${snapshot.time}_${snapshot.fileName}`;
+}
+async function removeExpiredDailySnapshots(snapshotsFolder, siteId, retention) {
+  const [, ...older] = await listSiteSnapshots(snapshotsFolder, siteId);
+  const expired = older.filter((snapshot) => snapshot.kind === "daily" && daysBetween(snapshot.day, retention.today) > retention.keepDays);
+  const removed = [];
+  for (const snapshot of expired) {
+    if (await removeSnapshotFile(path12.join(snapshotsFolder, snapshot.fileName))) {
+      removed.push(snapshot.fileName);
+    }
+  }
+  return removed;
+}
+async function removeSnapshotFile(filePath) {
+  try {
+    await rm(filePath);
+    return true;
+  } catch (error62) {
+    if ([...WRITE_DENIED_CODES, ...MISSING_CODES, "EBUSY"].some((code) => hasErrorCode(error62, code))) {
+      return false;
+    }
+    throw error62;
+  }
+}
+
+// src/backup/snapshotZip.ts
+import { rename, rm as rm2 } from "node:fs/promises";
+var ARCHIVE_TIMEOUT_MS = 18e4;
+var PARTIAL_SUFFIX = ".partial";
+var WRITE_FAILURE_CODES = ["EACCES", "EPERM", "EROFS", "ENOSPC", "EBUSY", "ENOENT"];
+async function writeSnapshotZip(request) {
+  const partial2 = `${request.target}${PARTIAL_SUFFIX}`;
+  try {
+    await runGit(["archive", "--format=zip", `--prefix=${request.prefix}/`, "-o", partial2, request.commit], { cwd: request.siteFolder, gitExecutable: request.gitExecutable, timeoutMs: ARCHIVE_TIMEOUT_MS });
+    await rename(partial2, request.target);
+  } catch (error62) {
+    await rm2(partial2, { force: true });
+    throw explainWriteFailure(request.target, error62);
+  }
+}
+function explainWriteFailure(target, error62) {
+  const isWriteProblem = error62 instanceof GitCommandFailedError || error62 instanceof GitTimedOutError || WRITE_FAILURE_CODES.some((code) => hasErrorCode(error62, code));
+  if (!isWriteProblem) {
+    return error62;
+  }
+  const problem = error62 instanceof GitCommandFailedError || error62 instanceof GitTimedOutError ? error62.technicalDetail : String(error62);
+  return new SnapshotWriteFailedError(target, problem, { cause: error62 });
+}
+
+// src/backup/siteSnapshots.ts
+async function takeSnapshot(site, kind, dependencies) {
+  const settings = await requireBackupSettings(site.siteId, dependencies.locations);
+  const snapshotsFolder = await ensureSnapshotsFolder(settings);
+  const head = await requireLatestVersion(site.folder, dependencies.gitExecutable);
+  return writeAndApplyRetention({ site, kind, head, settings, snapshotsFolder }, dependencies);
+}
+function snapshotQuietly(site, kind, dependencies) {
+  return reportInsteadOfThrowing(async () => ({ status: "saved", snapshot: await takeSnapshot(site, kind, dependencies) }));
+}
+function dailySnapshotIfDue(site, dependencies) {
+  return reportInsteadOfThrowing(async () => {
+    const settings = await requireBackupSettings(site.siteId, dependencies.locations);
+    const snapshotsFolder = await ensureSnapshotsFolder(settings);
+    const head = await requireLatestVersion(site.folder, dependencies.gitExecutable);
+    const [newest] = await listSiteSnapshots(snapshotsFolder, site.siteId);
+    if (newest !== void 0 && (newest.day === localStamp(dependencies.now()).day || head.fullId.startsWith(newest.commit))) {
+      return { status: "not-due" };
+    }
+    return { status: "saved", snapshot: await writeAndApplyRetention({ site, kind: "daily", head, settings, snapshotsFolder }, dependencies) };
+  });
+}
+async function listSiteBackups(siteId, dependencies) {
+  const settings = await requireBackupSettings(siteId, dependencies.locations);
+  const snapshotsFolder = await ensureSnapshotsFolder(settings);
+  return { folder: snapshotsFolder, keepDays: settings.keepDays, snapshots: await listSiteSnapshots(snapshotsFolder, siteId) };
+}
+async function writeAndApplyRetention(plan, dependencies) {
+  const { site, kind, head, settings, snapshotsFolder } = plan;
+  const now = dependencies.now();
+  const file2 = path13.join(snapshotsFolder, snapshotFileName({ siteId: site.siteId, kind, commit: head.fullId, description: head.description, at: now }));
+  const alreadyThere = existsSync4(file2);
+  if (!alreadyThere) {
+    await writeSnapshotZip({ siteFolder: site.folder, commit: head.fullId, prefix: site.siteId, target: file2, gitExecutable: dependencies.gitExecutable });
+  }
+  const removedOld = await removeExpiredDailySnapshots(snapshotsFolder, site.siteId, { today: localStamp(now).day, keepDays: settings.keepDays });
+  return { file: file2, version: head.version, description: head.description, alreadyThere, removedOld, keepDays: settings.keepDays };
+}
+async function requireLatestVersion(folder, gitExecutable) {
+  const [head] = await listSiteVersions(folder, gitExecutable, 1);
+  if (head === void 0) {
+    throw new NoSiteHistoryError(folder);
+  }
+  return head;
+}
+async function reportInsteadOfThrowing(run) {
+  try {
+    return await run();
+  } catch (error62) {
+    if (error62 instanceof BackupFolderNotSetError) {
+      return { status: "not-configured" };
+    }
+    if (error62 instanceof BackupFolderUnavailableError || error62 instanceof SnapshotWriteFailedError) {
+      logTechnicalDetail(error62);
+      return { status: "failed", message: error62.ownerMessage };
+    }
+    throw error62;
+  }
+}
+
 // src/history/siteChange.ts
 import { readFile as readFile8, writeFile as writeFile2 } from "node:fs/promises";
-import path21 from "node:path";
+import path23 from "node:path";
 
 // src/config/folderPaths.ts
-import { stat as stat2 } from "node:fs/promises";
-import path11 from "node:path";
-function isSamePath(first, second, flavor = path11) {
+import { stat as stat3 } from "node:fs/promises";
+import path14 from "node:path";
+function isSamePath(first, second, flavor = path14) {
   const normalize = (value) => stripTrailingSeparator(flavor.resolve(value), flavor);
   const [a, b] = [normalize(first), normalize(second)];
-  return flavor === path11.win32 ? a.toLowerCase() === b.toLowerCase() : a === b;
+  return flavor === path14.win32 ? a.toLowerCase() === b.toLowerCase() : a === b;
 }
 function stripTrailingSeparator(resolved, flavor) {
   const isRoot = flavor.parse(resolved).root === resolved;
   return isRoot ? resolved : resolved.replace(/[\\/]+$/, "");
 }
-function findUnsafeFolderReason(folder, homeDir, flavor = path11) {
+function findUnsafeFolderReason(folder, homeDir, flavor = path14) {
   const resolved = flavor.resolve(folder);
   if (flavor.parse(resolved).root === resolved) {
     return "drive-root";
@@ -44902,10 +45282,10 @@ function findUnsafeFolderReason(folder, homeDir, flavor = path11) {
   return isSamePath(resolved, homeDir, flavor) ? "home-folder" : void 0;
 }
 async function assertExistingFolder(folder) {
-  if (!path11.isAbsolute(folder)) {
+  if (!path14.isAbsolute(folder)) {
     throw new RelativeFolderError(folder);
   }
-  const resolved = path11.resolve(folder);
+  const resolved = path14.resolve(folder);
   const stats = await statOrNotFound(resolved);
   if (!stats.isDirectory()) {
     throw new NotAFolderError(resolved);
@@ -44914,7 +45294,7 @@ async function assertExistingFolder(folder) {
 }
 async function statOrNotFound(folder) {
   try {
-    return await stat2(folder);
+    return await stat3(folder);
   } catch (error62) {
     if (hasErrorCode(error62, "ENOENT") || hasErrorCode(error62, "ENOTDIR")) {
       throw new FolderNotFoundError(folder);
@@ -44923,17 +45303,10 @@ async function statOrNotFound(folder) {
   }
 }
 
-// src/config/siteLayout.ts
-import path12 from "node:path";
-var SITE_SUMMARY_RELATIVE_PATH = path12.join("spec", "site-summary.md");
-var SITE_BRIEF_RELATIVE_PATH = path12.join("spec", "brief.md");
-var CHANGELOG_RELATIVE_PATH = "CHANGELOG.md";
-var NAVIGATION_RELATIVE_PATH = path12.join("src", "data", "navigation.json");
-
 // src/config/siteManifest.ts
-import { existsSync as existsSync4 } from "node:fs";
+import { existsSync as existsSync5 } from "node:fs";
 import { readFile as readFile4 } from "node:fs/promises";
-import path13 from "node:path";
+import path15 from "node:path";
 var MANIFEST_FILE_NAME = "site.manifest.json";
 var SiteManifestSchema = external_exports.object({
   siteId: external_exports.string().regex(SITE_ID_PATTERN),
@@ -44944,10 +45317,10 @@ var SiteManifestSchema = external_exports.object({
   activeTheme: external_exports.string().min(1)
 });
 function manifestPath(siteFolder) {
-  return path13.join(siteFolder, MANIFEST_FILE_NAME);
+  return path15.join(siteFolder, MANIFEST_FILE_NAME);
 }
 function hasSiteManifest(siteFolder) {
-  return existsSync4(manifestPath(siteFolder));
+  return existsSync5(manifestPath(siteFolder));
 }
 async function readSiteManifest(siteFolder) {
   const filePath = manifestPath(siteFolder);
@@ -44977,33 +45350,33 @@ function parseManifestJson(text, filePath) {
 }
 
 // src/config/siteSummary.ts
-import { mkdir, writeFile } from "node:fs/promises";
-import path19 from "node:path";
+import { mkdir as mkdir2, writeFile } from "node:fs/promises";
+import path21 from "node:path";
 
 // src/config/siteSummaryFacts.ts
 import { readFile as readFile7 } from "node:fs/promises";
-import path18 from "node:path";
+import path20 from "node:path";
 
 // src/config/siteContentFacts.ts
 import { readFile as readFile6 } from "node:fs/promises";
-import path17 from "node:path";
+import path19 from "node:path";
 
 // src/site/sitePages.ts
-import { readdir as readdir2 } from "node:fs/promises";
-import path14 from "node:path";
-var PAGES_RELATIVE_PATH = path14.join("src", "content", "pages");
+import { readdir as readdir3 } from "node:fs/promises";
+import path16 from "node:path";
+var PAGES_RELATIVE_PATH = path16.join("src", "content", "pages");
 async function listSitePages(folder) {
-  const files = await listMarkdownFiles(path14.join(folder, PAGES_RELATIVE_PATH), "");
-  return files.map((file2) => ({ path: pagePathOfFile(file2), file: path14.join(PAGES_RELATIVE_PATH, file2) })).sort((first, second) => first.path.localeCompare(second.path));
+  const files = await listMarkdownFiles(path16.join(folder, PAGES_RELATIVE_PATH), "");
+  return files.map((file2) => ({ path: pagePathOfFile(file2), file: path16.join(PAGES_RELATIVE_PATH, file2) })).sort((first, second) => first.path.localeCompare(second.path));
 }
 function pagePathOfFile(relativeFile) {
-  const withoutExtension = relativeFile.split(path14.sep).join("/").replace(/\.md$/, "").replace(/(^|\/)index$/, "");
+  const withoutExtension = relativeFile.split(path16.sep).join("/").replace(/\.md$/, "").replace(/(^|\/)index$/, "");
   return `/${withoutExtension}`;
 }
 async function listMarkdownFiles(root, relativeFolder) {
-  const entries = await readEntriesIfPresent(path14.join(root, relativeFolder));
+  const entries = await readEntriesIfPresent(path16.join(root, relativeFolder));
   const nested = await Promise.all(entries.map((entry) => {
-    const relativePath = path14.join(relativeFolder, entry.name);
+    const relativePath = path16.join(relativeFolder, entry.name);
     if (entry.isDirectory()) {
       return listMarkdownFiles(root, relativePath);
     }
@@ -45013,7 +45386,7 @@ async function listMarkdownFiles(root, relativeFolder) {
 }
 async function readEntriesIfPresent(folder) {
   try {
-    return await readdir2(folder, { withFileTypes: true });
+    return await readdir3(folder, { withFileTypes: true });
   } catch (error62) {
     if (hasErrorCode(error62, "ENOENT")) {
       return [];
@@ -45024,13 +45397,13 @@ async function readEntriesIfPresent(folder) {
 
 // src/site/themeLibrary.ts
 import { readFile as readFile5 } from "node:fs/promises";
-import path16 from "node:path";
+import path18 from "node:path";
 
 // src/site/templateLocation.ts
-import path15 from "node:path";
-var STARTER_TEMPLATE_FOLDER = path15.join("templates", "astro-starter");
+import path17 from "node:path";
+var STARTER_TEMPLATE_FOLDER = path17.join("templates", "astro-starter");
 function starterTemplatePath(pluginRoot) {
-  return path15.join(pluginRoot, STARTER_TEMPLATE_FOLDER);
+  return path17.join(pluginRoot, STARTER_TEMPLATE_FOLDER);
 }
 
 // src/site/errors.ts
@@ -45180,7 +45553,7 @@ var NothingToChangeError = class extends SiteError {
 };
 
 // src/site/themeLibrary.ts
-var THEMES_RELATIVE_PATH = path16.join("src", "data", "themes.json");
+var THEMES_RELATIVE_PATH = path18.join("src", "data", "themes.json");
 var ThemeSchema = external_exports.object({
   id: external_exports.string().regex(/^[a-z0-9-]+$/),
   name: external_exports.string().min(1),
@@ -45195,7 +45568,7 @@ var ThemeSchema = external_exports.object({
 });
 var ThemesFileSchema = external_exports.object({ active: external_exports.string(), themes: external_exports.array(ThemeSchema).min(1) });
 async function readThemeLibrary(pluginRoot) {
-  const libraryPath = path16.join(pluginRoot, STARTER_TEMPLATE_FOLDER, THEMES_RELATIVE_PATH);
+  const libraryPath = path18.join(pluginRoot, STARTER_TEMPLATE_FOLDER, THEMES_RELATIVE_PATH);
   try {
     return ThemesFileSchema.parse(JSON.parse(await readFile5(libraryPath, "utf8"))).themes;
   } catch (error62) {
@@ -45209,7 +45582,7 @@ function themesFileFor(selected, activeThemeId) {
 // src/config/siteContentFacts.ts
 var PLACEHOLDER_FLAG = /^---\r?\n[\s\S]*?^placeholder:\s*true\s*$[\s\S]*?^---/m;
 async function readAvailableThemeNames(folder) {
-  const text = await readOptionalText(path17.join(folder, THEMES_RELATIVE_PATH));
+  const text = await readOptionalText(path19.join(folder, THEMES_RELATIVE_PATH));
   try {
     const data = text === void 0 ? void 0 : JSON.parse(text);
     const names = data?.themes?.map((theme) => theme.name).filter((name) => typeof name === "string");
@@ -45224,7 +45597,7 @@ async function readAvailableThemeNames(folder) {
 async function findPlaceholderPagePaths(folder) {
   const pages = await listSitePages(folder);
   const flagged = await Promise.all(pages.map(async (page) => {
-    const text = await readFile6(path17.join(folder, page.file), "utf8");
+    const text = await readFile6(path19.join(folder, page.file), "utf8");
     return PLACEHOLDER_FLAG.test(text) ? [page.path] : [];
   }));
   return flagged.flat().sort();
@@ -45317,7 +45690,7 @@ async function collectSiteSummaryFacts(folder, manifest, now) {
 }
 async function readSiteTextFile(folder, relativePath) {
   try {
-    return await readFile7(path18.join(folder, relativePath), "utf8");
+    return await readFile7(path20.join(folder, relativePath), "utf8");
   } catch (error62) {
     if (hasErrorCode(error62, "ENOENT")) {
       return void 0;
@@ -45452,14 +45825,14 @@ async function writeSiteSummary(folder, now = /* @__PURE__ */ new Date()) {
     throw new NotAManagedSiteError(resolved);
   }
   const facts = await collectSiteSummaryFacts(resolved, await readSiteManifest(resolved), now);
-  const summaryPath = path19.join(resolved, SITE_SUMMARY_RELATIVE_PATH);
+  const summaryPath = path21.join(resolved, SITE_SUMMARY_RELATIVE_PATH);
   const markdown = renderSiteSummary(facts);
   await saveSummaryFile(summaryPath, markdown);
   return { summaryPath, markdown };
 }
 async function saveSummaryFile(summaryPath, markdown) {
   try {
-    await mkdir(path19.dirname(summaryPath), { recursive: true });
+    await mkdir2(path21.dirname(summaryPath), { recursive: true });
     await writeFile(summaryPath, markdown, "utf8");
   } catch (error62) {
     throw new SummaryWriteError(summaryPath, error62);
@@ -45506,48 +45879,8 @@ var Secret = class {
   }
 };
 
-// src/logging/technicalLog.ts
-var LOG_PREFIX = "[cf-website-creator]";
-function logTechnicalDetail(error62) {
-  console.error(`${LOG_PREFIX} ${error62.code}: ${error62.technicalDetail}`);
-}
-
 // src/setup/githubGitAccess.ts
 import os3 from "node:os";
-
-// src/history/git.ts
-import { execFile as execFile2 } from "node:child_process";
-import { promisify } from "node:util";
-var execFileAsync = promisify(execFile2);
-var DEFAULT_GIT_TIMEOUT_MS = 3e4;
-async function runGit(args, options) {
-  const gitExecutable = options.gitExecutable ?? "git";
-  const timeoutMs = options.timeoutMs ?? DEFAULT_GIT_TIMEOUT_MS;
-  try {
-    return await execFileAsync(gitExecutable, [...args], {
-      cwd: options.cwd,
-      timeout: timeoutMs,
-      windowsHide: true,
-      env: { ...process.env, GIT_TERMINAL_PROMPT: "0", ...options.extraEnv }
-    });
-  } catch (error62) {
-    throw toGitError(error62, { args, gitExecutable, timeoutMs });
-  }
-}
-function toGitError(failure2, run) {
-  if (failure2.code === "ENOENT") {
-    return new GitNotInstalledError(run.gitExecutable, failure2);
-  }
-  if (failure2.killed === true) {
-    return new GitTimedOutError(run.args, run.timeoutMs);
-  }
-  if (typeof failure2.code === "number") {
-    return new GitCommandFailedError(run.args, failure2.code, failure2.stderr ?? "");
-  }
-  return failure2;
-}
-
-// src/setup/githubGitAccess.ts
 var LS_REMOTE_TIMEOUT_MS = 3e4;
 function githubHttpsRemote(webBaseUrl, repo) {
   return `${webBaseUrl}/${repo}.git`;
@@ -45692,12 +46025,12 @@ async function isAncestor(run, ancestor, descendant) {
 }
 
 // src/history/gitRepository.ts
-import { existsSync as existsSync5 } from "node:fs";
-import path20 from "node:path";
+import { existsSync as existsSync6 } from "node:fs";
+import path22 from "node:path";
 var GIT_FOLDER_NAME = ".git";
 var INITIAL_BRANCH = "main";
 function hasGitRepository(folder) {
-  return existsSync5(path20.join(folder, GIT_FOLDER_NAME));
+  return existsSync6(path22.join(folder, GIT_FOLDER_NAME));
 }
 async function initSiteRepository(folder, options) {
   const resolved = await assertExistingFolder(folder);
@@ -45710,36 +46043,6 @@ async function initSiteRepository(folder, options) {
   }
   await runGit(["init", `--initial-branch=${INITIAL_BRANCH}`], { cwd: resolved, gitExecutable: options.gitExecutable });
   return { folder: resolved, created: true };
-}
-
-// src/history/snapshot.ts
-async function snapshotAllChanges(folder, message, gitExecutable) {
-  await runGit(["add", "--all"], { cwd: folder, gitExecutable });
-  await runGit(["commit", "--quiet", "--allow-empty", "--message", message], { cwd: folder, gitExecutable });
-  const { stdout } = await runGit(["rev-parse", "HEAD"], { cwd: folder, gitExecutable });
-  return { commit: stdout.trim(), message };
-}
-async function hasPendingChanges(folder, gitExecutable) {
-  const { stdout } = await runGit(["status", "--porcelain"], { cwd: folder, gitExecutable });
-  return stdout.trim() !== "";
-}
-async function discardUnsavedEdits(folder, gitExecutable) {
-  if (!await hasSavedVersion(folder, gitExecutable)) {
-    return;
-  }
-  await runGit(["restore", "--source=HEAD", "--staged", "--worktree", "--", "."], { cwd: folder, gitExecutable });
-  await runGit(["clean", "-d", "--force", "--quiet", "--", "."], { cwd: folder, gitExecutable });
-}
-async function hasSavedVersion(folder, gitExecutable) {
-  try {
-    await runGit(["rev-parse", "--verify", "--quiet", "HEAD"], { cwd: folder, gitExecutable });
-    return true;
-  } catch (error62) {
-    if (error62 instanceof GitCommandFailedError) {
-      return false;
-    }
-    throw error62;
-  }
 }
 
 // src/history/siteChange.ts
@@ -45762,7 +46065,8 @@ async function saveSiteChange(site, change, dependencies) {
   const description = change.describe(result);
   const version2 = await recordChange(site.folder, { description, trailer: change.trailer?.(result) }, dependencies);
   const backup = await pushToGitHub(site.folder, remote, dependencies.gitExecutable);
-  return { result, saved: { version: version2, description, savedOutsideChanges, sync, backup } };
+  const snapshot = await dailySnapshotIfDue({ folder: site.folder, siteId: site.manifest.siteId }, dependencies);
+  return { result, saved: { version: version2, description, savedOutsideChanges, sync, backup, snapshot } };
 }
 async function snapshotOutsideChanges(folder, gitExecutable) {
   if (!await hasPendingChanges(folder, gitExecutable)) {
@@ -45800,7 +46104,7 @@ ${record2.trailer}`;
   return snapshot.commit;
 }
 async function prependChangelogLine(folder, date5, description) {
-  const changelogPath = path21.join(folder, CHANGELOG_RELATIVE_PATH);
+  const changelogPath = path23.join(folder, CHANGELOG_RELATIVE_PATH);
   await writeFile2(changelogPath, addChangelogEntry(await readTextIfPresent(changelogPath), date5, description), "utf8");
 }
 async function readTextIfPresent(filePath) {
@@ -45812,51 +46116,6 @@ async function readTextIfPresent(filePath) {
     }
     throw error62;
   }
-}
-
-// src/history/versions.ts
-var DEFAULT_VERSION_COUNT = 20;
-var FIELD_SEPARATOR = "";
-var VERSION_ID = /^[0-9a-f]{7,40}$/i;
-async function listSiteVersions(folder, gitExecutable, count = DEFAULT_VERSION_COUNT) {
-  if (!await hasSavedVersion(folder, gitExecutable)) {
-    return [];
-  }
-  const format = ["%h", "%H", "%aI", "%s"].join(FIELD_SEPARATOR);
-  const { stdout } = await runGit(["log", `--max-count=${String(count)}`, `--format=${format}`], { cwd: folder, gitExecutable });
-  return stdout.split("\n").filter((line) => line !== "").map(parseVersionLine);
-}
-function parseVersionLine(line) {
-  const [version2 = "", fullId = "", savedAt = "", ...description] = line.split(FIELD_SEPARATOR);
-  return { version: version2, fullId, savedAt, description: description.join(FIELD_SEPARATOR) };
-}
-async function findSiteVersion(folder, version2, gitExecutable) {
-  if (!VERSION_ID.test(version2.trim())) {
-    throw new VersionNotFoundError(version2);
-  }
-  const format = ["%h", "%H", "%aI", "%s"].join(FIELD_SEPARATOR);
-  try {
-    const { stdout } = await runGit(["show", "--no-patch", `--format=${format}`, `${version2.trim()}^{commit}`, "--"], { cwd: folder, gitExecutable });
-    return parseVersionLine(stdout.trim());
-  } catch (error62) {
-    if (error62 instanceof GitCommandFailedError) {
-      throw new VersionNotFoundError(version2);
-    }
-    throw error62;
-  }
-}
-async function restoreFilesFrom(folder, version2, gitExecutable) {
-  const keepChangelog = `:(exclude)${CHANGELOG_RELATIVE_PATH}`;
-  await runGit(["restore", `--source=${version2.fullId}`, "--staged", "--worktree", "--", ".", keepChangelog], { cwd: folder, gitExecutable });
-}
-function describeSavedAt(savedAt) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(savedAt);
-  if (match === null) {
-    return savedAt;
-  }
-  const [, year, month, day, hour, minute] = match;
-  const monthName = new Date(Date.UTC(2e3, Number(month) - 1, 1)).toLocaleString("en-US", { month: "short", timeZone: "UTC" });
-  return `${monthName} ${String(Number(day))}, ${year ?? ""} ${hour ?? ""}:${minute ?? ""}`;
 }
 
 // src/sandbox/errors.ts
@@ -46480,35 +46739,35 @@ function rollbackPlanFor(state, version2) {
 }
 
 // src/deploy/versionUpload.ts
-import { mkdir as mkdir2, mkdtemp as mkdtemp2, readFile as readFile10, rm as rm2, writeFile as writeFile3 } from "node:fs/promises";
+import { mkdir as mkdir3, mkdtemp as mkdtemp2, readFile as readFile10, rm as rm4, writeFile as writeFile3 } from "node:fs/promises";
 import os5 from "node:os";
-import path23 from "node:path";
+import path25 from "node:path";
 
 // src/deploy/wrangler.ts
-import { existsSync as existsSync6 } from "node:fs";
-import { mkdtemp, readFile as readFile9, rm } from "node:fs/promises";
+import { existsSync as existsSync7 } from "node:fs";
+import { mkdtemp, readFile as readFile9, rm as rm3 } from "node:fs/promises";
 import os4 from "node:os";
-import path22 from "node:path";
+import path24 from "node:path";
 var WRANGLER_TIMEOUT_MS = 10 * 60 * 1e3;
 var OUTPUT_TAIL_LENGTH2 = 3e3;
 var AUTH_FAILURE = /Authentication error|\[code: 10000\]|Unable to authenticate|Invalid API Token/i;
 var NETWORK_FAILURE = /fetch failed|ENOTFOUND|ECONNRESET|ECONNREFUSED|ETIMEDOUT|EAI_AGAIN|getaddrinfo/i;
 var OutputEntrySchema = external_exports.object({ type: external_exports.string() }).loose();
 async function runWrangler(run, target, nodeExecutable) {
-  const script = path22.join(run.siteFolder, "node_modules", "wrangler", "bin", "wrangler.js");
-  if (!existsSync6(script)) {
+  const script = path24.join(run.siteFolder, "node_modules", "wrangler", "bin", "wrangler.js");
+  if (!existsSync7(script)) {
     throw new BuildToolsMissingError(run.siteFolder, "node_modules/wrangler is missing");
   }
-  const workFolder = await mkdtemp(path22.join(os4.tmpdir(), "cfwc-wrangler-"));
+  const workFolder = await mkdtemp(path24.join(os4.tmpdir(), "cfwc-wrangler-"));
   try {
     return await runWranglerScript({ script, run, target, nodeExecutable, workFolder });
   } finally {
-    await rm(workFolder, { recursive: true, force: true });
+    await rm3(workFolder, { recursive: true, force: true });
   }
 }
 async function runWranglerScript(invocation) {
   const { script, run, target, workFolder } = invocation;
-  const outputFile = path22.join(workFolder, "output.ndjson");
+  const outputFile = path24.join(workFolder, "output.ndjson");
   const extraEnv = wranglerEnvironment(target, outputFile, workFolder);
   const result = await runProgram(invocation.nodeExecutable, [script, ...run.args], { cwd: run.cwd, timeoutMs: WRANGLER_TIMEOUT_MS, extraEnv });
   if (result === "timed-out") {
@@ -46525,7 +46784,7 @@ function wranglerEnvironment(target, outputFile, workFolder) {
     CLOUDFLARE_API_TOKEN: target.client.token.reveal(),
     CLOUDFLARE_ACCOUNT_ID: target.accountId,
     WRANGLER_OUTPUT_FILE_PATH: outputFile,
-    WRANGLER_LOG_PATH: path22.join(workFolder, "logs"),
+    WRANGLER_LOG_PATH: path24.join(workFolder, "logs"),
     WRANGLER_SEND_METRICS: "false",
     NO_COLOR: "1",
     FORCE_COLOR: "0"
@@ -46596,19 +46855,19 @@ function findVersionUpload(entries) {
   throw new DraftUploadFailedError("wrangler exited 0 but wrote no version-upload entry to its output file");
 }
 async function createPlaceholderWorker(siteFolder, displayName, target, nodeExecutable) {
-  const folder = await mkdtemp2(path23.join(os5.tmpdir(), "cfwc-placeholder-"));
+  const folder = await mkdtemp2(path25.join(os5.tmpdir(), "cfwc-placeholder-"));
   try {
     await writePlaceholderSite(folder, displayName, target.workerName, await readCompatibilityDate(siteFolder));
     await runWrangler({ siteFolder, cwd: folder, args: ["deploy", "--message", PLACEHOLDER_MESSAGE] }, target, nodeExecutable);
   } finally {
-    await rm2(folder, { recursive: true, force: true });
+    await rm4(folder, { recursive: true, force: true });
   }
 }
 async function writePlaceholderSite(folder, displayName, workerName, compatibilityDate) {
   const config2 = { name: workerName, compatibility_date: compatibilityDate, assets: { directory: "./public" }, workers_dev: true, preview_urls: true };
-  await mkdir2(path23.join(folder, "public"));
-  await writeFile3(path23.join(folder, "wrangler.json"), JSON.stringify(config2, null, 2), "utf8");
-  await writeFile3(path23.join(folder, "public", "index.html"), placeholderPage(displayName), "utf8");
+  await mkdir3(path25.join(folder, "public"));
+  await writeFile3(path25.join(folder, "wrangler.json"), JSON.stringify(config2, null, 2), "utf8");
+  await writeFile3(path25.join(folder, "public", "index.html"), placeholderPage(displayName), "utf8");
 }
 function placeholderPage(displayName) {
   const name = displayName.replace(/[&<>"']/g, (character) => `&#${String(character.charCodeAt(0))};`);
@@ -46620,7 +46879,7 @@ function placeholderPage(displayName) {
 async function readCompatibilityDate(siteFolder) {
   const configName = findWranglerConfigName(siteFolder);
   try {
-    const value = configName === void 0 ? void 0 : readWranglerSettings(await readFile10(path23.join(siteFolder, configName), "utf8")).compatibility_date;
+    const value = configName === void 0 ? void 0 : readWranglerSettings(await readFile10(path25.join(siteFolder, configName), "utf8")).compatibility_date;
     return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : FALLBACK_COMPATIBILITY_DATE;
   } catch (error62) {
     if (error62 instanceof SyntaxError || hasErrorCode(error62, "ENOENT")) {
@@ -46791,15 +47050,15 @@ function logLineText(line) {
   const text = line.findLast((part) => typeof part === "string");
   return typeof text === "string" ? text : line.map(String).join(" ");
 }
-async function callBuilds(target, path49) {
-  const reply = await callBuildsIfFound(target, path49);
+async function callBuilds(target, path51) {
+  const reply = await callBuildsIfFound(target, path51);
   if (reply === void 0) {
-    throw new CloudflareUnexpectedResponseError(path49, "not found");
+    throw new CloudflareUnexpectedResponseError(path51, "not found");
   }
   return reply;
 }
-async function callBuildsIfFound(target, path49) {
-  const apiPath = `/accounts/${target.accountId}${path49}`;
+async function callBuildsIfFound(target, path51) {
+  const apiPath = `/accounts/${target.accountId}${path51}`;
   const reply = await sendCloudflare(target.client, { method: "GET", apiPath });
   if (reply.success) {
     return reply;
@@ -47124,7 +47383,8 @@ async function publishSiteDraft(folder, request, dependencies) {
   }
   requireConfirmation(request.confirm, `Publishing the draft "${plan.version.message}"`);
   const live = await strategy.publish(plan.version);
-  return { ...live, alreadyLive: false, version: plan.version, ...await checkLiveSite(live, dependencies) };
+  const snapshot = await snapshotQuietly(snapshotSiteOf(site), "published", dependencies);
+  return { ...live, alreadyLive: false, version: plan.version, snapshot, ...await checkLiveSite(live, dependencies) };
 }
 async function listSiteLiveVersions(folder, count, dependencies) {
   const site = await requireEditableSite(folder);
@@ -47151,7 +47411,8 @@ async function rollbackSiteLive(folder, reference, confirm, dependencies) {
     apply: () => rollbackAndSyncFiles(site, plan.version, strategy, dependencies.gitExecutable),
     describe: () => `Went back to the version that was live on ${describeCloudflareTime(plan.liveSince)} (${plan.version.message})`
   }, dependencies);
-  return { ...live, alreadyLive: false, version: plan.version, liveSince: plan.liveSince, saved, ...await checkLiveSite(live, dependencies) };
+  const snapshot = await snapshotQuietly(snapshotSiteOf(site), "published", dependencies);
+  return { ...live, alreadyLive: false, version: plan.version, liveSince: plan.liveSince, saved, snapshot, ...await checkLiveSite(live, dependencies) };
 }
 async function bringFilesInLineIfNeeded(site, request, strategy, dependencies) {
   const { gitExecutable } = dependencies;
@@ -47183,6 +47444,9 @@ async function savedVersionOf(folder, version2, gitExecutable) {
     }
     throw error62;
   }
+}
+function snapshotSiteOf(site) {
+  return { folder: site.folder, siteId: site.manifest.siteId };
 }
 async function latestSavedVersion(folder, gitExecutable) {
   const [head] = await listSiteVersions(folder, gitExecutable, 1);
@@ -47236,7 +47500,7 @@ function describePublish(outcome) {
     return `"${versionLabel(outcome.version)}" is already live; nothing changed.`;
   }
   const where = outcome.liveUrl === void 0 ? "" : ` at ${outcome.liveUrl}`;
-  return [`"${versionLabel(outcome.version)}" is now live${where}.`, healthNote(outcome.health), "If anything looks wrong, rollback_live brings back what was live before."].filter((line) => line !== "").join(" ");
+  return [`"${versionLabel(outcome.version)}" is now live${where}.`, healthNote(outcome.health), snapshotNote(outcome.snapshot), "If anything looks wrong, rollback_live brings back what was live before."].filter((line) => line !== "").join(" ");
 }
 function describeRollback(outcome) {
   if (outcome.alreadyLive && outcome.broughtFilesInLine !== void 0) {
@@ -47255,7 +47519,8 @@ function describeRollback(outcome) {
     `The live website is back to "${versionLabel(outcome.version)}"${since}.`,
     "The website's files were brought back to match it, so the next change builds on this version. This is itself a saved version, so it can be undone.",
     outcome.saved?.backup.message ?? "",
-    healthNote(outcome.health)
+    healthNote(outcome.health),
+    snapshotNote(outcome.snapshot)
   ].filter((line) => line !== "").join(" ");
 }
 function describeOutsideLiveChange(change) {
@@ -47290,6 +47555,12 @@ function versionLabel(version2) {
 }
 function healthNote(health) {
   return health === void 0 || health.reachable ? "" : SLOW_ADDRESS;
+}
+function snapshotNote(outcome) {
+  if (outcome.status === "saved") {
+    return "A copy of this version was saved in the backup folder.";
+  }
+  return outcome.status === "failed" ? outcome.message : "";
 }
 
 // src/tools/toolResults.ts
@@ -47332,6 +47603,7 @@ function describeSavedChange(saved) {
     saved.sync === "fast-forwarded" ? "First brought in the newer version from GitHub." : "",
     saved.savedOutsideChanges ? "Changes made outside Claude were saved as their own version first." : "",
     saved.backup.message,
+    saved.snapshot.status === "failed" ? saved.snapshot.message : "",
     "Nothing is live yet: the owner sees it in the next draft."
   ];
   return notes.filter((note) => note !== "").join(" ");
@@ -47422,12 +47694,77 @@ function registerRollbackLiveTool(server, dependencies) {
   }));
 }
 
+// src/tools/siteBackupTools.ts
+var DEFAULT_BACKUP_LIST_COUNT = 20;
+var FolderInput2 = external_exports.object({ folder: SiteFolderField });
+var ListBackupsInput = external_exports.object({
+  folder: SiteFolderField,
+  count: external_exports.number().int().min(1).max(500).optional().describe(`How many copies to list, newest first (default ${String(DEFAULT_BACKUP_LIST_COUNT)}).`)
+});
+var KIND_WORDS = {
+  published: "when it went live",
+  daily: "daily copy",
+  manual: "saved on request"
+};
+function registerSiteBackupTools(server, dependencies) {
+  registerBackupNowTool(server, dependencies);
+  registerListBackupsTool(server, dependencies);
+}
+function registerBackupNowTool(server, dependencies) {
+  server.registerTool("backup_now", {
+    title: "Save a backup copy now",
+    description: "Saves a zip of the website's latest saved version in the backup folder (BACKUP_DIR, usually synced to Google Drive). Changes made outside Claude are saved as a version first. Copies are also made automatically when something goes live and once a day after changes; this one is kept forever.",
+    inputSchema: FolderInput2,
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }
+  }, ({ folder }) => runToolBody(async () => {
+    const site = await requireEditableSite(folder);
+    const savedOutsideChanges = await snapshotOutsideChanges(site.folder, dependencies.gitExecutable);
+    const snapshot = await takeSnapshot({ folder: site.folder, siteId: site.manifest.siteId }, "manual", dependencies);
+    return successResult(describeBackupNow(snapshot, savedOutsideChanges), { ...snapshot, savedOutsideChanges });
+  }));
+}
+function describeBackupNow(snapshot, savedOutsideChanges) {
+  return [
+    savedOutsideChanges ? "Changes made outside Claude were saved as their own version first." : "",
+    `Saved a copy of the website ("${snapshot.description}", version ${snapshot.version}) in the backup folder: ${snapshot.file}.`,
+    snapshot.alreadyThere ? "That exact copy was already there, so nothing new was written." : "",
+    describeRemovedCopies(snapshot)
+  ].filter((line) => line !== "").join(" ");
+}
+function describeRemovedCopies(snapshot) {
+  const count = snapshot.removedOld.length;
+  return count === 0 ? "" : `Removed ${String(count)} daily ${count === 1 ? "copy" : "copies"} older than ${String(snapshot.keepDays)} days (copies of live versions and copies saved on request are always kept).`;
+}
+function registerListBackupsTool(server, dependencies) {
+  server.registerTool("list_backups", {
+    title: "List backup copies",
+    description: "Lists the zip copies of the website in the backup folder, newest first: when, why (went live, daily, on request) and which saved version each holds. To go back to a version, use restore_version with that version id; a zip is for when this computer is lost.",
+    inputSchema: ListBackupsInput,
+    annotations: { readOnlyHint: true }
+  }, ({ folder, count }) => runToolBody(async () => {
+    const site = await requireEditableSite(folder);
+    const backups = await listSiteBackups(site.manifest.siteId, dependencies);
+    const shown = backups.snapshots.slice(0, count ?? DEFAULT_BACKUP_LIST_COUNT);
+    return successResult(describeBackupList(backups, shown), { folder: backups.folder, keepDays: backups.keepDays, total: backups.snapshots.length, snapshots: shown });
+  }));
+}
+function describeBackupList(backups, shown) {
+  if (shown.length === 0) {
+    return `No backup copies yet in ${backups.folder}. One is made when something goes live, once a day after changes, or with backup_now.`;
+  }
+  const lines = shown.map((snapshot) => `- ${snapshot.day} ${snapshot.time.slice(0, 2)}:${snapshot.time.slice(2)}, ${KIND_WORDS[snapshot.kind]}: version ${snapshot.commit} (${snapshot.fileName})`);
+  const more = backups.snapshots.length > shown.length ? `
+(${String(backups.snapshots.length - shown.length)} older copies not shown.)` : "";
+  return `Backup copies in ${backups.folder}, newest first:
+${lines.join("\n")}${more}`;
+}
+
 // src/create/createSite.ts
-import path36 from "node:path";
+import path38 from "node:path";
 
 // src/config/siteRegistry.ts
-import { mkdir as mkdir3, readFile as readFile11, rename, writeFile as writeFile4 } from "node:fs/promises";
-import path24 from "node:path";
+import { mkdir as mkdir4, readFile as readFile11, rename as rename2, writeFile as writeFile4 } from "node:fs/promises";
+import path26 from "node:path";
 var REGISTRY_FORMAT_VERSION = 1;
 var RegisteredSiteSchema = external_exports.object({
   siteId: external_exports.string().regex(SITE_ID_PATTERN),
@@ -47500,25 +47837,25 @@ async function writeSiteRegistry(locations, registry2) {
   const registryPath = registryFilePath(locations);
   const temporaryPath = `${registryPath}.${String(process.pid)}.tmp`;
   try {
-    await mkdir3(path24.dirname(registryPath), { recursive: true });
+    await mkdir4(path26.dirname(registryPath), { recursive: true });
     await writeFile4(temporaryPath, `${JSON.stringify(registry2, null, 2)}
 `, "utf8");
-    await rename(temporaryPath, registryPath);
+    await rename2(temporaryPath, registryPath);
   } catch (error62) {
     throw new RegistryWriteError(registryPath, error62);
   }
 }
 
 // src/setup/backupCheck.ts
-import { rm as rm3, stat as stat3, writeFile as writeFile5 } from "node:fs/promises";
-import path27 from "node:path";
+import { rm as rm5, stat as stat4, writeFile as writeFile5 } from "node:fs/promises";
+import path29 from "node:path";
 
 // src/config/siteConfigStatus.ts
-import path26 from "node:path";
+import path28 from "node:path";
 
 // src/config/siteConfig.ts
-import path25 from "node:path";
-function validateSiteEnv(values, flavor = path25) {
+import path27 from "node:path";
+function validateSiteEnv(values, flavor = path27) {
   const report = { missingKeys: [], invalidKeys: [], unknownKeys: findUnknownKeys(values) };
   for (const rule of ENV_KEY_RULES) {
     const value = effectiveEnvValue(values, rule);
@@ -47540,7 +47877,7 @@ function isUsableReport(report) {
 }
 
 // src/config/siteConfigStatus.ts
-async function checkSiteConfig(locations, siteId, flavor = path26) {
+async function checkSiteConfig(locations, siteId, flavor = path28) {
   const envFile = siteEnvFilePath(locations, siteId);
   try {
     const report = validateSiteEnv(await readEnvFile(envFile), flavor);
@@ -47593,7 +47930,7 @@ function hasEnvValue(env, key) {
 }
 
 // src/setup/backupCheck.ts
-var WRITE_DENIED_CODES = ["EACCES", "EPERM", "EROFS"];
+var WRITE_DENIED_CODES2 = ["EACCES", "EPERM", "EROFS"];
 var ACCESS_PROBLEMS = {
   "not-found": "doesn't exist (if it's on Google Drive, check that Drive for desktop is running)",
   "not-a-folder": "is a file, not a folder",
@@ -47623,7 +47960,7 @@ function backupFailure(status, explanation) {
 }
 async function probeFolderAccess(folder) {
   try {
-    if (!(await stat3(folder)).isDirectory()) {
+    if (!(await stat4(folder)).isDirectory()) {
       return "not-a-folder";
     }
   } catch (error62) {
@@ -47635,13 +47972,13 @@ async function probeFolderAccess(folder) {
   return await canWriteInto(folder) ? "writable" : "read-only";
 }
 async function canWriteInto(folder) {
-  const probePath = path27.join(folder, `.cf-website-creator-write-test-${String(process.pid)}`);
+  const probePath = path29.join(folder, `.cf-website-creator-write-test-${String(process.pid)}`);
   try {
     await writeFile5(probePath, "");
-    await rm3(probePath, { force: true });
+    await rm5(probePath, { force: true });
     return true;
   } catch (error62) {
-    if (WRITE_DENIED_CODES.some((code) => hasErrorCode(error62, code))) {
+    if (WRITE_DENIED_CODES2.some((code) => hasErrorCode(error62, code))) {
       return false;
     }
     throw error62;
@@ -48206,7 +48543,7 @@ async function checkGitIdentity(siteFolder, gitExecutable) {
 }
 
 // src/setup/setupTarget.ts
-import { existsSync as existsSync7 } from "node:fs";
+import { existsSync as existsSync8 } from "node:fs";
 async function resolveSetupTarget(request, locations) {
   if (request.folder !== void 0) {
     return resolveFromFolder(request.folder, locations);
@@ -48234,7 +48571,7 @@ async function resolveFromFolder(folder, locations) {
 }
 async function siteFromRegistration(registered) {
   const base = { siteId: registered.siteId, displayName: registered.displayName, folder: registered.folder };
-  const folderIsManagedSite = existsSync7(registered.folder) && hasSiteManifest(registered.folder);
+  const folderIsManagedSite = existsSync8(registered.folder) && hasSiteManifest(registered.folder);
   if (!folderIsManagedSite) {
     return { ...base, folderIsManagedSite };
   }
@@ -48412,15 +48749,15 @@ function assembleSetupReport(osFamily, target, group) {
 }
 
 // src/setup/envFileCreation.ts
-import { mkdir as mkdir4, readFile as readFile12, writeFile as writeFile6 } from "node:fs/promises";
-import path28 from "node:path";
+import { mkdir as mkdir5, readFile as readFile12, writeFile as writeFile6 } from "node:fs/promises";
+import path30 from "node:path";
 var ENV_TEMPLATE_FILE_NAME = ".env.example";
 var OWNER_ONLY_FILE = 384;
 var OWNER_ONLY_FOLDER = 448;
 async function createSiteEnvFile(request) {
   const text = fillEnvTemplate(await readEnvTemplate(request.templatePath), request.prefill);
   try {
-    await mkdir4(path28.dirname(request.envPath), { recursive: true, mode: OWNER_ONLY_FOLDER });
+    await mkdir5(path30.dirname(request.envPath), { recursive: true, mode: OWNER_ONLY_FOLDER });
     await writeFile6(request.envPath, text, { encoding: "utf8", flag: "wx", mode: OWNER_ONLY_FILE });
     return true;
   } catch (error62) {
@@ -48473,13 +48810,13 @@ function assertNoSecretInInput(fields) {
 }
 
 // src/setup/wizardEnvSteps.ts
-import { existsSync as existsSync8 } from "node:fs";
-import path29 from "node:path";
+import { existsSync as existsSync9 } from "node:fs";
+import path31 from "node:path";
 var SAVE_SHORTCUT = { darwin: "Command+S", win32: "Ctrl+S" };
 async function createEnvStep(request, dependencies) {
   const site = await requireSetupSite(request, dependencies.locations);
   const envPath = siteEnvFilePath(dependencies.locations, site.siteId);
-  const templatePath = path29.join(dependencies.pluginRoot, ENV_TEMPLATE_FILE_NAME);
+  const templatePath = path31.join(dependencies.pluginRoot, ENV_TEMPLATE_FILE_NAME);
   const created = await createSiteEnvFile({ envPath, templatePath, prefill: envPrefillFor(site) });
   await dependencies.launchProcess(editorCommandFor(dependencies.platform, envPath));
   const opened = openedMessage(dependencies.platform);
@@ -48489,7 +48826,7 @@ async function createEnvStep(request, dependencies) {
 async function openEnvStep(request, dependencies) {
   const site = await requireSetupSite(request, dependencies.locations);
   const envPath = siteEnvFilePath(dependencies.locations, site.siteId);
-  if (!existsSync8(envPath)) {
+  if (!existsSync9(envPath)) {
     return createEnvStep(request, dependencies);
   }
   await dependencies.launchProcess(editorCommandFor(dependencies.platform, envPath));
@@ -48517,8 +48854,8 @@ function freeTextFieldsOf(request) {
 }
 
 // src/create/unfinishedSite.ts
-import { readdir as readdir3, rm as rm4 } from "node:fs/promises";
-import path30 from "node:path";
+import { readdir as readdir4, rm as rm6 } from "node:fs/promises";
+import path32 from "node:path";
 
 // src/create/errors.ts
 var SiteAlreadyManagedError = class extends SiteError {
@@ -48608,13 +48945,13 @@ async function writeSiteOrUndo(prepared, write) {
 }
 async function removeUnfinishedSite(prepared) {
   if (prepared.createdFolder) {
-    await rm4(prepared.folder, { recursive: true, force: true });
+    await rm6(prepared.folder, { recursive: true, force: true });
     return;
   }
   const before = new Set(prepared.existingEntries);
-  const now = await readdir3(prepared.folder);
+  const now = await readdir4(prepared.folder);
   const added = now.filter((name) => !before.has(name) && !PRESERVED_ENTRIES.has(name));
-  await Promise.all(added.map((name) => rm4(path30.join(prepared.folder, name), { recursive: true, force: true })));
+  await Promise.all(added.map((name) => rm6(path32.join(prepared.folder, name), { recursive: true, force: true })));
 }
 var PRESERVED_ENTRIES = /* @__PURE__ */ new Set([".DS_Store", ".localized", "Thumbs.db", "desktop.ini"]);
 function isFileSystemError(error62) {
@@ -48641,7 +48978,7 @@ async function chooseFirstCommitIdentity(request, homeDir, gitExecutable) {
 }
 
 // src/site/sitePlan.ts
-import path31 from "node:path";
+import path33 from "node:path";
 
 // src/site/presets.ts
 var SITE_PRESETS = ["author", "small-business", "portfolio", "event", "blank"];
@@ -48692,20 +49029,6 @@ function guessPageKind(title) {
   return KIND_KEYWORDS.find(([pattern]) => pattern.test(title.trim()))?.[1] ?? "generic";
 }
 
-// src/site/slugs.ts
-var MAX_SLUG_LENGTH = 60;
-function slugFromTitle(title) {
-  const slug = title.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, MAX_SLUG_LENGTH).replace(/-+$/, "");
-  return slug === "" ? "page" : slug;
-}
-function uniqueSlug(slug, taken) {
-  let candidate = slug;
-  for (let suffix = 2; taken.has(candidate); suffix += 1) {
-    candidate = `${slug}-${String(suffix)}`;
-  }
-  return candidate;
-}
-
 // src/site/sitePlan.ts
 function planSiteStructure(request) {
   const preset = PRESET_DEFINITIONS[request.preset];
@@ -48753,9 +49076,9 @@ var SitePlanBuilder = class {
     const kind = kindOf(item);
     const isHome = kind === "home" && parentPath === "" && !this.#hasHome;
     this.#hasHome ||= isHome;
-    const path49 = isHome ? "/" : `${parentPath}/${this.#claimSlug(item.title, parentPath)}`;
-    this.pages.push({ path: path49, title: item.title, kind: isHome || kind !== "home" ? kind : "generic", inMenu });
-    return path49;
+    const path51 = isHome ? "/" : `${parentPath}/${this.#claimSlug(item.title, parentPath)}`;
+    this.pages.push({ path: path51, title: item.title, kind: isHome || kind !== "home" ? kind : "generic", inMenu });
+    return path51;
   }
   #addSection(item, children) {
     const sectionPath = `/${this.#claimSlug(item.title, "")}`;
@@ -48775,7 +49098,7 @@ var SitePlanBuilder = class {
     return existing;
   }
 };
-function pageFileRelativePath(pagePath, flavor = path31) {
+function pageFileRelativePath(pagePath, flavor = path33) {
   const segments = pagePath === "/" ? ["index"] : pagePath.split("/").filter((segment) => segment !== "");
   const fileName = `${segments.pop() ?? "index"}.md`;
   return flavor.join("src", "content", "pages", ...segments, fileName);
@@ -48831,12 +49154,12 @@ async function assertSiteIdFree(locations, siteId, folder) {
 }
 
 // src/create/siteFolder.ts
-import { mkdir as mkdir5, readdir as readdir5, stat as stat4 } from "node:fs/promises";
-import path33 from "node:path";
+import { mkdir as mkdir6, readdir as readdir6, stat as stat5 } from "node:fs/promises";
+import path35 from "node:path";
 
 // src/config/websiteMarkers.ts
-import { readdir as readdir4 } from "node:fs/promises";
-import path32 from "node:path";
+import { readdir as readdir5 } from "node:fs/promises";
+import path34 from "node:path";
 var GENERATOR_MARKER_FILES = [
   { generator: "astro", fileNames: ["astro.config.mjs", "astro.config.js", "astro.config.ts", "astro.config.mts", "astro.config.cjs"] },
   { generator: "eleventy", fileNames: ["eleventy.config.js", "eleventy.config.mjs", "eleventy.config.cjs", ".eleventy.js"] },
@@ -48851,7 +49174,7 @@ var HTML_EXTENSIONS = /* @__PURE__ */ new Set([".html", ".htm"]);
 var HTML_SEARCH_DEPTH = 3;
 var HTML_COUNT_LIMIT = 1e3;
 async function inspectFolderContents(folder) {
-  const entries = await readdir4(folder, { withFileTypes: true });
+  const entries = await readdir5(folder, { withFileTypes: true });
   const fileNames = new Set(entries.filter((entry) => entry.isFile()).map((entry) => entry.name));
   const htmlPageCount = await countHtmlPages(folder, entries, HTML_SEARCH_DEPTH);
   const marker = GENERATOR_MARKER_FILES.find(({ fileNames: markers }) => markers.some((name) => fileNames.has(name)));
@@ -48862,26 +49185,26 @@ async function inspectFolderContents(folder) {
   };
 }
 async function listVisibleEntryNames(folder) {
-  return visibleNames(await readdir4(folder, { withFileTypes: true }));
+  return visibleNames(await readdir5(folder, { withFileTypes: true }));
 }
 function visibleNames(entries) {
   return entries.map((entry) => entry.name).filter((name) => !SYSTEM_ENTRY_NAMES.has(name));
 }
 async function countHtmlPages(folder, entries, depthLeft) {
-  let count = entries.filter((entry) => entry.isFile() && HTML_EXTENSIONS.has(path32.extname(entry.name).toLowerCase())).length;
+  let count = entries.filter((entry) => entry.isFile() && HTML_EXTENSIONS.has(path34.extname(entry.name).toLowerCase())).length;
   const subfolders = entries.filter((entry) => entry.isDirectory() && !SKIPPED_FOLDER_NAMES.has(entry.name));
   for (const subfolder of depthLeft > 1 ? subfolders : []) {
     if (count >= HTML_COUNT_LIMIT) {
       break;
     }
-    const subfolderPath = path32.join(folder, subfolder.name);
+    const subfolderPath = path34.join(folder, subfolder.name);
     count += await countHtmlPages(subfolderPath, await readSubfolderEntries(subfolderPath), depthLeft - 1);
   }
   return Math.min(count, HTML_COUNT_LIMIT);
 }
 async function readSubfolderEntries(subfolderPath) {
   try {
-    return await readdir4(subfolderPath, { withFileTypes: true });
+    return await readdir5(subfolderPath, { withFileTypes: true });
   } catch (error62) {
     if (hasErrorCode(error62, "EACCES") || hasErrorCode(error62, "EPERM")) {
       return [];
@@ -48892,10 +49215,10 @@ async function readSubfolderEntries(subfolderPath) {
 
 // src/create/siteFolder.ts
 async function prepareSiteFolder(folder, homeDir, adopt) {
-  if (!path33.isAbsolute(folder)) {
+  if (!path35.isAbsolute(folder)) {
     throw new RelativeFolderError(folder);
   }
-  const resolved = path33.resolve(folder);
+  const resolved = path35.resolve(folder);
   const unsafeReason = findUnsafeFolderReason(resolved, homeDir);
   if (unsafeReason) {
     throw new UnsafeSiteFolderError(resolved, unsafeReason);
@@ -48908,7 +49231,7 @@ async function prepareSiteFolder(folder, homeDir, adopt) {
   if (visibleEntries.length > 0 && !adopt) {
     throw new FolderNotEmptyError(resolved, visibleEntries.length);
   }
-  return { folder: resolved, createdFolder, existingEntries: await readdir5(resolved) };
+  return { folder: resolved, createdFolder, existingEntries: await readdir6(resolved) };
 }
 async function createFolderIfMissing(folder) {
   const existing = await statOrUndefined(folder);
@@ -48918,15 +49241,15 @@ async function createFolderIfMissing(folder) {
     }
     return false;
   }
-  if ((await statOrUndefined(path33.dirname(folder)))?.isDirectory() !== true) {
+  if ((await statOrUndefined(path35.dirname(folder)))?.isDirectory() !== true) {
     throw new ParentFolderNotFoundError(folder);
   }
-  await mkdir5(folder);
+  await mkdir6(folder);
   return true;
 }
 async function statOrUndefined(target) {
   try {
-    return await stat4(target);
+    return await stat5(target);
   } catch (error62) {
     if (hasErrorCode(error62, "ENOENT") || hasErrorCode(error62, "ENOTDIR")) {
       return void 0;
@@ -48936,8 +49259,8 @@ async function statOrUndefined(target) {
 }
 
 // src/create/siteFiles.ts
-import { mkdir as mkdir6, readFile as readFile13, writeFile as writeFile7 } from "node:fs/promises";
-import path34 from "node:path";
+import { mkdir as mkdir7, readFile as readFile13, writeFile as writeFile7 } from "node:fs/promises";
+import path36 from "node:path";
 
 // src/site/frontmatter.ts
 function renderMarkdownPage(data, body) {
@@ -49123,8 +49446,8 @@ ${entry}
 }
 
 // src/create/siteFiles.ts
-var SITE_DATA_RELATIVE_PATH = path34.join("src", "data", "site.json");
-var DECISIONS_RELATIVE_PATH = path34.join("spec", "decisions.md");
+var SITE_DATA_RELATIVE_PATH = path36.join("src", "data", "site.json");
+var DECISIONS_RELATIVE_PATH = path36.join("spec", "decisions.md");
 var PACKAGE_FILES = ["package.json", "package-lock.json"];
 var WRANGLER_FILE = "wrangler.jsonc";
 var FILES_ONLY_CREATE_SITE_WRITES = [MANIFEST_FILE_NAME, SITE_BRIEF_RELATIVE_PATH, DECISIONS_RELATIVE_PATH, CHANGELOG_RELATIVE_PATH];
@@ -49156,14 +49479,14 @@ function placeholderContextFor({ manifest, facts, plan, publicEmail }) {
 }
 async function writeGeneratedFiles(folder, files) {
   for (const [relativePath, text] of files) {
-    const target = path34.join(folder, relativePath);
-    await mkdir6(path34.dirname(target), { recursive: true });
+    const target = path36.join(folder, relativePath);
+    await mkdir7(path36.dirname(target), { recursive: true });
     await writeFile7(target, text, "utf8");
   }
 }
 async function nameTemplateCopy(folder, siteId) {
   for (const fileName of PACKAGE_FILES) {
-    const filePath = path34.join(folder, fileName);
+    const filePath = path36.join(folder, fileName);
     const data = JSON.parse(await readFile13(filePath, "utf8"));
     data.name = siteId;
     const root = data.packages?.[""];
@@ -49172,7 +49495,7 @@ async function nameTemplateCopy(folder, siteId) {
     }
     await writeFile7(filePath, toJsonText(data), "utf8");
   }
-  const wranglerPath = path34.join(folder, WRANGLER_FILE);
+  const wranglerPath = path36.join(folder, WRANGLER_FILE);
   await writeFile7(wranglerPath, setWranglerValue(await readFile13(wranglerPath, "utf8"), "name", siteId), "utf8");
 }
 function toJsonText(value) {
@@ -49181,9 +49504,9 @@ function toJsonText(value) {
 }
 
 // src/create/templateCopy.ts
-import { constants, existsSync as existsSync9 } from "node:fs";
-import { copyFile, mkdir as mkdir7, readdir as readdir6 } from "node:fs/promises";
-import path35 from "node:path";
+import { constants, existsSync as existsSync10 } from "node:fs";
+import { copyFile, mkdir as mkdir8, readdir as readdir7 } from "node:fs/promises";
+import path37 from "node:path";
 var SKIPPED_TEMPLATE_ENTRIES = /* @__PURE__ */ new Set(["node_modules", "dist", ".astro", ".wrangler", ".DS_Store"]);
 async function listTemplateFiles(templatePath) {
   try {
@@ -49193,25 +49516,25 @@ async function listTemplateFiles(templatePath) {
   }
 }
 async function listFilesBelow(root, relativeFolder) {
-  const entries = await readdir6(path35.join(root, relativeFolder), { withFileTypes: true });
+  const entries = await readdir7(path37.join(root, relativeFolder), { withFileTypes: true });
   const kept = entries.filter((entry) => !SKIPPED_TEMPLATE_ENTRIES.has(entry.name));
   const nested = await Promise.all(kept.map((entry) => {
-    const relativePath = path35.join(relativeFolder, entry.name);
+    const relativePath = path37.join(relativeFolder, entry.name);
     return entry.isDirectory() ? listFilesBelow(root, relativePath) : Promise.resolve(entry.isFile() ? [relativePath] : []);
   }));
   return nested.flat().sort();
 }
 function assertNoExistingFiles(folder, relativePaths) {
-  const conflicts = relativePaths.filter((relativePath) => existsSync9(path35.join(folder, relativePath)));
+  const conflicts = relativePaths.filter((relativePath) => existsSync10(path37.join(folder, relativePath)));
   if (conflicts.length > 0) {
     throw new TemplateConflictError(folder, conflicts);
   }
 }
 async function copyTemplateFiles(templatePath, folder, relativePaths) {
   for (const relativePath of relativePaths) {
-    const target = path35.join(folder, relativePath);
-    await mkdir7(path35.dirname(target), { recursive: true });
-    await copyFile(path35.join(templatePath, relativePath), target, constants.COPYFILE_EXCL);
+    const target = path37.join(folder, relativePath);
+    await mkdir8(path37.dirname(target), { recursive: true });
+    await copyFile(path37.join(templatePath, relativePath), target, constants.COPYFILE_EXCL);
   }
 }
 
@@ -49222,7 +49545,7 @@ async function createSite(request, dependencies) {
   const today = dependencies.now().toISOString().slice(0, 10);
   const design = designSite(request, await readThemeLibrary(dependencies.pluginRoot), today);
   const identity = await chooseFirstCommitIdentity(request, dependencies.homeDir, dependencies.gitExecutable);
-  await assertSiteIdFree(dependencies.locations, design.manifest.siteId, path36.resolve(request.folder));
+  await assertSiteIdFree(dependencies.locations, design.manifest.siteId, path38.resolve(request.folder));
   const prepared = await prepareSiteFolder(request.folder, dependencies.homeDir, request.adopt === true);
   const snapshot = await writeSiteOrUndo(prepared, () => buildSiteFiles(request, design, prepared, identity, dependencies));
   await registerSite(dependencies.locations, { siteId: design.manifest.siteId, displayName: design.manifest.displayName, folder: prepared.folder }, dependencies.now());
@@ -49259,7 +49582,7 @@ async function createEnvFileFor(request, design, folder, dependencies) {
     prefill.CONTACT_EMAIL = request.contactEmail.trim();
   }
   const envPath = siteEnvFilePath(dependencies.locations, siteId);
-  const created = await createSiteEnvFile({ envPath, templatePath: path36.join(dependencies.pluginRoot, ENV_TEMPLATE_FILE_NAME), prefill });
+  const created = await createSiteEnvFile({ envPath, templatePath: path38.join(dependencies.pluginRoot, ENV_TEMPLATE_FILE_NAME), prefill });
   return { path: envPath, created };
 }
 function describeCreatedSite({ prepared, design, envFile, snapshot, identity, setup }) {
@@ -49277,7 +49600,7 @@ function describeCreatedSite({ prepared, design, envFile, snapshot, identity, se
 
 // src/interview/siteInterview.ts
 import { readFile as readFile14 } from "node:fs/promises";
-import path37 from "node:path";
+import path39 from "node:path";
 
 // src/interview/interviewQuestions.ts
 var INTERVIEW_GROUPS = ["Basics", "Structure", "Look", "Content", "Contact", "Hosting"];
@@ -49299,7 +49622,7 @@ var INTERVIEW_QUESTIONS = [
   { id: "contactEmail", group: "Contact", question: "Which email address should messages from visitors go to?", required: false, createSiteField: "contactEmail" },
   { id: "showEmail", group: "Contact", question: "Should that email address be shown on the site?", hint: "Shown addresses attract spam; a contact form can be added later instead.", choices: ["yes", "no"], required: false, createSiteField: "showEmail" },
   { id: "cloudflareReady", group: "Hosting", question: "Is there a Cloudflare account for the website yet?", hint: "If not, that's fine: the setup steps come after the site exists.", required: false, createSiteField: "hostingNotes" },
-  { id: "deployMode", group: "Hosting", question: "Upload drafts from this computer (direct), or through GitHub (git)?", hint: "Most people: direct. Only ask if the owner or developer brings it up.", choices: ["direct", "git"], required: false, createSiteField: "deployMode" },
+  { id: "deployMode", group: "Hosting", question: "Upload drafts from this computer (direct), or through GitHub (git)?", hint: "Most people: direct. Only ask if the developer brings it up: git mode is not verified end to end yet (D68).", choices: ["direct", "git"], required: false, createSiteField: "deployMode" },
   { id: "domainLater", group: "Hosting", question: "Would you like your own web address (like janedoe.com) later?", hint: "It can be added at any time; the site starts on a free workers.dev address.", required: false, createSiteField: "hostingNotes" }
 ];
 var INTERVIEW_QUESTION_IDS = INTERVIEW_QUESTIONS.map((question) => question.id);
@@ -49337,7 +49660,7 @@ function mergeKnownAnswers(fromBrief, fromRequest) {
 }
 async function answersFromBrief(folder) {
   const resolved = await assertExistingFolder(folder);
-  const text = await readBriefIfPresent(path37.join(resolved, SITE_BRIEF_RELATIVE_PATH));
+  const text = await readBriefIfPresent(path39.join(resolved, SITE_BRIEF_RELATIVE_PATH));
   if (text === void 0) {
     return {};
   }
@@ -49498,7 +49821,7 @@ function registerCreateSiteTool(server, dependencies) {
 
 // src/config/siteDetection.ts
 import { readFile as readFile15 } from "node:fs/promises";
-import path38 from "node:path";
+import path40 from "node:path";
 async function detectSite(folder, context2) {
   if (folder === void 0) {
     return detectFromRegistry(context2.locations);
@@ -49531,7 +49854,7 @@ async function registerIfChanged(folder, manifest, context2) {
 }
 async function readSummaryIfPresent(folder) {
   try {
-    return await readFile15(path38.join(folder, SITE_SUMMARY_RELATIVE_PATH), "utf8");
+    return await readFile15(path40.join(folder, SITE_SUMMARY_RELATIVE_PATH), "utf8");
   } catch (error62) {
     if (hasErrorCode(error62, "ENOENT")) {
       return void 0;
@@ -49637,16 +49960,16 @@ function registerListSitesTool(server, dependencies) {
 
 // src/sandbox/siteSandbox.ts
 import { lstat } from "node:fs/promises";
-import path40 from "node:path";
+import path42 from "node:path";
 
 // src/sandbox/sitePath.ts
-import path39 from "node:path";
+import path41 from "node:path";
 var PROTECTED_ANYWHERE = [".git", "node_modules"];
 var PROTECTED_AT_TOP = ["dist", ".astro", ".wrangler"];
 var SECRET_FILE = /^(?:\.env|\.dev\.vars)(?:\..*)?$/i;
 var WINDOWS_RESERVED_NAME = /^(?:con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\..*)?$/i;
 var FORBIDDEN_CHARACTERS = /[<>:"|?*\p{Cc}]/u;
-function siteRelativeSegments(siteRoot, requested, flavor = path39) {
+function siteRelativeSegments(siteRoot, requested, flavor = path41) {
   if (requested.trim() === "") {
     throw new InvalidSitePathError(requested, "the name is empty");
   }
@@ -49707,11 +50030,11 @@ function toPortablePath(segments) {
 async function resolveSitePath(siteRoot, requested) {
   const segments = siteRelativeSegments(siteRoot, requested);
   await assertNoLinkAlong(siteRoot, segments, requested);
-  return { siteRoot, absolute: path40.join(siteRoot, ...segments), relative: toPortablePath(segments) };
+  return { siteRoot, absolute: path42.join(siteRoot, ...segments), relative: toPortablePath(segments) };
 }
 async function assertNoLinkAlong(siteRoot, segments, requested) {
   for (let depth = 1; depth <= segments.length; depth += 1) {
-    const partial2 = path40.join(siteRoot, ...segments.slice(0, depth));
+    const partial2 = path42.join(siteRoot, ...segments.slice(0, depth));
     const stats = await lstatIfPresent(partial2);
     if (stats === void 0) {
       return;
@@ -49749,8 +50072,8 @@ async function assertWritableSiteFile(sitePath) {
 }
 
 // src/sandbox/siteTextFiles.ts
-import { mkdir as mkdir8, readFile as readFile16, rm as rm5, writeFile as writeFile8 } from "node:fs/promises";
-import path41 from "node:path";
+import { mkdir as mkdir9, readFile as readFile16, rm as rm7, writeFile as writeFile8 } from "node:fs/promises";
+import path43 from "node:path";
 var MAX_TEXT_FILE_BYTES = 1024 * 1024;
 async function readSiteTextFile2(siteRoot, requested) {
   const sitePath = await resolveSitePath(siteRoot, requested);
@@ -49762,21 +50085,21 @@ async function writeSiteTextFile(siteRoot, requested, text) {
   const sitePath = await resolveSitePath(siteRoot, requested);
   assertTextSize(sitePath.relative, Buffer.byteLength(text, "utf8"));
   await assertWritableSiteFile(sitePath);
-  await mkdir8(path41.dirname(sitePath.absolute), { recursive: true });
+  await mkdir9(path43.dirname(sitePath.absolute), { recursive: true });
   await writeFile8(sitePath.absolute, text, "utf8");
   return sitePath;
 }
 async function writeSiteBinaryFile(siteRoot, requested, bytes) {
   const sitePath = await resolveSitePath(siteRoot, requested);
   await assertWritableSiteFile(sitePath);
-  await mkdir8(path41.dirname(sitePath.absolute), { recursive: true });
+  await mkdir9(path43.dirname(sitePath.absolute), { recursive: true });
   await writeFile8(sitePath.absolute, bytes);
   return sitePath;
 }
 async function deleteSiteFile(siteRoot, requested) {
   const sitePath = await resolveSitePath(siteRoot, requested);
   await assertExistingSiteFile(sitePath);
-  await rm5(sitePath.absolute);
+  await rm7(sitePath.absolute);
   return sitePath.relative;
 }
 function replaceExactlyOnce(relative, text, oldText, newText) {
@@ -49810,7 +50133,7 @@ function decodeText(relative, bytes) {
 }
 
 // src/site/siteFileRules.ts
-import path43 from "node:path";
+import path45 from "node:path";
 
 // src/site/menuEdits.ts
 function sameTitle(first, second) {
@@ -50028,7 +50351,7 @@ function renderPageDocument(relativePath, page) {
 
 // src/site/siteStructure.ts
 import { readFile as readFile17 } from "node:fs/promises";
-import path42 from "node:path";
+import path44 from "node:path";
 
 // src/site/redirects.ts
 var PERMANENT = 301;
@@ -50055,7 +50378,7 @@ function applyOneChange(rules, change) {
 }
 
 // src/site/siteStructure.ts
-var REDIRECTS_RELATIVE_PATH = path42.join("public", "_redirects");
+var REDIRECTS_RELATIVE_PATH = path44.join("public", "_redirects");
 async function loadSiteStructure(folder) {
   const [navigation, pages] = await Promise.all([readNavigationFile(folder), listSitePages(folder)]);
   return { folder, navigation, pages };
@@ -50114,7 +50437,7 @@ async function updateRedirects(folder, changes, newPagePaths = []) {
 }
 async function readRedirectsText(folder) {
   try {
-    return await readFile17(path42.join(folder, REDIRECTS_RELATIVE_PATH), "utf8");
+    return await readFile17(path44.join(folder, REDIRECTS_RELATIVE_PATH), "utf8");
   } catch (error62) {
     if (hasErrorCode(error62, "ENOENT")) {
       return "";
@@ -50262,7 +50585,7 @@ async function assertDeletionKeepsMenu(folder, relativePath) {
   if (match?.[1] === void 0) {
     return;
   }
-  const pagePath = pagePathOfFile(match[1].split("/").join(path43.sep));
+  const pagePath = pagePathOfFile(match[1].split("/").join(path45.sep));
   const { navigation } = await loadSiteStructure(folder);
   if (menuPlacementOf(navigation, pagePath) !== void 0) {
     throw new PageStillInMenuError(pagePath);
@@ -50291,9 +50614,9 @@ function registerReadFileTool(server) {
     description: "Reads one text file inside the website folder (pages, menu, settings, styles). Refuses anything outside the folder, links, and the protected folders.",
     inputSchema: ReadFileInput,
     annotations: { readOnlyHint: true }
-  }, ({ folder, path: path49 }) => runToolBody(async () => {
+  }, ({ folder, path: path51 }) => runToolBody(async () => {
     const site = await requireEditableSite(folder);
-    const file2 = await readSiteTextFile2(site.folder, path49);
+    const file2 = await readSiteTextFile2(site.folder, path51);
     return { content: [{ type: "text", text: file2.text }], structuredContent: { path: file2.relative } };
   }));
 }
@@ -50303,10 +50626,10 @@ function registerWriteFileTool(server, dependencies) {
     description: "Creates or replaces one text file inside the website folder, saved as a version first. Prefer the page, menu and theme tools; use this for styles and anything unusual. Pages, the menu and themes.json are checked against the same rules as the build.",
     inputSchema: WriteFileInput,
     annotations: WRITE_ANNOTATIONS
-  }, ({ folder, path: path49, content }) => runToolBody(() => changeSiteAndReport(folder, {
+  }, ({ folder, path: path51, content }) => runToolBody(() => changeSiteAndReport(folder, {
     apply: async (site) => {
-      assertSiteFileContentAllowed(path49, content);
-      return { path: (await writeSiteTextFile(site.folder, path49, content)).relative };
+      assertSiteFileContentAllowed(path51, content);
+      return { path: (await writeSiteTextFile(site.folder, path51, content)).relative };
     },
     describe: (result) => `Changed ${result.path}`,
     tell: (result) => `Saved ${result.path}.`
@@ -50318,9 +50641,9 @@ function registerEditFileTool(server, dependencies) {
     description: "Replaces one exact piece of text in a file inside the website folder (it must appear exactly once), saved as a version first. The result is checked like write_file.",
     inputSchema: EditFileInput,
     annotations: WRITE_ANNOTATIONS
-  }, ({ folder, path: path49, oldText, newText }) => runToolBody(() => changeSiteAndReport(folder, {
+  }, ({ folder, path: path51, oldText, newText }) => runToolBody(() => changeSiteAndReport(folder, {
     apply: async (site) => {
-      const file2 = await readSiteTextFile2(site.folder, path49);
+      const file2 = await readSiteTextFile2(site.folder, path51);
       const edited = replaceExactlyOnce(file2.relative, file2.text, oldText, newText);
       assertSiteFileContentAllowed(file2.relative, edited);
       return { path: (await writeSiteTextFile(site.folder, file2.relative, edited)).relative };
@@ -50335,12 +50658,12 @@ function registerDeleteFileTool(server, dependencies) {
     description: "Deletes one file inside the website folder after the owner confirmed (confirm: true). It stays in the history, so restore_version can bring it back. To take down a page, use remove_page instead (it also fixes the menu).",
     inputSchema: DeleteFileInput,
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false }
-  }, ({ folder, path: path49, confirm }) => runToolBody(() => {
-    assertConfirmed(confirm, `Deleting ${path49}`);
+  }, ({ folder, path: path51, confirm }) => runToolBody(() => {
+    assertConfirmed(confirm, `Deleting ${path51}`);
     return changeSiteAndReport(folder, {
       apply: async (site) => {
-        await assertDeletionKeepsMenu(site.folder, (await resolveSitePath(site.folder, path49)).relative);
-        return { path: await deleteSiteFile(site.folder, path49) };
+        await assertDeletionKeepsMenu(site.folder, (await resolveSitePath(site.folder, path51)).relative);
+        return { path: await deleteSiteFile(site.folder, path51) };
       },
       describe: (result) => `Deleted ${result.path}`,
       tell: (result) => `Deleted ${result.path} (it can be brought back from the history).`
@@ -50349,29 +50672,29 @@ function registerDeleteFileTool(server, dependencies) {
 }
 
 // src/media/addImage.ts
-import { existsSync as existsSync11 } from "node:fs";
-import { readFile as readFile19, stat as stat5 } from "node:fs/promises";
-import path46 from "node:path";
+import { existsSync as existsSync12 } from "node:fs";
+import { readFile as readFile19, stat as stat6 } from "node:fs/promises";
+import path48 from "node:path";
 
 // src/media/heicConversion.ts
-import { mkdtemp as mkdtemp3, readFile as readFile18, rm as rm6 } from "node:fs/promises";
+import { mkdtemp as mkdtemp3, readFile as readFile18, rm as rm8 } from "node:fs/promises";
 import os7 from "node:os";
-import path44 from "node:path";
+import path46 from "node:path";
 var SIPS_TIMEOUT_MS = 6e4;
 async function convertHeicToJpeg(source, platform) {
   if (platform !== "darwin") {
     throw new HeicNotSupportedError(source);
   }
-  const workFolder = await mkdtemp3(path44.join(os7.tmpdir(), "cfwc-heic-"));
+  const workFolder = await mkdtemp3(path46.join(os7.tmpdir(), "cfwc-heic-"));
   try {
-    const output2 = path44.join(workFolder, "converted.jpg");
+    const output2 = path46.join(workFolder, "converted.jpg");
     const result = await runProgram("sips", ["-s", "format", "jpeg", source, "--out", output2], { timeoutMs: SIPS_TIMEOUT_MS });
     if (result === "timed-out" || result.exitCode !== 0) {
       throw new HeicConversionFailedError(source, result === "timed-out" ? "timed out" : result.stderr.trim());
     }
     return await readFile18(output2);
   } finally {
-    await rm6(workFolder, { recursive: true, force: true });
+    await rm8(workFolder, { recursive: true, force: true });
   }
 }
 
@@ -50438,29 +50761,29 @@ async function optimizeAnimatedGif(library, input2, source) {
 }
 
 // src/media/originalCopy.ts
-import { existsSync as existsSync10 } from "node:fs";
-import { copyFile as copyFile2, mkdir as mkdir9 } from "node:fs/promises";
-import path45 from "node:path";
+import { existsSync as existsSync11 } from "node:fs";
+import { copyFile as copyFile2, mkdir as mkdir10 } from "node:fs/promises";
+import path47 from "node:path";
 var ORIGINALS_FOLDER_NAME = "originals";
 async function keepOriginalInBackups(source, siteId, locations, today) {
   const values = await readSiteEnvValues(locations, siteId);
   const backupDir = values === void 0 ? void 0 : usableEnvValue(values, "BACKUP_DIR");
-  if (backupDir === void 0 || !existsSync10(backupDir)) {
+  if (backupDir === void 0 || !existsSync11(backupDir)) {
     return void 0;
   }
-  const folder = path45.join(backupDir, ORIGINALS_FOLDER_NAME);
-  await mkdir9(folder, { recursive: true });
-  const target = freeFileName(folder, `${today}-${safeBaseName(source)}`, path45.extname(source).toLowerCase());
+  const folder = path47.join(backupDir, ORIGINALS_FOLDER_NAME);
+  await mkdir10(folder, { recursive: true });
+  const target = freeFileName(folder, `${today}-${safeBaseName(source)}`, path47.extname(source).toLowerCase());
   await copyFile2(source, target);
   return target;
 }
 function safeBaseName(source) {
-  return slugFromTitle(path45.basename(source, path45.extname(source)));
+  return slugFromTitle(path47.basename(source, path47.extname(source)));
 }
 function freeFileName(folder, stem, extension) {
-  let candidate = path45.join(folder, `${stem}${extension}`);
-  for (let suffix = 2; existsSync10(candidate); suffix += 1) {
-    candidate = path45.join(folder, `${stem}-${String(suffix)}${extension}`);
+  let candidate = path47.join(folder, `${stem}${extension}`);
+  for (let suffix = 2; existsSync11(candidate); suffix += 1) {
+    candidate = path47.join(folder, `${stem}-${String(suffix)}${extension}`);
   }
   return candidate;
 }
@@ -50518,7 +50841,7 @@ async function readImageSource(source, tryLargeFile) {
 }
 async function sourceSize(source) {
   try {
-    const stats = path46.isAbsolute(source) ? await stat5(source) : void 0;
+    const stats = path48.isAbsolute(source) ? await stat6(source) : void 0;
     if (stats?.isFile() !== true) {
       throw new ImageSourceNotFoundError(source);
     }
@@ -50547,7 +50870,7 @@ function safeSvgText(input2, source) {
 }
 async function imageTarget(siteFolder, request, extension) {
   const folderSegments = [...IMAGES_FOLDER, ...await pageImageFolder(siteFolder, request.page)];
-  const stem = slugFromTitle(request.name ?? path46.basename(request.source, path46.extname(request.source)));
+  const stem = slugFromTitle(request.name ?? path48.basename(request.source, path48.extname(request.source)));
   return freeImageName(siteFolder, folderSegments, stem, extension);
 }
 async function pageImageFolder(siteFolder, page) {
@@ -50562,7 +50885,7 @@ async function pageImageFolder(siteFolder, page) {
   return wanted === "/" ? ["home"] : wanted.slice(1).split("/");
 }
 function freeImageName(siteFolder, folderSegments, stem, extension) {
-  const taken = (name2) => ["webp", "gif", "svg"].some((known) => existsSync11(path46.join(siteFolder, ...folderSegments, `${name2}.${known}`)));
+  const taken = (name2) => ["webp", "gif", "svg"].some((known) => existsSync12(path48.join(siteFolder, ...folderSegments, `${name2}.${known}`)));
   let name = stem;
   for (let suffix = 2; taken(name); suffix += 1) {
     name = `${stem}-${String(suffix)}`;
@@ -50572,7 +50895,7 @@ function freeImageName(siteFolder, folderSegments, stem, extension) {
 function describeAddedImage({ stored, relative, input: input2, detected, request, originalSavedTo }) {
   const kilobytes = Math.round(stored.data.length / 1024);
   const warnings = stored.data.length > LARGE_IMAGE_WARNING_BYTES ? [`The picture is still ${String(kilobytes)} KB; pages load faster with pictures under 500 KB.`] : [];
-  const altSuggestion = suggestAltText(request.name ?? path46.basename(request.source, path46.extname(request.source)));
+  const altSuggestion = suggestAltText(request.name ?? path48.basename(request.source, path48.extname(request.source)));
   return {
     file: relative,
     src: `/${relative.split("/").slice(1).join("/")}`,
@@ -50616,10 +50939,10 @@ var moveMessages = {
     const address = move.redirected ? ` Its address is now ${move.to}; the old one (${move.from}) still leads there.` : "";
     return `Moved "${move.title}" ${where}.${address}${goneSections(move.removedSections)}`;
   },
-  renamedHistory: (rename2) => `Renamed "${rename2.oldTitle}" to "${rename2.title}"${rename2.redirected ? ` (${rename2.from} \u2192 ${rename2.to})` : ""}`,
-  renamed: (rename2) => {
-    const address = rename2.redirected ? ` Its address is now ${rename2.to}; the old one (${rename2.from}) still leads there, so printed links and QR codes keep working.` : "";
-    return `Renamed "${rename2.oldTitle}" to "${rename2.title}" in the page and the menu.${address}`;
+  renamedHistory: (rename3) => `Renamed "${rename3.oldTitle}" to "${rename3.title}"${rename3.redirected ? ` (${rename3.from} \u2192 ${rename3.to})` : ""}`,
+  renamed: (rename3) => {
+    const address = rename3.redirected ? ` Its address is now ${rename3.to}; the old one (${rename3.from}) still leads there, so printed links and QR codes keep working.` : "";
+    return `Renamed "${rename3.oldTitle}" to "${rename3.title}" in the page and the menu.${address}`;
   }
 };
 var menuMessages = {
@@ -50796,7 +51119,7 @@ async function addMenuSection(folder, request) {
     created.push({ path: pagePath, file: pageFileRelativePath(pagePath) });
     return { title, path: pagePath };
   });
-  const section = { title: request.title, type: "section", children: pages.map(({ title, path: path49 }) => ({ title, type: "page", path: path49 })) };
+  const section = { title: request.title, type: "section", children: pages.map(({ title, path: path51 }) => ({ title, type: "page", path: path51 })) };
   const navigation = insertMenuItem(structure.navigation, section, { position: request.position });
   await Promise.all(created.map((page, index) => savePage(folder, page.file, newPageDocument(pages[index]?.title ?? "", {}))));
   await saveNavigation(folder, navigation, [...structure.pages, ...created].map((page) => page.path));
@@ -51107,10 +51430,10 @@ function registerSetThemeTool(server, dependencies) {
 
 // src/setup/setupGuides.ts
 import { readFile as readFile20 } from "node:fs/promises";
-import path47 from "node:path";
-var GUIDES_FOLDER = path47.join("skills", "website-setup", "guides");
+import path49 from "node:path";
+var GUIDES_FOLDER = path49.join("skills", "website-setup", "guides");
 function setupGuidePath(pluginRoot, id) {
-  return path47.join(pluginRoot, GUIDES_FOLDER, `${id}.md`);
+  return path49.join(pluginRoot, GUIDES_FOLDER, `${id}.md`);
 }
 async function readSetupGuide(pluginRoot, id) {
   if (!isSetupGuideId(id)) {
@@ -51143,17 +51466,17 @@ async function createWorkerStep(request, dependencies) {
 }
 
 // src/setup/wizardSiteFileSteps.ts
-import { existsSync as existsSync12 } from "node:fs";
+import { existsSync as existsSync13 } from "node:fs";
 import { readFile as readFile21, writeFile as writeFile9 } from "node:fs/promises";
-import path48 from "node:path";
+import path50 from "node:path";
 var NPM_TIMEOUT_MS = 10 * 60 * 1e3;
 var OUTPUT_TAIL_LENGTH3 = 2e3;
 async function installDependenciesStep(request, dependencies) {
   const site = await requireManagedSite(request, dependencies);
-  if (!existsSync12(path48.join(site.folder, "package.json"))) {
+  if (!existsSync13(path50.join(site.folder, "package.json"))) {
     throw new WizardStepNotReadyError("This website needs no building tools, so there is nothing to install.", "no package.json in the site folder");
   }
-  const command = existsSync12(path48.join(site.folder, LOCKFILE_NAME)) ? "ci" : "install";
+  const command = existsSync13(path50.join(site.folder, LOCKFILE_NAME)) ? "ci" : "install";
   const install = () => runNpmInstall(site.folder, command, dependencies);
   return command === "install" ? saveWizardEdit(site.folder, "Installed the building tools and recorded their versions", install, dependencies) : install();
 }
@@ -51177,11 +51500,11 @@ async function enablePreviewUrlsStep(request, dependencies) {
 async function writePreviewUrlsSetting(site, dependencies) {
   const configName = findWranglerConfigName(site.folder);
   if (configName === void 0) {
-    const starterConfig = await readFile21(path48.join(starterTemplatePath(dependencies.pluginRoot), "wrangler.jsonc"), "utf8");
-    await writeFile9(path48.join(site.folder, "wrangler.jsonc"), setWranglerValue(starterConfig, "name", site.siteId), "utf8");
+    const starterConfig = await readFile21(path50.join(starterTemplatePath(dependencies.pluginRoot), "wrangler.jsonc"), "utf8");
+    await writeFile9(path50.join(site.folder, "wrangler.jsonc"), setWranglerValue(starterConfig, "name", site.siteId), "utf8");
     return { changed: true, done: `Created the website's Cloudflare settings file (wrangler.jsonc) for the Worker "${site.siteId}", with draft links turned on.` };
   }
-  const configPath = path48.join(site.folder, configName);
+  const configPath = path50.join(site.folder, configName);
   await writeFile9(configPath, turnOnPreviewUrls(await readFile21(configPath, "utf8"), configPath), "utf8");
   return { changed: true, done: `Turned on draft links in ${configName}: every uploaded draft now gets its own link.` };
 }
@@ -51444,6 +51767,7 @@ function createServer(dependencies = defaultServerDependencies()) {
   registerSiteThemeTools(server, dependencies);
   registerSiteImageTools(server, dependencies);
   registerDeployTools(server, dependencies);
+  registerSiteBackupTools(server, dependencies);
   registerNewSitePrompt(server);
   return server;
 }

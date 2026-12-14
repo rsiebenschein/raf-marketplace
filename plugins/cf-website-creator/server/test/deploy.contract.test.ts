@@ -1,5 +1,5 @@
 import { Client, InMemoryTransport } from '@modelcontextprotocol/client';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -143,6 +143,8 @@ describe('deploy tools over MCP (M5, direct mode)', () => {
     expect(text(published)).toMatch(/^"Created the website" is now live at https:\/\/sunrise-yoga\.raf-test\.workers\.dev\./);
     expect(site.cloudflare.liveVersionId()).toBe(draft.structuredContent?.versionId);
     expect(site.cloudflare.deployments.at(-1)?.annotations?.['workers/message']).toBe('Published: Created the website');
+    expect(text(published)).toContain('A copy of this version was saved in the backup folder.');
+    expect(readdirSync(path.join(site.backupFolder, 'snapshots')).filter((name) => name.includes('_published_'))).toHaveLength(1);
     expect(text(await callTool('publish', { confirm: true }))).toBe('"Created the website" is already live; nothing changed.');
   });
 

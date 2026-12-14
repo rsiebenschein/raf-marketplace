@@ -85,7 +85,8 @@ A leaked Cloudflare token could deploy to her site but not touch domain, DNS or 
 | `restore_version` | Restores files to a past snapshot (snapshots current first) | History is never deleted |
 | `list_live_versions` | Plain-language history of what was live, when and by whom (Cloudflare deployments + version messages + git) | Read-only |
 | `rollback_live` | Make a **previously live** version live again, then sync the source files to its commit | Snapshot first; confirm flag |
-| `backup_now` | Snapshot + zip to the backup folder | — |
+| `backup_now` | Saves outside changes, then a zip of the latest saved version to `BACKUP_DIR/snapshots` (kept forever) | Never deletes anything (D69) |
+| `list_backups` | The zip copies in the backup folder, newest first: when, why, which version | Read-only |
 
 Navigation, page and theme tools are in [08](08-navigation-and-themes.md).
 

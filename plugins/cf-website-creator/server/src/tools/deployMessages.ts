@@ -1,3 +1,4 @@
+import type { SnapshotOutcome } from '../backup/siteSnapshots.js';
 import type { SiteBuild } from '../build/siteBuild.js';
 import type { ImageAudit } from '../build/imageAudit.js';
 import { describeCloudflareTime } from '../deploy/cloudflareTime.js';
@@ -47,7 +48,7 @@ export function describePublish(outcome: LiveChangeOutcome): string {
     return `"${versionLabel(outcome.version)}" is already live; nothing changed.`;
   }
   const where = outcome.liveUrl === undefined ? '' : ` at ${outcome.liveUrl}`;
-  return [`"${versionLabel(outcome.version)}" is now live${where}.`, healthNote(outcome.health), 'If anything looks wrong, rollback_live brings back what was live before.']
+  return [`"${versionLabel(outcome.version)}" is now live${where}.`, healthNote(outcome.health), snapshotNote(outcome.snapshot), 'If anything looks wrong, rollback_live brings back what was live before.']
     .filter((line) => line !== '').join(' ');
 }
 
@@ -67,7 +68,7 @@ export function describeRollback(outcome: RollbackOutcome): string {
   return [
     `The live website is back to "${versionLabel(outcome.version)}"${since}.`,
     "The website's files were brought back to match it, so the next change builds on this version. This is itself a saved version, so it can be undone.",
-    outcome.saved?.backup.message ?? '', healthNote(outcome.health),
+    outcome.saved?.backup.message ?? '', healthNote(outcome.health), snapshotNote(outcome.snapshot),
   ].filter((line) => line !== '').join(' ');
 }
 
@@ -109,4 +110,12 @@ function versionLabel(version: Pick<CloudflareVersion, 'message' | 'shortId'>): 
 
 function healthNote(health: HealthCheck | undefined): string {
   return health === undefined || health.reachable ? '' : SLOW_ADDRESS;
+}
+
+/** One sentence about the zip copy made when something went live; nothing when no backup folder is set. */
+function snapshotNote(outcome: SnapshotOutcome): string {
+  if (outcome.status === 'saved') {
+    return 'A copy of this version was saved in the backup folder.';
+  }
+  return outcome.status === 'failed' ? outcome.message : '';
 }

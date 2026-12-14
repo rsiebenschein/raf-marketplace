@@ -1,6 +1,6 @@
 # Backup folder (recommended)
 
-Besides the history on GitHub, the website tools can keep zip copies of the website in a folder that is synced to the cloud. Google Drive for desktop is the usual choice; any synced folder works (OneDrive, iCloud Drive, Dropbox).
+Besides the history on GitHub, the website tools can keep zip copies of the website in a folder that is synced to the cloud. Google Drive for desktop is the usual choice; any synced folder works (OneDrive, iCloud Drive, Dropbox). The tools put a zip in its `snapshots` folder whenever something goes live, once a day after changes, and on request (`backup_now`), and keep the full-size originals of added photos in its `originals` folder. Daily copies older than `BACKUP_KEEP_DAYS` (90) are removed; the others are kept. It's optional: without it, everything is still in the history and on GitHub.
 
 Checked against Google's help article "Use Google Drive for desktop" (support.google.com/drive/answer/10838124) on 2026-12-13. Screen names are as of 2026-12.
 

@@ -27,6 +27,7 @@ export function describeSavedChange(saved: SavedChange): string {
     saved.sync === 'fast-forwarded' ? 'First brought in the newer version from GitHub.' : '',
     saved.savedOutsideChanges ? 'Changes made outside Claude were saved as their own version first.' : '',
     saved.backup.message,
+    saved.snapshot.status === 'failed' ? saved.snapshot.message : '',
     'Nothing is live yet: the owner sees it in the next draft.',
   ];
   return notes.filter((note) => note !== '').join(' ');

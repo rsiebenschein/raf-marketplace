@@ -31,7 +31,7 @@ export const INTERVIEW_QUESTIONS: readonly InterviewQuestion[] = [
   { id: 'contactEmail', group: 'Contact', question: 'Which email address should messages from visitors go to?', required: false, createSiteField: 'contactEmail' },
   { id: 'showEmail', group: 'Contact', question: 'Should that email address be shown on the site?', hint: 'Shown addresses attract spam; a contact form can be added later instead.', choices: ['yes', 'no'], required: false, createSiteField: 'showEmail' },
   { id: 'cloudflareReady', group: 'Hosting', question: 'Is there a Cloudflare account for the website yet?', hint: "If not, that's fine: the setup steps come after the site exists.", required: false, createSiteField: 'hostingNotes' },
-  { id: 'deployMode', group: 'Hosting', question: 'Upload drafts from this computer (direct), or through GitHub (git)?', hint: 'Most people: direct. Only ask if the owner or developer brings it up.', choices: ['direct', 'git'], required: false, createSiteField: 'deployMode' },
+  { id: 'deployMode', group: 'Hosting', question: 'Upload drafts from this computer (direct), or through GitHub (git)?', hint: 'Most people: direct. Only ask if the developer brings it up: git mode is not verified end to end yet (D68).', choices: ['direct', 'git'], required: false, createSiteField: 'deployMode' },
   { id: 'domainLater', group: 'Hosting', question: 'Would you like your own web address (like janedoe.com) later?', hint: 'It can be added at any time; the site starts on a free workers.dev address.', required: false, createSiteField: 'hostingNotes' },
 ];
 
