@@ -1,4 +1,5 @@
 ---
+import { uiText } from '../lib/uiText';
 import type { Theme } from '../lib/themes';
 
 interface Props {
@@ -9,7 +10,7 @@ const { themes } = Astro.props;
 ---
 {themes.length > 1 && (
   <div id="theme-switcher" hidden class="fixed right-4 bottom-4 z-50 rounded-xl border border-line bg-surface p-3 text-sm text-ink shadow-lg">
-    <label for="theme-picker" class="block font-semibold">Try a look (draft only)</label>
+    <label for="theme-picker" class="block font-semibold">{uiText.tryALook}</label>
     <select id="theme-picker" class="mt-1 w-full rounded border border-line bg-bg p-1">
       {themes.map((theme) => <option value={theme.id}>{theme.name}</option>)}
     </select>

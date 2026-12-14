@@ -54,9 +54,10 @@ describe('runSetupChecks', () => {
     expect(item(report, 'env.site-folder')?.explanation).toContain(elsewhere);
   });
 
-  it('reports a missing git identity when none is set anywhere', async () => {
+  it("reports a missing git identity when only the computer's git settings have one", async () => {
     await isolateGlobalGitConfig(temp);
     const site = await createSetupSite(temp);
+    await runGit(['config', '--global', 'user.email', 'dev@work.example'], { cwd: site.dependencies.homeDir });
     await runGit(['config', '--local', '--unset', 'user.email'], { cwd: site.folder });
     const report = await runSetupChecks({ folder: site.folder }, site.dependencies);
     expect(item(report, 'git.identity')).toMatchObject({ status: 'missing', wizardStep: 'git-identity', humanMustAct: false });

@@ -167,3 +167,13 @@ export class NothingToChangeError extends SiteError {
     super(`No change was given for ${pagePath}: say what the text, description, banner or blocks should be.`, `edit_page_content for ${pagePath} without any field`);
   }
 }
+
+export class InvalidSiteLanguageError extends SiteError {
+  readonly code = 'INVALID_SITE_LANGUAGE';
+  constructor(language: string) {
+    super(
+      `"${language}" isn't a language code I can use for the website. Please use a short code such as en (English), de (German), fr (French) or de-CH (Swiss German).`,
+      `Site language ${JSON.stringify(language)} is not a BCP 47 language tag`,
+    );
+  }
+}

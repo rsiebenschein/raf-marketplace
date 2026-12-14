@@ -1,7 +1,8 @@
 import path from 'node:path';
 import { MenuInvalidError } from './errors.js';
 import { menuProblems, type Navigation, type NavigationItem } from './navigation.js';
-import { guessPageKind, PRESET_DEFINITIONS, type PageKind, type PlannedMenuItem, type SitePreset } from './presets.js';
+import { guessPageKind, homePageTitle, presetDefinitionsFor, type PageKind, type PlannedMenuItem, type SitePreset } from './presets.js';
+import type { StarterTextLanguage } from './siteLanguage.js';
 import { slugFromTitle, uniqueSlug } from './slugs.js';
 
 /** One page file to create. */
@@ -23,12 +24,15 @@ export interface StructureRequest {
   menu?: PlannedMenuItem[];
   /** Titles of pages that exist without a menu entry; replaces the preset's. */
   hiddenPages?: string[];
+  /** Language of the preset menus and of the Home page added when missing (default en). */
+  language?: StarterTextLanguage;
 }
 
 /** Turns the interview's structure answers into navigation.json and the list of pages (08, 09 §4). */
 export function planSiteStructure(request: StructureRequest): SitePlan {
-  const preset = PRESET_DEFINITIONS[request.preset];
-  const menu = withHomePage(request.menu ?? preset.menu);
+  const language = request.language ?? 'en';
+  const preset = presetDefinitionsFor(language)[request.preset];
+  const menu = withHomePage(request.menu ?? preset.menu, language);
   const hidden = request.hiddenPages?.map((title) => ({ title })) ?? preset.hiddenPages;
   assertMenuDepth(menu);
   const builder = new SitePlanBuilder();
@@ -42,9 +46,9 @@ export function planSiteStructure(request: StructureRequest): SitePlan {
   return { navigation, pages: builder.pages };
 }
 
-function withHomePage(menu: readonly PlannedMenuItem[]): PlannedMenuItem[] {
+function withHomePage(menu: readonly PlannedMenuItem[], language: StarterTextLanguage): PlannedMenuItem[] {
   const hasHome = menu.some((item) => item.children === undefined && item.url === undefined && kindOf(item) === 'home');
-  return hasHome ? [...menu] : [{ title: 'Home', kind: 'home' }, ...menu];
+  return hasHome ? [...menu] : [{ title: homePageTitle(language), kind: 'home' }, ...menu];
 }
 
 function assertMenuDepth(menu: readonly PlannedMenuItem[]): void {

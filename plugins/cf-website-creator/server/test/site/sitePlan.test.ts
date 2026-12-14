@@ -58,7 +58,7 @@ describe('pageFileRelativePath', () => {
 });
 
 describe('guessPageKind', () => {
-  it.each([['Home', 'home'], ['Our Story', 'about'], ['Get in touch', 'contact'], ['Books', 'books'], ['The Book', 'book'], ['Recipes', 'generic']])('%s → %s', (title, kind) => {
+  it.each([['Home', 'home'], ['Our Story', 'about'], ['Get in touch', 'contact'], ['Books', 'books'], ['The Book', 'book'], ['Recipes', 'generic'], ['Startseite', 'home'], ['Über mich', 'about'], ['Kontakt', 'contact'], ['Unsere Leistungen', 'services'], ['Termine', 'events'], ['Bücher', 'books'], ['Anfahrt', 'venue'], ['Rezepte', 'generic']])('%s → %s', (title, kind) => {
     expect(guessPageKind(title)).toBe(kind);
   });
 });

@@ -4,6 +4,7 @@ import path from 'node:path';
 import { z } from 'zod';
 import { hasErrorCode } from '../errors/siteError.js';
 import { findWranglerConfigName } from '../setup/siteFileChecks.js';
+import { readSiteLanguage, starterTextLanguage, type StarterTextLanguage } from '../site/siteLanguage.js';
 import { readWranglerSettings } from '../site/wranglerConfig.js';
 import type { CloudflareTarget } from './deploySettings.js';
 import { PLACEHOLDER_MESSAGE } from './liveHistory.js';
@@ -59,23 +60,32 @@ function findVersionUpload(entries: readonly WranglerOutputEntry[]): z.infer<typ
 export async function createPlaceholderWorker(siteFolder: string, displayName: string, target: CloudflareTarget, nodeExecutable: string): Promise<void> {
   const folder = await mkdtemp(path.join(os.tmpdir(), 'cfwc-placeholder-'));
   try {
-    await writePlaceholderSite(folder, displayName, target.workerName, await readCompatibilityDate(siteFolder));
+    const page = placeholderPage(displayName, await readSiteLanguage(siteFolder));
+    await writePlaceholderSite(folder, page, target.workerName, await readCompatibilityDate(siteFolder));
     await runWrangler({ siteFolder, cwd: folder, args: ['deploy', '--message', PLACEHOLDER_MESSAGE] }, target, nodeExecutable);
   } finally {
     await rm(folder, { recursive: true, force: true });
   }
 }
 
-async function writePlaceholderSite(folder: string, displayName: string, workerName: string, compatibilityDate: string): Promise<void> {
+async function writePlaceholderSite(folder: string, page: string, workerName: string, compatibilityDate: string): Promise<void> {
   const config = { name: workerName, compatibility_date: compatibilityDate, assets: { directory: './public' }, workers_dev: true, preview_urls: true };
   await mkdir(path.join(folder, 'public'));
   await writeFile(path.join(folder, 'wrangler.json'), JSON.stringify(config, null, 2), 'utf8');
-  await writeFile(path.join(folder, 'public', 'index.html'), placeholderPage(displayName), 'utf8');
+  await writeFile(path.join(folder, 'public', 'index.html'), page, 'utf8');
 }
 
-export function placeholderPage(displayName: string): string {
-  const name = displayName.replace(/[&<>"']/g, (character) => `&#${String(character.charCodeAt(0))};`);
-  return `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${name}</title></head>\n<body style="font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:90vh;text-align:center"><main><h1>${name}</h1><p>This website is being prepared. Please check back soon.</p></main></body></html>\n`;
+const BEING_PREPARED: Record<StarterTextLanguage, string> = {
+  en: 'This website is being prepared. Please check back soon.',
+  de: 'Diese Website wird gerade vorbereitet. Bitte schauen Sie bald wieder vorbei.',
+};
+
+/** The one-page "being prepared" site, in the website's language (D75). */
+export function placeholderPage(displayName: string, language = 'en'): string {
+  const escape = (text: string): string => text.replace(/[&<>"']/g, (character) => `&#${String(character.charCodeAt(0))};`);
+  const name = escape(displayName);
+  const message = BEING_PREPARED[starterTextLanguage(language)];
+  return `<!doctype html>\n<html lang="${escape(language)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${name}</title></head>\n<body style="font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:90vh;text-align:center"><main><h1>${name}</h1><p>${message}</p></main></body></html>\n`;
 }
 
 /** The site's own compatibility_date, so the placeholder Worker matches the site. */

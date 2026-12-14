@@ -26,6 +26,8 @@ export interface CreateSiteRequest {
   showEmail?: boolean;
   deployMode?: DeployMode;
   hostingNotes?: string;
+  /** The website's language as a BCP 47 tag (en, de, de-CH …); default en. */
+  language?: string;
   gitName?: string;
   gitEmail?: string;
   /** Allow a folder that already has files (never overwritten). */
@@ -34,6 +36,6 @@ export interface CreateSiteRequest {
 
 /** Free-text answers, checked for pasted tokens before anything is written. */
 export function freeTextFieldsOf(request: CreateSiteRequest): Record<string, string | undefined> {
-  const { siteName, siteId, tagline, purpose, audience, tone, mood, colors, likedSites, contentNotes, contactEmail, hostingNotes, gitName, gitEmail } = request;
-  return { siteName, siteId, tagline, purpose, audience, tone, mood, colors, likedSites, contentNotes, contactEmail, hostingNotes, gitName, gitEmail };
+  const { siteName, siteId, tagline, purpose, audience, tone, mood, colors, likedSites, contentNotes, contactEmail, hostingNotes, language, gitName, gitEmail } = request;
+  return { siteName, siteId, tagline, purpose, audience, tone, mood, colors, likedSites, contentNotes, contactEmail, hostingNotes, language, gitName, gitEmail };
 }

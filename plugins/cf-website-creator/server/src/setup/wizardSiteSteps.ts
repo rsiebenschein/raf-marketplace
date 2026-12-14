@@ -2,7 +2,7 @@ import { hasGitRepository } from '../history/gitRepository.js';
 import type { ServerDependencies } from '../serverDependencies.js';
 import { readWorkersSubdomain, registerWorkersSubdomain, type CloudflareClient } from './cloudflareApi.js';
 import { InvalidSubdomainError, SubdomainAlreadySetError, WizardInputMissingError, WizardStepNotReadyError } from './errors.js';
-import { setRepoGitIdentity, type GitIdentity } from './gitIdentity.js';
+import { privateHistoryEmail, setRepoGitIdentity, type GitIdentity } from './gitIdentity.js';
 import { loadSetupEnv, usableEnvSecret, usableEnvValue } from './setupEnv.js';
 import { requireSetupSite, type SetupSite, type SetupTargetRequest } from './setupTarget.js';
 import type { WizardStepResult } from './wizardEnvSteps.js';
@@ -25,17 +25,11 @@ export async function gitIdentityStep(request: GitIdentityRequest, dependencies:
   return { changed: true, done: `Changes to this website are now saved under the name ${identity.name} (${identity.email}).` };
 }
 
+/** The owner's choice, else the site's name and a private placeholder address; never the contact email (D74). */
 async function chooseGitIdentity(request: GitIdentityRequest, site: SetupSite, dependencies: ServerDependencies): Promise<GitIdentity> {
   const env = await loadSetupEnv(dependencies.locations, site.siteId);
   const name = request.gitName ?? usableEnvValue(env, 'SITE_DISPLAY_NAME') ?? site.displayName;
-  const email = request.gitEmail ?? usableEnvValue(env, 'CONTACT_EMAIL');
-  if (email === undefined) {
-    throw new WizardInputMissingError(
-      'Which email address should be shown next to each saved change? It is visible on GitHub; a GitHub "noreply" address keeps the real one private.',
-      'gitEmail',
-    );
-  }
-  return { name, email };
+  return { name, email: request.gitEmail ?? privateHistoryEmail(site.siteId) };
 }
 
 export interface SubdomainRequest extends SetupTargetRequest {

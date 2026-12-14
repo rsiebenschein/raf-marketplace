@@ -22,9 +22,9 @@ const GetSetupGuideInput = z.object({
 });
 
 const SetupWizardInput = CheckSetupInput.extend({
-  step: z.enum(WIZARD_STEPS).default('next').describe('next = report what to do next. detect-tools / verify-cloudflare / verify-github = check those. create-env / open-env = open the settings file in the text editor. git-identity = set the history name/email. install-dependencies = run npm ci in the website folder. enable-preview-urls = turn on draft links in wrangler.jsonc. register-subdomain = register the workers.dev name. create-worker = git mode: create the Worker on Cloudflare (a "being prepared" page) so it can be connected to GitHub. verify-workers-builds = check the Worker builds from GitHub.'),
-  gitName: z.string().min(1).optional().describe('git-identity only: the name to show in the history, if the owner chose one.'),
-  gitEmail: z.string().min(1).optional().describe('git-identity only: the email to show in the history, if the owner chose one.'),
+  step: z.enum(WIZARD_STEPS).default('next').describe('next = report what to do next. detect-tools / verify-cloudflare / verify-github = check those. create-env / open-env = open the settings file in the text editor. git-identity = set the name/email shown in the history of this website only. install-dependencies = run npm ci in the website folder. enable-preview-urls = turn on draft links in wrangler.jsonc. register-subdomain = register the workers.dev name. create-worker = git mode: create the Worker on Cloudflare (a "being prepared" page) so it can be connected to GitHub. verify-workers-builds = check the Worker builds from GitHub.'),
+  gitName: z.string().min(1).optional().describe("git-identity only: the name to show in the history (and on GitHub), e.g. when the owner asks to change it. Default: the site's name; never the computer's git settings."),
+  gitEmail: z.string().min(1).optional().describe('git-identity only: the email to show in the history, if the owner chose one. Default: a private placeholder address.'),
   subdomain: z.string().min(1).optional().describe('register-subdomain only: the workers.dev name the owner chose.'),
 });
 

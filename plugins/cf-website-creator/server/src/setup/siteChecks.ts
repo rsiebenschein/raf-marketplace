@@ -2,7 +2,7 @@ import { isSamePath } from '../config/folderPaths.js';
 import type { EnvValidationReport } from '../config/siteConfig.js';
 import type { SiteConfigStatus } from '../config/siteConfigStatus.js';
 import { hasGitRepository } from '../history/gitRepository.js';
-import { readGitIdentity } from './gitIdentity.js';
+import { readRepoGitIdentity } from './gitIdentity.js';
 import { failedCheck, passedCheck, type SetupCheckItem } from './setupItems.js';
 import { usableEnvValue, type SetupEnv } from './setupEnv.js';
 
@@ -68,13 +68,13 @@ export function checkSiteGitRepository(siteFolder: string): SetupCheckItem {
 }
 
 export async function checkGitIdentity(siteFolder: string, gitExecutable: string): Promise<SetupCheckItem> {
-  const identity = await readGitIdentity(siteFolder, gitExecutable);
+  const identity = await readRepoGitIdentity(siteFolder, gitExecutable);
   if (identity.name !== undefined && identity.email !== undefined) {
     return passedCheck('git.identity', `Changes are saved under the name ${identity.name}.`);
   }
   return failedCheck('git.identity', 'missing', {
-    explanation: "The history doesn't know which name and email to save changes under.",
-    fix: 'Run setup_wizard step git-identity. It uses the site name and contact email from the settings file, or a name and email the owner chooses (the email is visible on GitHub).',
+    explanation: "This website's history has no name and email of its own yet, so changes would be saved under this computer's git settings, which may belong to someone else.",
+    fix: "Run setup_wizard step git-identity. It uses the site's name with a private placeholder address, or a name and email the owner chooses (both are visible to anyone who can see the GitHub repository).",
     humanMustAct: false, guide: 'git-identity', wizardStep: 'git-identity',
   });
 }

@@ -70,11 +70,11 @@ describe('runSetupWizard', () => {
       return (await runGit(['config', '--local', '--get', key], { cwd: folder })).stdout.trim();
     }
 
-    it('sets name and email in the site repository only, from the settings file', async () => {
+    it("sets the site's name and a private address in the site repository only, never the contact email", async () => {
       await isolateGlobalGitConfig(temp);
       const site = await createSetupSite(temp, { env: { SITE_DISPLAY_NAME: '"Jane Q. Doe"', CONTACT_EMAIL: 'jane@example.org' } });
       const outcome = await runSetupWizard({ step: 'git-identity', folder: site.folder }, site.dependencies);
-      expect([await localConfig(site.folder, 'user.name'), await localConfig(site.folder, 'user.email')]).toEqual(['Jane Q. Doe', 'jane@example.org']);
+      expect([await localConfig(site.folder, 'user.name'), await localConfig(site.folder, 'user.email')]).toEqual(['Jane Q. Doe', 'website@jane-doe.invalid']);
       expect(outcome.report.items.find((item) => item.id === 'git.identity')).toMatchObject({ status: 'ok' });
     });
 
@@ -84,9 +84,10 @@ describe('runSetupWizard', () => {
       expect(await localConfig(site.folder, 'user.email')).toBe('123+jane@users.noreply.github.com');
     });
 
-    it('asks for an email when the settings file has none', async () => {
-      const site = await createSetupSite(temp, { env: { CONTACT_EMAIL: '' } });
-      await expect(runSetupWizard({ step: 'git-identity', folder: site.folder }, site.dependencies)).rejects.toBeInstanceOf(WizardInputMissingError);
+    it('changes only the name when the owner gives just a name', async () => {
+      const site = await createSetupSite(temp);
+      await runSetupWizard({ step: 'git-identity', folder: site.folder, gitName: 'Peter Holmes' }, site.dependencies);
+      expect([await localConfig(site.folder, 'user.name'), await localConfig(site.folder, 'user.email')]).toEqual(['Peter Holmes', 'website@jane-doe.invalid']);
     });
 
     it('refuses a token typed into a name field, before doing anything', async () => {

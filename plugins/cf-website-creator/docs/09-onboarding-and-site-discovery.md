@@ -66,7 +66,7 @@ It's also exposed as the MCP resource `site://current/summary`.
 | Required values present for the deploy mode | Parse env | List the missing keys |
 | Site folder exists and has a manifest | fs | Create or register it |
 | Git installed | `git --version` | macOS: `xcode-select --install` (or `brew install git`). Windows: `winget install --id Git.Git -e` (or the git-scm.com installer). The human runs it; the wizard re-checks |
-| Git identity set | `git config user.name` / `user.email` | Wizard sets them repo-locally from the site's config |
+| Git identity set | `git config --local user.name` / `user.email` (the computer's global settings don't count, D74) | Wizard sets them repo-locally: the owner's choice, else the site name + `website@<site id>.invalid` |
 | Node ≥ 22 (MCP server, direct mode, local preview; Node 20 reached end of life in April 2026) | `node --version` | macOS: `brew install node` or the nodejs.org installer. Windows: `winget install OpenJS.NodeJS.LTS` |
 | Site dependencies installed | `node_modules` present + lockfile | MCP runs `npm ci` |
 | Cloudflare token valid (then account: `GET /accounts/:id/workers/scripts`, D40) | Try `GET /user/tokens/verify` (tokens made under profile → API Credentials), then `GET /accounts/:account_id/tokens/verify` (account-owned, `cfat_` prefix). Each endpoint rejects the other kind of token with "Invalid API Token", so that error from one endpoint alone doesn't mean the token is bad | Re-create the token (10) |
@@ -91,12 +91,12 @@ Asking *"create a sample website for my yoga studio"* triggers the MCP prompt `n
 
 | Group | Questions |
 |-------|-----------|
-| Basics | Site/person/business name · one-sentence purpose · who visits and why · tone (warm, professional, playful) |
+| Basics | Site/person/business name · one-sentence purpose · who visits and why · tone (warm, professional, playful) · website language (default: the language the owner writes in, D75) |
 | Structure | Start from a preset (author, small business, portfolio, event, blank) · menu sections · pages under each · any hidden landing pages (e.g. `/book` for a QR code) |
 | Look | How many themes to try (default 3, up to 10) · mood words · colors to use or avoid · sites they like |
 | Content | Photos/logo available now? · existing text to reuse? · placeholders OK for now? |
 | Contact | Where should form messages go? · show email publicly? |
-| Hosting | Cloudflare account ready? (if not → setup wizard) · deploy mode · domain later? |
+| Hosting | Name the history shows (default: the site name with a private placeholder address, D74) · Cloudflare account ready? (if not → setup wizard) · deploy mode · domain later? |
 
 `create_site`:
 1. Copies the starter template (shipped inside the MCP package) to the chosen folder.
@@ -114,6 +114,8 @@ Asking *"create a sample website for my yoga studio"* triggers the MCP prompt `n
 | Portfolio | Home · Work · About · Contact |
 | Event | Home · Schedule · Venue · Register · FAQ |
 | Blank | Home |
+
+German sites (`language` de, de-CH, …) get the same menus in German (Startseite · Angebot · Über uns …), German starter text and German template words (D75); other languages get English starter text and Claude writes the menu titles.
 
 ## 5. MCP features used
 

@@ -1,11 +1,13 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { FolderNotFoundError } from '../config/errors.js';
 import { assertExistingFolder } from '../config/folderPaths.js';
 import { SITE_BRIEF_RELATIVE_PATH } from '../config/siteLayout.js';
 import { parseBriefFacts } from '../config/siteSummaryFacts.js';
 import { hasErrorCode } from '../errors/siteError.js';
 import { assertNoSecretInInput } from '../setup/secretGuard.js';
-import { PRESET_DEFINITIONS, SITE_PRESETS, type SitePreset } from '../site/presets.js';
+import { presetDefinitionsFor, SITE_PRESETS, type PresetDefinition, type SitePreset } from '../site/presets.js';
+import { starterTextLanguage, type StarterTextLanguage } from '../site/siteLanguage.js';
 import { slugFromTitle } from '../site/slugs.js';
 import type { Theme } from '../site/themeLibrary.js';
 import { INTERVIEW_GROUPS, INTERVIEW_QUESTIONS, type InterviewGroup, type InterviewQuestion } from './interviewQuestions.js';
@@ -45,7 +47,7 @@ export async function startSiteInterview(request: InterviewRequest, themeLibrary
     known, remaining,
     askNext: unanswered.slice(0, QUESTIONS_PER_TURN),
     readyToCreate: !unanswered.some((question) => question.required),
-    presets: SITE_PRESETS.map((id) => ({ id, label: PRESET_DEFINITIONS[id].label, menu: describePresetMenu(id) })),
+    presets: describePresets(presetLanguageOf(known)),
     themes: themeLibrary.map(({ id, name, description }) => ({ id, name, description })),
     ...(suggestedPreset === undefined ? {} : { suggestedPreset }),
   };
@@ -64,15 +66,29 @@ function mergeKnownAnswers(fromBrief: Record<string, string>, fromRequest: Recor
   return known;
 }
 
-/** Name from the brief's "# " title; purpose, audience and tone from its sections (D36). */
+/** Name from the brief's "# " title; purpose, audience and tone from its sections (D36). A folder create_site will make has none. */
 async function answersFromBrief(folder: string): Promise<Record<string, string>> {
-  const resolved = await assertExistingFolder(folder);
+  const resolved = await existingFolderOrNothing(folder);
+  if (resolved === undefined) {
+    return {};
+  }
   const text = await readBriefIfPresent(path.join(resolved, SITE_BRIEF_RELATIVE_PATH));
   if (text === undefined) {
     return {};
   }
   const siteName = /^#\s+(.+?)\s*$/m.exec(text)?.[1];
   return { ...parseBriefFacts(text), ...(siteName === undefined ? {} : { siteName }) };
+}
+
+async function existingFolderOrNothing(folder: string): Promise<string | undefined> {
+  try {
+    return await assertExistingFolder(folder);
+  } catch (error) {
+    if (error instanceof FolderNotFoundError) {
+      return undefined;
+    }
+    throw error;
+  }
 }
 
 async function readBriefIfPresent(briefPath: string): Promise<string | undefined> {
@@ -97,8 +113,17 @@ export function suggestPreset(requestText: string): SitePreset | undefined {
   return PRESET_HINTS.find(([pattern]) => pattern.test(requestText))?.[1];
 }
 
-function describePresetMenu(preset: SitePreset): string {
-  const { menu, hiddenPages } = PRESET_DEFINITIONS[preset];
+/** Preset menus in the language already known (German for de, de-CH …), else English. */
+function presetLanguageOf(known: InterviewPlan['known']): StarterTextLanguage {
+  return starterTextLanguage(known.language?.value ?? 'en');
+}
+
+function describePresets(language: StarterTextLanguage): InterviewPlan['presets'] {
+  const definitions = presetDefinitionsFor(language);
+  return SITE_PRESETS.map((id) => ({ id, label: definitions[id].label, menu: describePresetMenu(definitions[id]) }));
+}
+
+function describePresetMenu({ menu, hiddenPages }: PresetDefinition): string {
   const items = menu.map((item) => (item.children ? `${item.title} (${item.children.map((child) => child.title).join(', ')})` : item.title));
   const hidden = hiddenPages.length > 0 ? `, plus hidden ${hiddenPages.map((page) => `/${slugFromTitle(page.title)}`).join(', ')}` : '';
   return `${items.join(' · ')}${hidden}`;

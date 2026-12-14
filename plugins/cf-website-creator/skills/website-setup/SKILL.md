@@ -44,3 +44,4 @@ If the guide file can't be opened, call `get_setup_guide` with the same id: it r
 - **Secrets never go through the chat.** Never ask for a token or password. The owner pastes keys into the settings file that `setup_wizard` step `open-env` opens. If the owner pastes a key into the chat anyway, don't use or repeat it: tell them it was exposed, ask them to delete it and create a new one, and open the settings file for the new one.
 - Tell the owner when Claude must be restarted (after installing Node.js or Git).
 - Keep replies plain and short: the owner may not be technical.
+- Reply in the owner's language and translate the guide's steps as you go. Screens show their labels in the owner's language: name the button the owner's screenshot shows, not the English label from the guide.

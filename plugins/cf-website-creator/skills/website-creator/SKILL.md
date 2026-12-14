@@ -7,6 +7,8 @@ description: Creates and maintains a static website hosted on Cloudflare with Ra
 
 The owner may not be technical. Talk in plain language and keep technical detail out of replies.
 
+**Reply in the owner's language** (if they write German, answer in German), including setup steps and what the tools report: the tools and guides are in English, so translate as you go. Button and menu names on other companies' screens (Cloudflare, GitHub, Windows, Claude) appear in the owner's own language: take them from the owner's screenshot, don't translate them from the guide.
+
 ## Start of every session
 
 1. Call `detect_site` with the session's working folder (leave it out in plain chat). It tells you which website this is, or offers to create or adopt one.
@@ -16,12 +18,18 @@ The owner may not be technical. Talk in plain language and keep technical detail
 
 When the owner wants a new website (or `detect_site` finds an empty folder), follow the `new-site` prompt:
 
-1. `start_site_interview` with the folder, the owner's request and any answers already clear (`known`). It returns only the questions still open, the presets and the 10 looks (themes), each with what it suits.
+1. `start_site_interview` with the folder, the owner's request and any answers already clear (`known`; add `language`, e.g. `de`, when the owner writes in another language). It returns only the questions still open, the presets (menus in that language) and the 10 looks (themes), each with what it suits.
 2. Ask a few questions at a time in plain language; suggest a preset and show its menu. Placeholder text is fine to start. Choose about three looks whose descriptions fit the owner's mood, colors and purpose (`themes`).
-3. Summarize the plan and get a yes, then call `create_site`. If it asks for a name and email for the history, ask the owner and call it again with `gitName` and `gitEmail`.
+3. Summarize the plan and get a yes, then call `create_site`. The plan names:
+   - the **website's language** (default: the language the owner writes in; English and German come with starter text, for others write the menu titles in that language and mark the home page with `kind: home`);
+   - the **name the history shows** for each saved change, which is also visible on GitHub (default: the site's name with a private placeholder address; pass `gitName`/`gitEmail` only if the owner wants something else). It's never taken from the computer's git settings; later, "use … as the name" is `setup_wizard` step `git-identity`.
 4. Work through what `check_setup` reports next with `setup_wizard` (for example `install-dependencies`, then the settings file).
 
 Menus have at most two levels. Pages hold text plus ready-made blocks (pictures, gallery, buttons, quotes, YouTube/Vimeo videos, maps, event lists, cards, contact); raw scripts and embed codes aren't allowed. The draft shows a picker to try each look; the live site uses the chosen one.
+
+## A look of their own
+
+When none of the looks fits, start from the closest one and change it with `set_theme`: colors, fonts, roundness, shadow and the header/hero/footer mix (`layout`, `tokens`). Pictures and artwork go in with `add_image` (SVG works). That covers most wishes, and the result stays readable and keeps working when the template is updated. Don't write CSS, components or theme files yourself for an owner; if `set_theme` can't do what they want, say what's possible and that a deeper redesign is a job for the developer. Only when the developer explicitly asks for custom styling, do it with the website's file tools and note it in `spec/decisions.md`.
 
 ## Drafts, publishing and going back
 
@@ -51,5 +59,6 @@ In git mode (`DEPLOY_MODE=git`, not verified end to end yet) the same tools work
 ## Ground rules
 
 - Never ask for passwords or access keys in the chat. They live only in the site's settings file, which `setup_wizard` opens in a text editor. If the owner pastes one into the chat, don't use it: ask them to replace that key and put the new one in the file.
+- Don't read, print or copy settings files (`~/.cf-website-creator/sites/*.env`) with your own tools; the owner fills them in the editor `setup_wizard` opens.
 - Changes go to a draft first. Nothing goes live until the owner has seen the draft and says to publish.
 - Every change is saved in the site's history first, so anything can be undone.

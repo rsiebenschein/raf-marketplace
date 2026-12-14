@@ -1,6 +1,7 @@
 import { escapeTableCell } from '../config/siteSummaryMarkdown.js';
 import type { Navigation, NavigationItem } from '../site/navigation.js';
 import { PRESET_DEFINITIONS } from '../site/presets.js';
+import { siteLanguageFrom } from '../site/siteLanguage.js';
 import type { Theme } from '../site/themeLibrary.js';
 import type { CreateSiteRequest } from './createSiteRequest.js';
 
@@ -68,6 +69,7 @@ export function renderDecisions(facts: CreatedSiteFacts): string {
     `Started from the ${PRESET_DEFINITIONS[facts.request.preset].label} preset with ${String(facts.pageCount)} pages`,
     `Themes to try: ${facts.themes.map((theme) => theme.name).join(', ')}; ${facts.activeTheme.name} is active`,
     `Deploy mode: ${facts.deployMode}`,
+    `Website language: ${siteLanguageFrom(facts.request.language)}`,
   ];
   const lines = rows.map((row) => `| ${facts.today} | ${escapeTableCell(row)} |`);
   return ['# Decisions', '', 'Running log of choices about this website, newest last.', '', '| Date | Decision |', '|------|----------|', ...lines].join('\n') + '\n';

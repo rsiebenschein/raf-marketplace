@@ -1,4 +1,5 @@
 ---
+import { uiText } from '../lib/uiText';
 import { isCurrentPath, sectionContainsPath, type MenuItem } from '../lib/navigation';
 
 interface Props {
@@ -12,10 +13,10 @@ const { items, currentPath, align, inverted = false } = Astro.props;
 const justify = { start: 'md:justify-start', center: 'md:justify-center', end: 'md:justify-end' }[align];
 const linkColor = inverted ? 'text-primary-ink' : 'text-ink';
 ---
-<nav aria-label="Main menu" class="mt-4 md:mt-0">
+<nav aria-label={uiText.mainMenu} class="mt-4 md:mt-0">
   <details class="menu-section md:hidden">
     <summary class={`inline-flex items-center gap-2 rounded-theme border border-line px-3 py-2 ${linkColor}`}>
-      <span aria-hidden="true">☰</span> Menu
+      <span aria-hidden="true">☰</span> {uiText.menu}
     </summary>
     <ul class="mt-2 space-y-1 text-left">
       {items.map((item) => item.type === 'section' ? (

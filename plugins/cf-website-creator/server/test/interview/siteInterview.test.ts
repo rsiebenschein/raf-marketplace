@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { SecretInChatError } from '../../src/setup/errors.js';
 import { INTERVIEW_QUESTIONS } from '../../src/interview/interviewQuestions.js';
@@ -38,7 +39,18 @@ describe('startSiteInterview (09 §4)', () => {
     });
     expect(plan.suggestedPreset).toBe('small-business');
     expect(plan.readyToCreate).toBe(true);
-    expect(plan.askNext[0]?.id).toBe('menu');
+    expect(plan.askNext[0]?.id).toBe('language');
+  });
+
+  it('returns the preset menus in German when the language is known to be German', async () => {
+    const plan = await start({ known: { language: 'de-CH' } });
+    expect(plan.presets[0]?.menu).toBe('Startseite · Bücher (Mein erstes Buch) · Über mich · Termine · Kontakt, plus hidden /buch');
+  });
+
+  it('accepts a folder that create_site has yet to make (no brief there yet)', async () => {
+    const missing = path.join(await temp.create(), 'roger-demo');
+    const plan = await start({ folder: missing, known: { siteName: 'Roger' } });
+    expect(plan.known).toEqual({ siteName: { value: 'Roger', source: 'request' } });
   });
 
   it('refuses a token pasted as an answer', async () => {

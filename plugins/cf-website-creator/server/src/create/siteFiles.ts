@@ -3,12 +3,12 @@ import path from 'node:path';
 import { CHANGELOG_RELATIVE_PATH, NAVIGATION_RELATIVE_PATH, SITE_BRIEF_RELATIVE_PATH } from '../config/siteLayout.js';
 import { MANIFEST_FILE_NAME, type SiteManifest } from '../config/siteManifest.js';
 import { renderPlaceholderPage, type PlaceholderContext } from '../site/placeholderPages.js';
+import { SITE_DATA_RELATIVE_PATH, starterTextLanguage } from '../site/siteLanguage.js';
 import { pageFileRelativePath, type SitePlan } from '../site/sitePlan.js';
 import { THEMES_RELATIVE_PATH, themesFileFor } from '../site/themeLibrary.js';
 import { setWranglerValue } from '../site/wranglerConfig.js';
 import { renderBrief, renderChangelog, renderDecisions, type CreatedSiteFacts } from './siteDocuments.js';
 
-export const SITE_DATA_RELATIVE_PATH = path.join('src', 'data', 'site.json');
 export const DECISIONS_RELATIVE_PATH = path.join('spec', 'decisions.md');
 const PACKAGE_FILES = ['package.json', 'package-lock.json'] as const;
 const WRANGLER_FILE = 'wrangler.jsonc';
@@ -22,6 +22,8 @@ export interface SiteFileInputs {
   plan: SitePlan;
   tagline: string;
   publicEmail?: string;
+  /** BCP 47 tag, already checked (siteLanguageFrom). */
+  language: string;
 }
 
 /** Every generated file as relative path → text (pure, so it is easy to test). */
@@ -43,15 +45,16 @@ export function renderGeneratedFiles(inputs: SiteFileInputs): Map<string, string
   return files;
 }
 
-function siteDataFor({ manifest, facts, tagline, publicEmail }: SiteFileInputs): object {
+function siteDataFor({ manifest, facts, tagline, publicEmail, language }: SiteFileInputs): object {
   const description = facts.request.purpose.replace(/\s+/g, ' ').trim();
-  return { name: manifest.displayName, tagline, description, language: 'en', workerName: manifest.siteId, contact: { email: publicEmail ?? '', showEmail: publicEmail !== undefined } };
+  return { name: manifest.displayName, tagline, description, language, workerName: manifest.siteId, contact: { email: publicEmail ?? '', showEmail: publicEmail !== undefined } };
 }
 
-function placeholderContextFor({ manifest, facts, plan, publicEmail }: SiteFileInputs): PlaceholderContext {
+function placeholderContextFor({ manifest, facts, plan, publicEmail, language }: SiteFileInputs): PlaceholderContext {
   const firstOther = plan.pages.find((page) => page.inMenu && page.path !== '/');
   const { purpose, audience } = facts.request;
-  return { siteName: manifest.displayName, purpose, audience, publicEmail, ...(firstOther ? { firstOtherPage: firstOther } : {}) };
+  const textLanguage = starterTextLanguage(language);
+  return { siteName: manifest.displayName, purpose, audience, publicEmail, language: textLanguage, ...(firstOther ? { firstOtherPage: firstOther } : {}) };
 }
 
 export async function writeGeneratedFiles(folder: string, files: ReadonlyMap<string, string>): Promise<void> {

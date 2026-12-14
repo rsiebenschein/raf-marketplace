@@ -1,8 +1,11 @@
 const MAX_SLUG_LENGTH = 60;
 
-/** A URL segment from a title: "Spring Retreat 2027!" → spring-retreat-2027, "Café" → cafe. */
+const GERMAN_LETTERS: Readonly<Record<string, string>> = { ä: 'ae', ö: 'oe', ü: 'ue', Ä: 'Ae', Ö: 'Oe', Ü: 'Ue', ß: 'ss' };
+
+/** A URL segment from a title: "Spring Retreat 2027!" → spring-retreat-2027, "Café" → cafe, "Über uns" → ueber-uns. */
 export function slugFromTitle(title: string): string {
-  const slug = title.normalize('NFKD').replace(/[̀-ͯ]/g, '')
+  const slug = title.normalize('NFC').replace(/[äöüÄÖÜß]/g, (letter) => GERMAN_LETTERS[letter] ?? letter)
+    .normalize('NFKD').replace(/[̀-ͯ]/g, '')
     .toLowerCase()
     .replace(/&/g, ' and ')
     .replace(/[^a-z0-9]+/g, '-')

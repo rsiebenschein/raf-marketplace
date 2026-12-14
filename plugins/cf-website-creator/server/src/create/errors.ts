@@ -62,16 +62,6 @@ export class SiteIdTakenError extends SiteError {
   }
 }
 
-export class GitIdentityNeededError extends SiteError {
-  readonly code = 'GIT_IDENTITY_NEEDED';
-  constructor() {
-    super(
-      'Before I create the website: which name and email should be saved with each change? The email is visible on GitHub; a GitHub "noreply" address keeps the real one private. Then I will try again with gitName and gitEmail.',
-      'No git identity: none in the request, no global git config, no contact email',
-    );
-  }
-}
-
 export class SiteFilesWriteError extends SiteError {
   readonly code = 'SITE_FILES_WRITE_FAILED';
   constructor(folder: string, cause: unknown) {

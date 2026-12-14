@@ -1,7 +1,7 @@
 {
   "name": "My Website",
   "tagline": "A few words about what this site is for",
-  "description": "A website made with Raf's Cloudflare Website Creator.",
+  "description": "A website made with Claude.",
   "language": "en",
   "workerName": "my-site",
   "contact": {

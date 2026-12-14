@@ -59,6 +59,21 @@ describe.runIf(RUN)('a created site installs and builds (npm ci && npm run build
     expect(await isWorkingTreeClean(folder)).toBe(true);
   }, BUILD_TIMEOUT_MS);
 
+  it('a German site builds with German menus, starter text and template words (D75)', async () => {
+    const { dependencies: base, folder } = await creationFixture(temp);
+    const dependencies = { ...base, npm: defaultNpmCommand(process.execPath, process.platform) };
+    await createSite(sampleCreateRequest(folder, { language: 'de-CH', preset: 'event' }), dependencies);
+    await runSetupWizard({ step: 'install-dependencies', folder }, dependencies);
+    const build = await runProgram(dependencies.npm.executable, [...dependencies.npm.prefixArgs, 'run', 'build'], { cwd: folder, timeoutMs: BUILD_TIMEOUT_MS });
+    expect(build).toMatchObject({ exitCode: 0 });
+    const home = await readFile(path.join(folder, 'dist', 'index.html'), 'utf8');
+    for (const phrase of ['<html lang="de-CH"', 'Zum Inhalt springen', 'Hauptmenü', 'Startseite', 'Veranstaltungsort', '## Willkommen'.slice(3)]) {
+      expect(home, phrase).toContain(phrase);
+    }
+    expect(await readFile(path.join(folder, 'dist', '404.html'), 'utf8')).toContain('Seite nicht gefunden');
+    expect(existsSync(path.join(folder, 'dist', 'anmeldung', 'index.html'))).toBe(true);
+  }, BUILD_TIMEOUT_MS);
+
   it('a site changed by the M4 editing tools still builds, with redirects and pictures', async () => {
     const { dependencies: base, folder } = await creationFixture(temp);
     const dependencies = { ...base, npm: defaultNpmCommand(process.execPath, process.platform), loadImageLibrary: loadImageLibraryFromSite };

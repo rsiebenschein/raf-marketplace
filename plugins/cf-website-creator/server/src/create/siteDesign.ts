@@ -5,6 +5,7 @@ import { isSamePath } from '../config/folderPaths.js';
 import { hasSiteManifest } from '../config/siteManifest.js';
 import type { ConfigLocations } from '../config/locations.js';
 import { UnknownThemeError } from '../site/errors.js';
+import { siteLanguageFrom, starterTextLanguage } from '../site/siteLanguage.js';
 import { planSiteStructure, type SitePlan } from '../site/sitePlan.js';
 import { slugFromTitle } from '../site/slugs.js';
 import type { Theme } from '../site/themeLibrary.js';
@@ -13,7 +14,7 @@ import { SiteIdTakenError } from './errors.js';
 
 export const DEFAULT_THEME_COUNT = 3;
 /** The version of templates/astro-starter, recorded in each site's manifest (G1). */
-export const STARTER_TEMPLATE_VERSION = '1.1.0';
+export const STARTER_TEMPLATE_VERSION = '1.2.0';
 
 /** Everything decided before a single file is written; any problem is reported here. */
 export interface SiteDesign {
@@ -21,6 +22,8 @@ export interface SiteDesign {
   plan: SitePlan;
   themes: Theme[];
   activeTheme: Theme;
+  /** BCP 47 tag for site.json (siteLanguageFrom). */
+  language: string;
 }
 
 export function designSite(request: CreateSiteRequest, library: readonly Theme[], today: string): SiteDesign {
@@ -28,12 +31,13 @@ export function designSite(request: CreateSiteRequest, library: readonly Theme[]
   assertValidSiteId(siteId);
   const themes = selectThemes(request, library);
   const activeTheme = pickActiveTheme(request.activeTheme, themes, library);
-  const plan = planSiteStructure({ preset: request.preset, menu: request.menu, hiddenPages: request.hiddenPages });
+  const language = siteLanguageFrom(request.language);
+  const plan = planSiteStructure({ preset: request.preset, menu: request.menu, hiddenPages: request.hiddenPages, language: starterTextLanguage(language) });
   const manifest: SiteManifest = {
     siteId, displayName: request.siteName.trim(), templateVersion: STARTER_TEMPLATE_VERSION,
     createdAt: today, deployMode: request.deployMode ?? 'direct', activeTheme: activeTheme.id,
   };
-  return { manifest, plan, themes, activeTheme };
+  return { manifest, plan, themes, activeTheme, language };
 }
 
 /** The named themes, or the first themeCount of the library (default 3, at most all of it). */

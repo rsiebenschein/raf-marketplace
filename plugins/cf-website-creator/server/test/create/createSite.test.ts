@@ -8,13 +8,13 @@ import { readSiteRegistry } from '../../src/config/siteRegistry.js';
 import { parseBriefFacts, parseRecentChanges } from '../../src/config/siteSummaryFacts.js';
 import { createSite } from '../../src/create/createSite.js';
 import {
-  FolderNotEmptyError, GitIdentityNeededError, ParentFolderNotFoundError, SiteAlreadyManagedError, SiteIdTakenError, TemplateConflictError,
+  FolderNotEmptyError, ParentFolderNotFoundError, SiteAlreadyManagedError, SiteIdTakenError, TemplateConflictError,
 } from '../../src/create/errors.js';
 import { RelativeFolderError } from '../../src/config/errors.js';
 import { runGit } from '../../src/history/git.js';
 import { UnsafeSiteFolderError } from '../../src/history/errors.js';
 import { SecretInChatError } from '../../src/setup/errors.js';
-import { MenuInvalidError, UnknownThemeError } from '../../src/site/errors.js';
+import { InvalidSiteLanguageError, MenuInvalidError, UnknownThemeError } from '../../src/site/errors.js';
 import { NavigationSchema } from '../../src/site/navigation.js';
 import { readWranglerSettings } from '../../src/site/wranglerConfig.js';
 import { creationFixture, sampleCreateRequest } from '../helpers/createSiteFixtures.js';
@@ -33,7 +33,7 @@ describe('createSite', () => {
   it('creates the folder, copies the template and writes the spec, menu, pages and themes', async () => {
     const { dependencies, folder } = await creationFixture(temp);
     const site = await createSite(sampleCreateRequest(folder, { themeCount: 2, contactEmail: 'hello@sunrise.example', showEmail: true }), dependencies);
-    expect(site.manifest).toEqual({ siteId: 'sunrise-yoga', displayName: 'Sunrise Yoga', templateVersion: '1.1.0', createdAt: '2026-12-13', deployMode: 'direct', activeTheme: 'classic' });
+    expect(site.manifest).toEqual({ siteId: 'sunrise-yoga', displayName: 'Sunrise Yoga', templateVersion: '1.2.0', createdAt: '2026-12-13', deployMode: 'direct', activeTheme: 'classic' });
     expect(await readSiteManifest(folder)).toEqual(site.manifest);
     expect(site.pages.map((page) => page.path)).toEqual(['/', '/services', '/about', '/gallery', '/contact']);
     expect(site.themes).toEqual(['classic', 'garden']);
@@ -105,29 +105,54 @@ describe('createSite', () => {
     expect(setup.ready).toBe(false);
   });
 
-  it('takes the name for the history from the contact email when git has none', async () => {
-    await isolateGlobalGitConfig(temp);
-    const { dependencies, folder } = await creationFixture(temp);
-    const site = await createSite(sampleCreateRequest(folder, { gitName: undefined, gitEmail: undefined, contactEmail: 'hello@sunrise.example' }), dependencies);
-    expect(site.gitIdentitySource).toBe('contact-email');
-    const { stdout } = await runGit(['log', '--format=%an <%ae>'], { cwd: folder });
-    expect(stdout.trim()).toBe('Sunrise Yoga <hello@sunrise.example>');
-  });
-
-  it('asks for a name and email before writing anything when nothing is known', async () => {
-    await isolateGlobalGitConfig(temp);
-    const { dependencies, folder } = await creationFixture(temp);
-    await expect(createSite(sampleCreateRequest(folder, { gitName: undefined, gitEmail: undefined }), dependencies)).rejects.toBeInstanceOf(GitIdentityNeededError);
-    expect(existsSync(folder)).toBe(false);
-  });
-
-  it('uses the computer\'s git identity when it has one', async () => {
+  it("never uses the computer's git identity: the site's name and a private placeholder address instead", async () => {
     await isolateGlobalGitConfig(temp);
     const { dependencies, folder } = await creationFixture(temp);
     await runGit(['config', '--global', 'user.name', 'Dev Eloper'], { cwd: dependencies.homeDir });
-    await runGit(['config', '--global', 'user.email', 'dev@example.com'], { cwd: dependencies.homeDir });
-    const site = await createSite(sampleCreateRequest(folder, { gitName: undefined, gitEmail: undefined }), dependencies);
-    expect(site.gitIdentitySource).toBe('global');
+    await runGit(['config', '--global', 'user.email', 'dev@work.example'], { cwd: dependencies.homeDir });
+    const site = await createSite(sampleCreateRequest(folder, { gitName: undefined, gitEmail: undefined, contactEmail: 'hello@sunrise.example' }), dependencies);
+    expect(site.gitIdentitySource).toBe('default');
+    const { stdout } = await runGit(['log', '--format=%an <%ae>'], { cwd: folder });
+    expect(stdout.trim()).toBe('Sunrise Yoga <website@sunrise-yoga.invalid>');
+    expect((await runGit(['config', '--local', '--get', 'user.email'], { cwd: folder })).stdout.trim()).toBe('website@sunrise-yoga.invalid');
+  });
+
+  it('uses a chosen name with the private address when no email was given', async () => {
+    const { dependencies, folder } = await creationFixture(temp);
+    await createSite(sampleCreateRequest(folder, { gitName: 'Peter Holmes', gitEmail: undefined }), dependencies);
+    const { stdout } = await runGit(['log', '--format=%an <%ae>'], { cwd: folder });
+    expect(stdout.trim()).toBe('Peter Holmes <website@sunrise-yoga.invalid>');
+  });
+
+  describe('website language', () => {
+    it('writes a German site: html language, German menu, starter text and the decision', async () => {
+      const { dependencies, folder } = await creationFixture(temp);
+      const site = await createSite(sampleCreateRequest(folder, { language: 'de-CH' }), dependencies);
+      expect(JSON.parse(await read(folder, 'src', 'data', 'site.json'))).toMatchObject({ language: 'de-CH' });
+      expect(site.pages.map((page) => [page.path, page.title])).toEqual([['/', 'Startseite'], ['/angebot', 'Angebot'], ['/ueber-uns', 'Über uns'], ['/galerie', 'Galerie'], ['/kontakt', 'Kontakt']]);
+      expect(await read(folder, 'src', 'content', 'pages', 'index.md')).toContain('## Willkommen');
+      expect(await read(folder, 'src', 'content', 'pages', 'kontakt.md')).toContain('Sunrise Yoga freut sich auf Ihre Nachricht');
+      expect(await read(folder, 'spec', 'decisions.md')).toContain('Website language: de-CH');
+    });
+
+    it("any other language: its code in site.json and the owner's menu titles, with the home page marked by kind", async () => {
+      const { dependencies, folder } = await creationFixture(temp);
+      const site = await createSite(sampleCreateRequest(folder, { language: 'fr', menu: [{ title: 'Accueil', kind: 'home' }, { title: 'Contact' }] }), dependencies);
+      expect(JSON.parse(await read(folder, 'src', 'data', 'site.json'))).toMatchObject({ language: 'fr' });
+      expect(site.pages.map((page) => [page.path, page.title])).toEqual([['/', 'Accueil'], ['/contact', 'Contact']]);
+    });
+
+    it('refuses a language that is not a language code, before writing anything', async () => {
+      const { dependencies, folder } = await creationFixture(temp);
+      await expect(createSite(sampleCreateRequest(folder, { language: 'German' }), dependencies)).rejects.toBeInstanceOf(InvalidSiteLanguageError);
+      expect(existsSync(folder)).toBe(false);
+    });
+
+    it('defaults to English', async () => {
+      const { dependencies, folder } = await creationFixture(temp);
+      await createSite(sampleCreateRequest(folder), dependencies);
+      expect(JSON.parse(await read(folder, 'src', 'data', 'site.json'))).toMatchObject({ language: 'en' });
+    });
   });
 
   describe('refusals (nothing is written)', () => {

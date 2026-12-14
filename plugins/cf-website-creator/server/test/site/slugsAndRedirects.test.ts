@@ -5,7 +5,8 @@ import { slugFromTitle, uniqueSlug } from '../../src/site/slugs.js';
 describe('slugFromTitle', () => {
   it.each([
     ['Spring Retreat 2027!', 'spring-retreat-2027'],
-    ['Café & Bücher', 'cafe-and-bucher'],
+    ['Café & Bücher', 'cafe-and-buecher'],
+    ['Über uns · Größe', 'ueber-uns-groesse'],
     ['  --Hello--  ', 'hello'],
     ['FAQ', 'faq'],
     ['日本', 'page'],

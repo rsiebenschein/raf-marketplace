@@ -1,4 +1,5 @@
 ---
+import { uiText } from '../../lib/uiText';
 import site from '../../data/site.json';
 import type { Block } from '../../lib/pageSchema';
 
@@ -13,7 +14,7 @@ const formatDate = (date: string): string =>
 ---
 <section>
   {block.heading && <h2 class="mb-4 text-2xl">{block.heading}</h2>}
-  {events.length === 0 && <p class="text-muted">No dates announced yet.</p>}
+  {events.length === 0 && <p class="text-muted">{uiText.noDatesYet}</p>}
   <ul class="divide-y divide-line">
     {events.map((event) => (
       <li class="grid gap-1 py-4 md:grid-cols-[12rem_1fr]">

@@ -38,7 +38,7 @@ export async function createSite(request: CreateSiteRequest, dependencies: Serve
   assertNoSecretInInput(freeTextFieldsOf(request));
   const today = dependencies.now().toISOString().slice(0, 10);
   const design = designSite(request, await readThemeLibrary(dependencies.pluginRoot), today);
-  const identity = await chooseFirstCommitIdentity(request, dependencies.homeDir, dependencies.gitExecutable);
+  const identity = chooseFirstCommitIdentity(request, design.manifest.siteId);
   await assertSiteIdFree(dependencies.locations, design.manifest.siteId, path.resolve(request.folder));
   const prepared = await prepareSiteFolder(request.folder, dependencies.homeDir, request.adopt === true);
   const snapshot = await writeSiteOrUndo(prepared, () => buildSiteFiles(request, design, prepared, identity, dependencies));
@@ -58,18 +58,16 @@ async function buildSiteFiles(request: CreateSiteRequest, design: SiteDesign, pr
   await writeGeneratedFiles(folder, renderGeneratedFiles(siteFileInputs(request, design)));
   await writeSiteSummary(folder, dependencies.now());
   await initSiteRepository(folder, { homeDir: dependencies.homeDir, gitExecutable: dependencies.gitExecutable });
-  if (identity.source !== 'global') {
-    await setRepoGitIdentity(folder, identity.identity, dependencies.gitExecutable);
-  }
+  await setRepoGitIdentity(folder, identity.identity, dependencies.gitExecutable);
   return snapshotAllChanges(folder, FIRST_SNAPSHOT_MESSAGE, dependencies.gitExecutable);
 }
 
 function siteFileInputs(request: CreateSiteRequest, design: SiteDesign): Parameters<typeof renderGeneratedFiles>[0] {
-  const { manifest, plan, themes, activeTheme } = design;
+  const { manifest, plan, themes, activeTheme, language } = design;
   const hiddenPaths = plan.pages.filter((page) => !page.inMenu).map((page) => page.path);
   const facts = { request, navigation: plan.navigation, hiddenPaths, themes, activeTheme, deployMode: manifest.deployMode, pageCount: plan.pages.length, today: manifest.createdAt };
   const publicEmail = request.showEmail === true ? request.contactEmail : undefined;
-  return { manifest, facts, plan, tagline: request.tagline?.trim() ?? '', ...(publicEmail === undefined ? {} : { publicEmail }) };
+  return { manifest, facts, plan, language, tagline: request.tagline?.trim() ?? '', ...(publicEmail === undefined ? {} : { publicEmail }) };
 }
 
 /** The settings file with only non-secret values prefilled (D42); never overwritten. */

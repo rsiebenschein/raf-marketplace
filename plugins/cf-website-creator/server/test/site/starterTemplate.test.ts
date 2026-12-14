@@ -100,4 +100,19 @@ describe('readThemeLibrary', () => {
   it('explains an incomplete install', async () => {
     await expect(readThemeLibrary(path.join(PLUGIN_ROOT, 'missing'))).rejects.toBeInstanceOf(ThemeLibraryUnreadableError);
   });
+
+  it("keeps the template's own words in src/lib/uiText.ts, in English and German (D75)", async () => {
+    const components = ['src/layouts/BaseLayout.astro', 'src/components/NavMenu.astro', 'src/components/ThemeSwitcher.astro', 'src/components/Hero.astro', 'src/components/blocks/CardsBlock.astro', 'src/components/blocks/EventsBlock.astro', 'src/components/blocks/ContactBlock.astro', 'src/pages/404.astro'];
+    const english = ['Skip to content', 'Main menu', 'Try a look', 'Read more', 'No dates announced', 'Get in touch', 'Placeholder picture', 'Page not found', 'Go to the home page'];
+    for (const file of components) {
+      const text = await readTemplateFile(file);
+      expect(english.filter((phrase) => text.includes(phrase)), file).toEqual([]);
+      expect(text, file).toContain('uiText');
+    }
+    const uiText = await readTemplateFile('src/lib/uiText.ts');
+    const keysOf = (name: string): string[] => [...(new RegExp(`const ${name}: UiText = \\{([^}]*)\\}`).exec(uiText)?.[1] ?? '').matchAll(/^\s+(\w+):/gm)].map((match) => match[1] ?? '');
+    expect(keysOf('GERMAN')).toEqual(keysOf('ENGLISH'));
+    expect(keysOf('ENGLISH').length).toBeGreaterThan(10);
+  });
 });
+

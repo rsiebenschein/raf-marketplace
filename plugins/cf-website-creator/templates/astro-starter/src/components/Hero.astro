@@ -1,4 +1,5 @@
 ---
+import { uiText } from '../lib/uiText';
 import { loadThemes, usedVariants } from '../lib/themes';
 import type { Hero } from '../lib/pageSchema';
 import Buttons from './Buttons.astro';
@@ -10,7 +11,7 @@ interface Props {
 const { hero } = Astro.props;
 const variants = usedVariants(loadThemes().themes, 'hero');
 const image = hero.image ?? '/images/placeholder-1.svg';
-const imageAlt = hero.image ? (hero.imageAlt ?? '') : 'Placeholder picture';
+const imageAlt = hero.image ? (hero.imageAlt ?? '') : uiText.placeholderPicture;
 ---
 {variants.has('split') && (
   <section class="variant variant-hero-split">
