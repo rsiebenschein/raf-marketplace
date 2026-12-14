@@ -92,13 +92,14 @@ describe('editing tools over MCP (M4)', () => {
     expect(await readSiteFile(fixture.folder, 'src', 'styles', 'global.css')).toContain('/* look */');
   });
 
+  // Version dates come from git's real clock (not the injected one), so the date isn't fixed here.
   it('list_versions + restore_version: undo a change, and the undo is itself a version', async () => {
     await callTool('write_file', { path: 'src/styles/extra.css', content: 'h1 { color: teal; }\n' });
     const list = await callTool('list_versions', {});
-    expect(text(list)).toMatch(/^Saved versions, newest first:\n- Dec 13, 2026 \d{2}:\d{2}: Changed src\/styles\/extra\.css \([0-9a-f]{7,}\)\n- .*Created the website/);
+    expect(text(list)).toMatch(/^Saved versions, newest first:\n- [A-Z][a-z]{2} \d{1,2}, \d{4} \d{2}:\d{2}: Changed src\/styles\/extra\.css \([0-9a-f]{7,}\)\n- .*Created the website/);
     const versions = list.structuredContent?.versions as { version: string }[];
     const restored = await callTool('restore_version', { version: versions[1]?.version });
-    expect(text(restored)).toMatch(/back to how they were on Dec 13, 2026 .*\("Created the website"\)/);
+    expect(text(restored)).toMatch(/back to how they were on [A-Z][a-z]{2} \d{1,2}, \d{4} .*\("Created the website"\)/);
     expect(existsSync(path.join(fixture.folder, 'src', 'styles', 'extra.css'))).toBe(false);
     expect((await callTool('restore_version', { version: 'mainline' })).structuredContent).toEqual({ errorCode: 'VERSION_NOT_FOUND' });
   });

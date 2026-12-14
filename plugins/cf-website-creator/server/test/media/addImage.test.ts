@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { readdir, truncate, writeFile } from 'node:fs/promises';
+import { readFile, readdir, truncate, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -13,6 +13,14 @@ import { sanitizeSvg } from '../../src/media/svgSanitizer.js';
 import { PageNotFoundError } from '../../src/site/errors.js';
 import { createEditingSite, type EditingSiteFixture } from '../helpers/editingSite.js';
 import { TempFolders } from '../helpers/tempFolders.js';
+
+/**
+ * The stored picture's bytes. sharp is given bytes, never a path: on Windows sharp keeps a file it
+ * opened by path locked in its cache, and the temp folder then can't be removed (EBUSY).
+ */
+function readStoredImage(siteFolder: string, file: string): Promise<Buffer> {
+  return readFile(path.join(siteFolder, ...file.split('/')));
+}
 
 /** A phone-style photo: 3000×2000 stored sideways (EXIF orientation 6) with EXIF data. */
 function sidewaysPhoto(): Promise<Buffer> {
@@ -53,7 +61,7 @@ describe('add_image (12)', () => {
     const source = await saveSource('IMG_4821.JPG', await sidewaysPhoto());
     const added = await addImage(site, { source, page: '/about', name: 'Author at the desk' }, fixture.dependencies);
     expect(added).toMatchObject({ file: 'public/images/about/author-at-the-desk.webp', src: '/images/about/author-at-the-desk.webp', format: 'webp', width: 1600, height: 2400, originalWidth: 2000, originalHeight: 3000, resized: true, altSuggestion: 'Author at the desk' });
-    const stored = await sharp(path.join(fixture.folder, added.file)).metadata();
+    const stored = await sharp(await readStoredImage(fixture.folder, added.file)).metadata();
     expect([stored.format, stored.width, stored.height, stored.exif, stored.orientation]).toEqual(['webp', 1600, 2400, undefined, undefined]);
     expect(added.originalSavedTo).toBe(path.join(fixture.backupFolder, 'originals', '2026-12-13-img-4821.jpg'));
     expect(existsSync(added.originalSavedTo ?? '')).toBe(true);
@@ -72,7 +80,7 @@ describe('add_image (12)', () => {
     const source = await saveSource('dance.gif', await animatedGif());
     const added = await addImage(site, { source }, fixture.dependencies);
     expect(['webp', 'gif']).toContain(added.format);
-    expect((await sharp(path.join(fixture.folder, added.file), { animated: true }).metadata()).pages).toBe(3);
+    expect((await sharp(await readStoredImage(fixture.folder, added.file), { animated: true }).metadata()).pages).toBe(3);
     expect([added.width, added.height]).toEqual([40, 20]);
   });
 
