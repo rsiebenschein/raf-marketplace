@@ -22,10 +22,12 @@ import { TempFolders } from '../helpers/tempFolders.js';
 /** Opt-in: needs the internet (npm ci downloads Astro, Tailwind and wrangler). RUN_BUILD_TESTS=1 npm test */
 const RUN = process.env.RUN_BUILD_TESTS === '1';
 const BUILD_TIMEOUT_MS = 10 * 60 * 1000;
+/** Deleting two sites with node_modules takes minutes on Windows; vitest's default hook limit is 10 s. */
+const CLEANUP_TIMEOUT_MS = 5 * 60 * 1000;
 
 describe.runIf(RUN)('a created site installs and builds (npm ci && npm run build)', () => {
   const temp = new TempFolders();
-  afterAll(() => temp.removeAll());
+  afterAll(() => temp.removeAll(), CLEANUP_TIMEOUT_MS);
 
   it('every preset menu and block renders to static HTML', async () => {
     const { dependencies: base, folder } = await creationFixture(temp);
