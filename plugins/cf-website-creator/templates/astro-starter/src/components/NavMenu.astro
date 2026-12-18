@@ -38,7 +38,7 @@ const linkColor = inverted ? 'text-primary-ink' : 'text-ink';
       <li class="relative">
         <details class="menu-section">
           <summary class={`rounded-theme px-3 py-2 ${linkColor} ${sectionContainsPath(item, currentPath) ? 'font-semibold' : ''}`}>{item.title} <span aria-hidden="true">▾</span></summary>
-          <ul class="absolute left-0 z-20 mt-1 min-w-48 rounded-theme border border-line bg-surface p-2 shadow-theme">
+          <ul class="absolute left-0 z-20 mt-1 min-w-48 text-left rounded-theme border border-line bg-surface p-2 shadow-theme">
             {item.children.map((child) => (
               <li><a class="block rounded-theme px-3 py-2 text-ink no-underline hover:bg-bg" href={child.type === 'page' ? child.path : child.url} aria-current={child.type === 'page' && isCurrentPath(child.path, currentPath) ? 'page' : undefined}>{child.title}</a></li>
             ))}

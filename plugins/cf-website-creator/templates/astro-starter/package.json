@@ -22,6 +22,6 @@
   },
   "cfWebsiteCreator": {
     "template": "astro-starter",
-    "templateVersion": "1.2.0"
+    "templateVersion": "1.2.1"
   }
 }

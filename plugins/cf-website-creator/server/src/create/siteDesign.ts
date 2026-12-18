@@ -14,7 +14,7 @@ import { SiteIdTakenError } from './errors.js';
 
 export const DEFAULT_THEME_COUNT = 3;
 /** The version of templates/astro-starter, recorded in each site's manifest (G1). */
-export const STARTER_TEMPLATE_VERSION = '1.2.0';
+export const STARTER_TEMPLATE_VERSION = '1.2.1';
 
 /** Everything decided before a single file is written; any problem is reported here. */
 export interface SiteDesign {

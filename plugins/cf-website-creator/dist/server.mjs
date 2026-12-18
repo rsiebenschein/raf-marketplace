@@ -44169,7 +44169,7 @@ function defaultServerDependencies() {
 
 // src/serverIdentity.ts
 var SERVER_NAME = "cf-website-creator";
-var SERVER_VERSION = "0.10.0";
+var SERVER_VERSION = "0.10.1";
 var SERVER_INSTRUCTIONS = [
   "This server creates and maintains one person's static website, hosted on Cloudflare.",
   "The site owner may not be technical: talk in plain language and keep technical detail out of replies.",
@@ -49181,7 +49181,7 @@ function pageFileRelativePath(pagePath, flavor = path34) {
 
 // src/create/siteDesign.ts
 var DEFAULT_THEME_COUNT = 3;
-var STARTER_TEMPLATE_VERSION = "1.2.0";
+var STARTER_TEMPLATE_VERSION = "1.2.1";
 function designSite(request, library, today) {
   const siteId = request.siteId ?? slugFromTitle(request.siteName);
   assertValidSiteId(siteId);
